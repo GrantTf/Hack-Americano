@@ -99,6 +99,8 @@ Todas las respuesta `/mapa/*` son GeoJSON `FeatureCollection` en EPSG:4326.
 | `GET /mapa/inmuebles` | funcionario | puntos. properties: `id_inmueble`, `puntaje`, `nivel`, `tipo_amenaza`, `id_zona`, `alerta_construccion_nueva`. Mismos filtros que `GET /inmuebles` más `bbox=minLon,minLat,maxLon,maxLat` |
 | `GET /mapa/estaciones` | publico | puntos de estaciones con `id_estacion`, `nombre`, `zonas_cubiertas`, `lluvia_ultima_hora_mm` |
 | `GET /mapa/publico` | publico | polígonos de zona con properties agregadas: `inmuebles`, `puntaje_promedio`, `nivel_predominante`. Sin puntos de inmuebles |
+| `GET /mapa/hexagonos?res=8\|9` | publico (`res=8`) / `inmuebles:leer` (`res=9`) | `HexagonosFeatureCollection`: celdas H3 con `celda`, `resolucion`, `inmuebles`, `puntaje_promedio`, `nivel_predominante`, `personas_expuestas`, `eventos_historicos`. Sin `inmuebles:leer`, `res=9` da 401/403 y las celdas con `< 5` inmuebles se agrupan en `otros` |
+| `GET /mapa/hexagonos/:celda/vecinos?k=1` | publico / `inmuebles:leer` | `HexagonosFeatureCollection` del anillo `h3_grid_disk(celda, k)` (`k` entre 1 y 3), con `es_centro: boolean` |
 
 ## Cliente compartido (`packages/shared/src/cliente.ts`, dueño: Gianca, hora 0)
 
@@ -114,6 +116,8 @@ await api.plan('ZI-04');              // PlanZona
 await api.publicoResumen();
 await api.mapaZonas();                // FeatureCollection
 await api.mapaInmuebles({ bbox });
+await api.mapaHexagonos(8);          // HexagonosFeatureCollection (res 9 solo funcionario/admin)
+await api.mapaHexagonoVecinos(celda, 1);
 await api.registrarDispositivo({ token_fcm, plataforma, zonas });
 await api.simularLluvia('ZI-04', 40);
 ```
@@ -127,5 +131,5 @@ await api.simularLluvia('ZI-04', 40);
 
 `inmuebles.json`, `inmueble-detalle.json`, `zonas.json`, `plan-ZI-04.json`, `publico-resumen.json`,
 `publico-barrios.json`, `alertas.json`, `mapa-zonas.geojson` (copia del zip), `mapa-inmuebles.geojson`
-(30 puntos), `mapa-estaciones.geojson`, `mapa-publico.geojson`.
+(30 puntos), `mapa-estaciones.geojson`, `mapa-publico.geojson`, `mapa-hexagonos.geojson` (8 celdas H3 res 8 y `otros`).
 Web y app los leen cuando `NEXT_PUBLIC_USAR_MOCK=1` o `EXPO_PUBLIC_USAR_MOCK=1`.

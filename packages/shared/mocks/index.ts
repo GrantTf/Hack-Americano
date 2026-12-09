@@ -17,7 +17,7 @@ import miHogarJson from './mi-hogar.json' with { type: 'json' };
 import usuariosJson from './usuarios.json' with { type: 'json' };
 import notificacionesJson from './notificaciones.json' with { type: 'json' };
 
-export { mapaZonas, mapaInmuebles, mapaEstaciones, mapaPublico } from './geojson.js';
+export { mapaZonas, mapaInmuebles, mapaEstaciones, mapaPublico, mapaHexagonos } from './geojson.js';
 
 export const inmuebles = inmueblesJson as Pagina<InmuebleResumen>;
 export const inmuebleDetalle = inmuebleDetalleJson as InmuebleDetalle;

@@ -2,7 +2,7 @@
 // Una función por endpoint. Con usarMock = true devuelve los mocks de packages/shared/mocks/.
 // Usa solo fetch: sin dependencias extra. Web y app NO hacen fetch directo a la API.
 import type {
-  Alerta, AccionPlan, CambioPerfil, FeatureCollection, InmuebleDetalle, InmuebleResumen, MiHogar, Nivel,
+  Alerta, AccionPlan, CambioPerfil, FeatureCollection, HexagonosFeatureCollection, InmuebleDetalle, InmuebleResumen, MiHogar, Nivel,
   Notificacion, Pagina, Perfil, PlanZona, PublicoBarrios, PublicoResumen, Registro, RegistroDispositivo,
   RespuestaLogin, TipoAmenaza, UsuarioAdmin, Zona, ErrorApi,
 } from './tipos.js';
@@ -123,6 +123,21 @@ export function crearCliente({ baseUrl, usarMock = false, obtenerToken }: Opcion
       pedir<FeatureCollection>('GET', '/mapa/inmuebles', { query: f as Query, mock: async () => (await mocks()).mapaInmuebles }),
     mapaEstaciones: () => pedir<FeatureCollection>('GET', '/mapa/estaciones', { mock: async () => (await mocks()).mapaEstaciones }),
     mapaPublico: () => pedir<FeatureCollection>('GET', '/mapa/publico', { mock: async () => (await mocks()).mapaPublico }),
+    // Hexágonos H3. res=8 es público; res=9 pide inmuebles:leer (funcionario o admin).
+    mapaHexagonos: (res: 8 | 9 = 8) =>
+      pedir<HexagonosFeatureCollection>('GET', '/mapa/hexagonos', {
+        query: { res },
+        mock: async () => (await mocks()).mapaHexagonos,
+      }),
+    // Anillo h3_grid_disk(celda, k), k entre 1 y 3. La celda consultada trae es_centro = true.
+    mapaHexagonoVecinos: (celda: string, k = 1) =>
+      pedir<HexagonosFeatureCollection>('GET', `/mapa/hexagonos/${encodeURIComponent(celda)}/vecinos`, {
+        query: { k },
+        mock: async () => {
+          const fc = (await mocks()).mapaHexagonos;
+          return { ...fc, otros: null, features: fc.features.map((f) => ({ ...f, properties: { ...f.properties, es_centro: f.properties.celda === celda } })) };
+        },
+      }),
   };
 }
 

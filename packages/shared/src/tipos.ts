@@ -83,3 +83,28 @@ export interface Feature<P = Record<string, unknown>> {
   type: 'Feature'; geometry: { type: string; coordinates: unknown }; properties: P;
 }
 export interface FeatureCollection<P = Record<string, unknown>> { type: 'FeatureCollection'; features: Feature<P>[] }
+
+// Hexágonos H3 (GET /mapa/hexagonos, /mapa/hexagonos/:celda/vecinos). Ver docs/sdd/cambios/2026-12-09-1605-sergio-hexagonos-h3.md
+export interface HexagonoRiesgo {
+  celda: string;
+  resolucion: number;
+  inmuebles: number;
+  puntaje_promedio: number;
+  nivel_predominante: Nivel;
+  personas_expuestas: number;
+  eventos_historicos: number;
+  es_centro?: boolean;          // solo en /vecinos: true para la celda consultada
+}
+
+export interface ResumenOtrosHexagonos {
+  celdas: number;
+  inmuebles: number;
+  puntaje_promedio: number;
+  personas_expuestas: number;
+  eventos_historicos: number;
+  nivel_predominante: Nivel;
+}
+
+export interface HexagonosFeatureCollection extends FeatureCollection<HexagonoRiesgo> {
+  otros?: ResumenOtrosHexagonos | null;   // celdas con < 5 inmuebles, agrupadas (Ley 1581)
+}
