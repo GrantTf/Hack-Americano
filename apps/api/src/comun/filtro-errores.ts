@@ -18,7 +18,7 @@ export class FiltroErrores implements ExceptionFilter {
       }
       const msg = typeof cuerpo === 'string' ? cuerpo : cuerpo.message;
       return res.status(status).json({
-        error: Array.isArray(msg) ? msg.join('; ') : String(msg ?? ex.message),
+        error: Array.isArray(msg) ? msg.join('; ') : typeof msg === 'string' ? msg : ex.message,
         codigo: CODIGO[status] ?? 'INVALIDO',
       });
     }

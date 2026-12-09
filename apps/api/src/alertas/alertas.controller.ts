@@ -1,7 +1,37 @@
-import { Controller } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard, Permisos, PermisosGuard } from '../auth/index.js';
+import { AlertasService } from './alertas.service.js';
+import { CronGuard } from './cron.guard.js';
+import { SimularLluviaDto } from './dto.js';
 
-// Dueño: Gianca. /alertas/revisar-lluvia (cron) y /alertas/simular.
 @ApiTags('alertas')
 @Controller('alertas')
-export class AlertasController {}
+export class AlertasController {
+  constructor(private readonly alertas: AlertasService) {}
+
+  // Vercel Cron llama con GET; POST queda para pruebas manuales.
+  @Get('revisar-lluvia')
+  @ApiHeader({ name: 'authorization', description: 'Bearer <CRON_SECRET>' })
+  @UseGuards(CronGuard)
+  revisarGet() {
+    return this.alertas.revisar();
+  }
+
+  @Post('revisar-lluvia')
+  @HttpCode(200)
+  @ApiHeader({ name: 'x-cron-secret' })
+  @UseGuards(CronGuard)
+  revisarPost() {
+    return this.alertas.revisar();
+  }
+
+  @Post('simular')
+  @HttpCode(200)
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, PermisosGuard)
+  @Permisos('alertas:simular')
+  simular(@Body() d: SimularLluviaDto) {
+    return this.alertas.simular(d.id_zona, d.lluvia_mm);
+  }
+}

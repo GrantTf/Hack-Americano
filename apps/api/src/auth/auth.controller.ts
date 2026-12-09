@@ -31,6 +31,14 @@ export class AuthController {
     return this.auth.yo(u.sub);
   }
 
+  @Get('yo/hogar')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, PermisosGuard)
+  @Permisos('mi_hogar:leer')
+  miHogar(@UsuarioActual() u: UsuarioJwt) {
+    return this.auth.miHogar(u.sub);
+  }
+
   @Patch('yo')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, PermisosGuard)

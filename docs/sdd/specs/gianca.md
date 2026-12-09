@@ -56,16 +56,18 @@ Todo esto existe para que nadie más tenga que tocar archivos compartidos.
 
 ### Día 1, tarde
 - [x] Filtros completos de `/inmuebles`.
-- [ ] `/publico/resumen`, `/publico/barrios`, `/publico/alertas` con la regla de 5.
-- [ ] `/yo/hogar` (con `que_hacer` según tipo de amenaza y nivel) y `/usuarios` para el admin.
+- [x] `/publico/resumen`, `/publico/barrios`, `/publico/alertas` con la regla de 5.
+- [x] `/yo/hogar` (con `que_hacer` según tipo de amenaza y nivel) y `/usuarios` para el admin.
 - [ ] Deploy en Vercel, variables cargadas, CORS para la web.
 - [ ] Merge 2 y prueba de la demo base en el deploy.
 
 ### Día 2, mañana
-- [ ] `GET/PUT /planes/:id_zona`.
-- [ ] `notificaciones/`: `FirebaseService`, `/dispositivos`, `/notificaciones/zona`, `/notificaciones/hogar`, historial.
-- [ ] `alertas/`: revisar lluvia y simular.
-- [ ] Si da tiempo: WhatsApp Cloud API al número de prueba.
+- [x] `GET/PUT /planes/:id_zona`.
+  > Supuesto: `comparacion.mitigar_cop` = suma de acciones `mitigar`; `reubicar_cop` = reubicar todas las viviendas alto + crítico de la zona al costo de referencia.
+- [x] `notificaciones/`: `FirebaseService`, `/dispositivos`, `/notificaciones/zona`, `/notificaciones/hogar`, historial.
+- [x] `alertas/`: revisar lluvia y simular.
+  > Supuesto: `/alertas/simular` decide con la lluvia simulada contra el umbral y fuerza la alerta (sin el límite de una por hora) para que la demo sea predecible. Sin `FIREBASE_SERVICE_ACCOUNT` los push quedan `simulada`.
+- [x] Si da tiempo: WhatsApp Cloud API al número de prueba.
 - [ ] Swagger completo. Merge 3.
 
 ### Día 2, mediodía

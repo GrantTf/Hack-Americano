@@ -1,12 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
-import type { Perfil, RespuestaLogin } from '@territorio/shared';
+import type { Explicacion, MiHogar, Nivel, Perfil, RespuestaLogin, TipoAmenaza } from '@territorio/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { usuarios } from '../generated/prisma/client.js';
 import { conflicto, invalido, noAutorizado, noEncontrado } from '../comun/errores.js';
 import type { CambioPerfilDto, RegistroDto } from './dto.js';
 import type { UsuarioJwt } from './usuario-jwt.js';
+import { num } from '../comun/numeros.js';
+import { consultarZonas } from '../comun/zonas.js';
+import { queHacer } from './que-hacer.js';
 
 export const RONDAS_BCRYPT = 10;
 
@@ -62,6 +65,22 @@ export class AuthService {
       data: { nombre: c.nombre, zonas: c.zonas, acepta_notificaciones: c.acepta_notificaciones },
     }).catch(() => { throw noEncontrado('Usuario no encontrado'); });
     return aPerfil(u);
+  }
+
+  /** Ficha del hogar propio del ciudadano. 404 si no está vinculado (roles-permisos.md). */
+  async miHogar(id: number): Promise<MiHogar> {
+    const u = await this.prisma.usuarios.findUnique({
+      where: { id_usuario: id },
+      select: { id_hogar: true, hogar: { select: { inmueble: { select: { id_zona: true, tipo_amenaza: true, puntaje: true } } } } },
+    });
+    const inm = u?.hogar?.inmueble;
+    if (!u?.id_hogar || !inm?.puntaje || !inm.id_zona) throw noEncontrado('Tu cuenta no está vinculada a un hogar');
+    const [zona] = await consultarZonas(this.prisma, inm.id_zona);
+    const nivel = inm.puntaje.nivel as Nivel;
+    return {
+      nivel, puntaje: num(inm.puntaje.puntaje), explicacion: inm.puntaje.factores as unknown as Explicacion,
+      que_hacer: queHacer((inm.tipo_amenaza ?? zona.tipo_amenaza) as TipoAmenaza, nivel), zona,
+    };
   }
 
   private async validarZonas(zonas: string[]) {
