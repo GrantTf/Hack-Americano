@@ -71,6 +71,8 @@ export async function POST(request: Request) {
     return res;
   } catch (err) {
     const mensaje = err instanceof Error ? err.message : "Credenciales inválidas.";
-    return NextResponse.json({ error: mensaje }, { status: 401 });
+    // 429 (demasiados intentos) se pasa tal cual para que el formulario muestre cuánto esperar.
+    const status = (err as { status?: number }).status === 429 ? 429 : 401;
+    return NextResponse.json({ error: mensaje }, { status });
   }
 }

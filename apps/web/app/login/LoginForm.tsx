@@ -53,7 +53,7 @@ export function LoginForm() {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
-      <div className="rounded-lg border border-marca-grisClaro bg-marca-blanco p-8 shadow-sm">
+      <div className="rounded-lg border border-t-4 border-marca-grisClaro border-t-marca-amarillo bg-marca-blanco p-8 shadow-sm">
         <h1 className="text-3xl font-black text-marca-azul">Iniciar sesión</h1>
         <p className="mt-2 text-base text-marca-gris">
           Accede con tu cuenta de ciudadano, funcionario o administrador de Territorio Previene.
@@ -81,7 +81,7 @@ export function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nombre@territorio.demo"
-              className="mt-1.5 w-full rounded-md border border-marca-grisClaro px-3.5 py-2.5 text-base text-marca-azul focus:border-marca-azul focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-marca-grisClaro px-3.5 py-2.5 text-base text-marca-azul focus:border-marca-azul focus:outline-none focus:ring-2 focus:ring-marca-azul/25"
             />
           </div>
 
@@ -97,7 +97,7 @@ export function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="mt-1.5 w-full rounded-md border border-marca-grisClaro px-3.5 py-2.5 text-base text-marca-azul focus:border-marca-azul focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-marca-grisClaro px-3.5 py-2.5 text-base text-marca-azul focus:border-marca-azul focus:outline-none focus:ring-2 focus:ring-marca-azul/25"
             />
           </div>
 

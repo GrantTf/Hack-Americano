@@ -56,7 +56,7 @@ export function RegistroForm({ zonas }: { zonas: Zona[] }) {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-      <div className="rounded-lg border border-marca-grisClaro bg-marca-blanco p-8 shadow-sm">
+      <div className="rounded-lg border border-t-4 border-marca-grisClaro border-t-marca-amarillo bg-marca-blanco p-8 shadow-sm">
         <h1 className="text-3xl font-black text-marca-azul">Registro ciudadano</h1>
         <p className="mt-2 text-base text-marca-gris">
           Crea tu cuenta para recibir alertas preventivas de tus zonas de interés y consultar la
@@ -84,7 +84,7 @@ export function RegistroForm({ zonas }: { zonas: Zona[] }) {
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               placeholder="Ej. Ana María Torres"
-              className="mt-1.5 w-full rounded-md border border-marca-grisClaro px-3.5 py-2.5 text-base text-marca-azul focus:border-marca-azul focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-marca-grisClaro px-3.5 py-2.5 text-base text-marca-azul focus:border-marca-azul focus:outline-none focus:ring-2 focus:ring-marca-azul/25"
             />
           </div>
 
@@ -100,7 +100,7 @@ export function RegistroForm({ zonas }: { zonas: Zona[] }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="correo@ejemplo.com"
-                className="mt-1.5 w-full rounded-md border border-marca-grisClaro px-3.5 py-2.5 text-base text-marca-azul focus:border-marca-azul focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-marca-grisClaro px-3.5 py-2.5 text-base text-marca-azul focus:border-marca-azul focus:outline-none focus:ring-2 focus:ring-marca-azul/25"
               />
             </div>
 
@@ -116,7 +116,7 @@ export function RegistroForm({ zonas }: { zonas: Zona[] }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Mínimo 6 caracteres"
-                className="mt-1.5 w-full rounded-md border border-marca-grisClaro px-3.5 py-2.5 text-base text-marca-azul focus:border-marca-azul focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-marca-grisClaro px-3.5 py-2.5 text-base text-marca-azul focus:border-marca-azul focus:outline-none focus:ring-2 focus:ring-marca-azul/25"
               />
             </div>
           </div>
