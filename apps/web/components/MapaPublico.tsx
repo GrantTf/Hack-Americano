@@ -317,10 +317,11 @@ export function MapaPublico({
               longitude={zonaSeleccionada.lon}
               latitude={zonaSeleccionada.lat}
               anchor="bottom"
+              maxWidth="320px"
               onClose={() => setZonaSeleccionada(null)}
               closeOnClick={false}
             >
-              <div className="min-w-[220px] space-y-2">
+              <div className="w-[250px] space-y-2 pr-4">
                 <div>
                   <div className="text-xs font-bold uppercase text-marca-gris">
                     {zonaSeleccionada.id_zona}
@@ -352,11 +353,12 @@ export function MapaPublico({
               longitude={celdaSeleccionada.lon}
               latitude={celdaSeleccionada.lat}
               anchor="bottom"
+              maxWidth="320px"
               onClose={limpiarSeleccionCelda}
               closeOnClick={false}
             >
-              <div className="min-w-[230px] space-y-2">
-                <div className="flex items-center justify-between gap-2">
+              <div className="w-[260px] space-y-2">
+                <div className="flex items-center justify-between gap-2 pr-5">
                   <span className="font-mono text-xs font-bold text-marca-azul">
                     {celdaSeleccionada.datos.celda}
                   </span>
@@ -366,7 +368,7 @@ export function MapaPublico({
                     tamano="sm"
                   />
                 </div>
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs [&_dt]:leading-tight">
                   <div>
                     <dt className="text-marca-gris">Inmuebles</dt>
                     <dd className="font-extrabold text-marca-azul">

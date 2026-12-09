@@ -31,6 +31,7 @@ body {
   border-radius: var(--tp-radio-md);
   border: 1px solid var(--tp-marca-gris-claro);
   padding: 12px;
+  overflow-wrap: anywhere;
   font-family: var(--font-nunito-sans), "Nunito Sans", sans-serif;
   color: var(--tp-marca-gris);
 }
