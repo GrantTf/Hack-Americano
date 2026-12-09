@@ -28,7 +28,7 @@ reciba las alertas de la zona del usuario.
 - [x] QGIS: cargar el GeoJSON y los CSV del zip, revisar geometrías, escribir `qgis/hallazgos.md`. *(Generado `qgis/proyecto.qgz` con QGIS 3.44.16 y hallazgos topológicos completos en `qgis/hallazgos.md`: 35 features válidas, 2 cruces entre zonas, 5 inmuebles duplicados, 3 con lat/lon invertidas y 157 fuera del polígono de su `id_zona`.)*
 - [x] `mapa/` en NestJS: `GET /mapa/zonas` leyendo primero `data/raw/zonas_amenaza.geojson` (solo lectura), así no esperas la carga a Neon.
 - [x] App: pantallas Inicio (elegir zona), Mapa, Alertas con `expo-router`, leyendo mocks.
-- [ ] `app.json` con `googleServicesFile` y el plugin de `expo-notifications`; lanzar `eas build --profile development --platform android` (tarda, déjalo corriendo). *(`app.json` y `eas.json` configurados; `google-services.json` ya está en `apps/mobile/` (app Android registrada en Firebase por Gianca el 2026-12-09); falta ejecutar `eas build` en una máquina con Node/EAS CLI.)*
+- [ ] `app.json` con `googleServicesFile` y el plugin de `expo-notifications`; lanzar `eas build --profile development --platform android` (tarda, déjalo corriendo). *(`app.json` y `eas.json` configurados; `google-services.json` lo entrega Gianca por privado y va en `apps/mobile/` (ignorado por git; app Android registrada en Firebase el 2026-12-09); falta ejecutar `eas build` en una máquina con Node/EAS CLI.)*
 
 ### Día 1, tarde
 - [x] Después del merge 1, pasar `/mapa/*` y `/zonas` a consultas PostGIS sobre Neon.
