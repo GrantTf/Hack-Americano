@@ -6,8 +6,10 @@ import { colorConOpacidad, colorDeNivelAmenaza, ETIQUETA_NIVEL, tema } from '@/t
 
 export interface MapaTerritorioProps {
   zonasGeo: FeatureCollection | null;
+  hexagonosGeo: FeatureCollection | null;
   estacionesGeo: FeatureCollection | null;
   inmueblesGeo: FeatureCollection | null;
+  mostrarHexagonos: boolean;
   mostrarEstaciones: boolean;
   puedeVerInmuebles: boolean;
 }
@@ -52,8 +54,10 @@ function extraerLineas(geometry: Feature['geometry']): LatLng[][] {
 
 export function MapaTerritorio({
   zonasGeo,
+  hexagonosGeo,
   estacionesGeo,
   inmueblesGeo,
+  mostrarHexagonos,
   mostrarEstaciones,
   puedeVerInmuebles,
 }: MapaTerritorioProps) {
@@ -83,18 +87,47 @@ export function MapaTerritorio({
     return { poligonos: polys, cauces: lines };
   }, [zonasGeo]);
 
+  const poligonosHex = useMemo(() => {
+    if (!mostrarHexagonos) return [];
+    const items: { key: string; coords: LatLng[]; color: string }[] = [];
+
+    for (const [idx, feat] of (hexagonosGeo?.features ?? []).entries()) {
+      const props = (feat.properties ?? {}) as Record<string, unknown>;
+      const color = colorDeNivelAmenaza(String(props.nivel_predominante ?? 'bajo'));
+      extraerPoligonos(feat.geometry).forEach((coords, i) => {
+        if (coords.length >= 3) {
+          items.push({ key: `hex-${String(props.celda ?? idx)}-${i}`, coords, color });
+        }
+      });
+    }
+
+    return items;
+  }, [hexagonosGeo, mostrarHexagonos]);
+
   return (
     <View style={styles.contenedor}>
       <MapView style={styles.mapa} initialRegion={REGION_INICIAL} mapType="standard">
-        {poligonos.map((p) => (
-          <Polygon
-            key={p.key}
-            coordinates={p.coords}
-            fillColor={colorConOpacidad(p.color, 0.35)}
-            strokeColor={p.color}
-            strokeWidth={2}
-          />
-        ))}
+        {!mostrarHexagonos &&
+          poligonos.map((p) => (
+            <Polygon
+              key={p.key}
+              coordinates={p.coords}
+              fillColor={colorConOpacidad(p.color, 0.35)}
+              strokeColor={p.color}
+              strokeWidth={2}
+            />
+          ))}
+
+        {mostrarHexagonos &&
+          poligonosHex.map((h) => (
+            <Polygon
+              key={h.key}
+              coordinates={h.coords}
+              fillColor={colorConOpacidad(h.color, 0.35)}
+              strokeColor={h.color}
+              strokeWidth={2}
+            />
+          ))}
 
         {cauces.map((c) => (
           <Polyline

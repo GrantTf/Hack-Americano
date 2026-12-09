@@ -1,18 +1,31 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiForbiddenResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { JwtAuthGuard, Permisos, PermisosGuard } from '../auth/index.js';
+import {
+  JwtAuthGuard,
+  JwtOpcionalGuard,
+  Permisos,
+  PermisosGuard,
+  UsuarioActual,
+  type UsuarioJwt,
+} from '../auth/index.js';
+import {
+  MapaHexagonosQueryDto,
+  MapaHexagonoVecinosQueryDto,
+} from './dto/mapa-hexagonos-query.dto.js';
 import { MapaInmueblesQueryDto } from './dto/mapa-inmuebles-query.dto.js';
 import { MapaService } from './mapa.service.js';
 import type {
   EstacionMapaProperties,
   GeoJsonFeatureCollection,
+  HexagonosFeatureCollection,
   InmuebleMapaProperties,
   PublicoMapaProperties,
   ZonaMapaProperties,
@@ -72,5 +85,41 @@ export class MapaController {
   @ApiOkResponse({ description: 'FeatureCollection GeoJSON pública agregada por zona' })
   obtenerMapaPublico(): Promise<GeoJsonFeatureCollection<PublicoMapaProperties>> {
     return this.mapaService.obtenerMapaPublico();
+  }
+
+  @Get('hexagonos')
+  @UseGuards(JwtOpcionalGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'GeoJSON de riesgo agregado en hexágonos H3 (res=8 público, res=9 funcionario)',
+    description:
+      'Agrupa inmuebles en celdas H3 con PostGIS (h3_postgis). Sin permiso inmuebles:leer solo permite res=8 y agrupa celdas con menos de 5 inmuebles en "otros" (Ley 1581).',
+  })
+  @ApiOkResponse({ description: 'FeatureCollection GeoJSON de hexágonos H3' })
+  @ApiUnauthorizedResponse({ description: 'res=9 sin token JWT (401)' })
+  @ApiForbiddenResponse({ description: 'res=9 sin permiso inmuebles:leer (403)' })
+  obtenerMapaHexagonos(
+    @Query() query: MapaHexagonosQueryDto,
+    @UsuarioActual() usuario?: UsuarioJwt,
+  ): Promise<HexagonosFeatureCollection> {
+    return this.mapaService.obtenerMapaHexagonos(query.res, usuario);
+  }
+
+  @Get('hexagonos/:celda/vecinos')
+  @UseGuards(JwtOpcionalGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'GeoJSON de celdas vecinas H3 (h3_grid_disk) alrededor de una celda',
+    description:
+      'Devuelve el anillo de vecinos k alrededor de una celda H3 para ubicar sectores cercanos a un evento o estación.',
+  })
+  @ApiParam({ name: 'celda', example: '8866220591fffff', description: 'Índice H3 de 15 caracteres hex' })
+  @ApiOkResponse({ description: 'FeatureCollection GeoJSON de la celda y sus vecinos' })
+  obtenerHexagonoVecinos(
+    @Param('celda') celda: string,
+    @Query() query: MapaHexagonoVecinosQueryDto,
+    @UsuarioActual() usuario?: UsuarioJwt,
+  ): Promise<HexagonosFeatureCollection> {
+    return this.mapaService.obtenerHexagonoVecinos(celda, query.k, usuario);
   }
 }
