@@ -1,6 +1,6 @@
 # Plan de Prevención y Mitigación por Zona · Territorio Previene
 
-**Cobertura:** 14 zonas de amenaza · **910 inmuebles** · **4.560 personas** · **Modelo:** `v2.0` (scoring explicable 0–100 + validación Regresión Logística)
+**Cobertura:** 14 zonas de amenaza · **910 inmuebles** · **4.560 personas** · **Modelo:** `v2.1` (scoring explicable 0–100 + validación Regresión Logística)
 
 > **Privacidad (Ley 1581 de 2012):** Este plan opera exclusivamente a nivel de **zona** y cifras agregadas. No expone datos personales de hogares ni direcciones individuales.
 
