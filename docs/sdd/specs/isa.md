@@ -64,5 +64,12 @@ ciudadano vea el riesgo de su barrio sin ver datos de nadie. La estética cuenta
 
 > Supuesto: como `apps/web` usa Tailwind CSS v4 (`@tailwindcss/turbopack`), los tokens de `tema` de `@territorio/shared` se inyectan como variables CSS en `app/layout.tsx` y se exponen con `@theme inline` en `app/globals.css`, sin ningún color hex escrito a mano en componentes.
 
+### Mejoras (revisión 2026-12-09 noche)
+- [x] Login y registro con acento amarillo, foco visible y mensaje cuando la API responde 429. *(Hecho en `dev`.)*
+- [ ] Login en dos columnas según la sección 8 de la skill de identidad visual: panel azul con el nombre, una línea y una cifra del reto en amarillo; formulario a la derecha con mostrar/ocultar contraseña y enlace "Seguir sin cuenta". En móvil, una columna con encabezado azul.
+- [ ] Estados de carga con esqueleto gris claro, estados vacíos con frase y acción, y error con botón de reintento en `/panel`, `/barrios` y `/mi-hogar`.
+- [ ] Revisar que los badges de nivel `alto` y `bajo` usen al menos 14 px Bold (contraste del texto blanco; sección 3 de la skill).
+- [ ] Pasar la checklist de la sección 10 de la skill en cada pantalla antes del merge final.
+
 ## Fuera de alcance
 Edición de datos de inmuebles, recuperar contraseña, modo oscuro.
