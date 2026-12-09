@@ -34,20 +34,20 @@ necesitas una columna, pídela en `docs/sdd/cambios/`.
 ## Tareas
 
 ### Día 1, mañana
-- [ ] `data/eda.ipynb` (máximo 1 h y media): distribución por tipo de amenaza y zona, vacíos, valores raros, relación entre `nivel_amenaza`, eventos históricos y lluvia, mapa rápido. Cerrar con `data/out/hallazgos_eda.md`.
-- [ ] `data/limpieza.py` → `data/out/` y `reporte_limpieza.md`. Revisar también lo que Sergio anote en `qgis/hallazgos.md`.
+- [x] `data/eda.ipynb` (máximo 1 h y media): distribución por tipo de amenaza y zona, vacíos, valores raros, relación entre `nivel_amenaza`, eventos históricos y lluvia, mapa rápido. Cerrar con `data/out/hallazgos_eda.md`.
+- [x] `data/limpieza.py` → `data/out/` y `reporte_limpieza.md`. Revisar también lo que Sergio anote en `qgis/hallazgos.md`.
 - [ ] `data/cargar.py`: carga todo a Neon con `DATABASE_URL`. Idempotente: borra tus tablas y vuelve a cargar (reemplaza los datos de ejemplo del seed de Gianca).
 
 ### Día 1, tarde
-- [ ] `data/modelo.py`: puntaje con los pesos de `risk-model.md`; escribe `puntajes_riesgo` y `resultados_modelo.csv`.
-- [ ] Revisar la distribución y ajustar pesos si hace falta (subir `version_modelo`).
-- [ ] 3 casos para la Mentoría 1: el inmueble más alto, uno medio y uno bajo, con su explicación.
+- [x] `data/modelo.py`: puntaje con los pesos de `risk-model.md`; escribe `puntajes_riesgo` y `resultados_modelo.csv`.
+- [x] Revisar la distribución y ajustar pesos si hace falta (subir `version_modelo`).
+- [x] 3 casos para la Mentoría 1: el inmueble más alto, uno medio y uno bajo, con su explicación.
 
 ### Día 2, mañana
 - [ ] Ajustar el modelo con lo que diga la mentoría y volver a correrlo.
-- [ ] `data/plan.py`: reglas por zona (reubicar si puntaje ≥ 80 en amenaza alta sin mitigación posible; obra de mitigación si hay muchos inmuebles altos cerca del cauce o en ladera; vigilar construcciones nuevas de 2026; comunicar siempre). Calcula costo, meta e indicador.
-- [ ] `docs/plan-prevencion.md`.
-- [ ] Pasar a Gianca 3 cifras fuertes para el pitch.
+- [x] `data/plan.py`: reglas por zona (reubicar si puntaje ≥ 80 en amenaza alta sin mitigación posible; obra de mitigación si hay muchos inmuebles altos cerca del cauce o en ladera; vigilar construcciones nuevas de 2026; comunicar siempre). Calcula costo, meta e indicador.
+- [x] `docs/plan-prevencion.md`.
+- [x] Pasar a Gianca 3 cifras fuertes para el pitch.
 
 ## Fuera de alcance
 Machine learning, datos externos que no vengan en el zip.
