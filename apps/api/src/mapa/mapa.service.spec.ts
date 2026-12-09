@@ -1,4 +1,9 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { MapaService } from './mapa.service.js';
@@ -94,5 +99,126 @@ describe('MapaService', () => {
   it('obtenerZona lanza NotFoundException cuando la zona no existe', async () => {
     const { service } = crearServicioMock(vi.fn().mockResolvedValue([]));
     await expect(service.obtenerZona('ZZ-99')).rejects.toThrow(NotFoundException);
+  });
+
+  it('obtenerMapaHexagonos (anónimo, res=8) agrupa celdas con <5 inmuebles en otros (Ley 1581)', async () => {
+    const poly = {
+      type: 'Polygon',
+      coordinates: [[[-74.81, 10.99], [-74.8, 10.99], [-74.8, 11.0], [-74.81, 10.99]]],
+    };
+    const { service } = crearServicioMock(
+      vi.fn().mockResolvedValue([
+        {
+          celda: '8866220591fffff',
+          resolucion: 8,
+          inmuebles: 12,
+          puntaje_promedio: '72.50',
+          personas_expuestas: 48,
+          eventos_historicos: 3,
+          bajo: 1,
+          medio: 3,
+          alto: 6,
+          critico: 2,
+          geometry: poly,
+        },
+        {
+          celda: '8866220593fffff',
+          resolucion: 8,
+          inmuebles: 3,
+          puntaje_promedio: '85.00',
+          personas_expuestas: 11,
+          eventos_historicos: 1,
+          bajo: 0,
+          medio: 0,
+          alto: 1,
+          critico: 2,
+          geometry: poly,
+        },
+      ]),
+    );
+
+    const res = await service.obtenerMapaHexagonos(8, undefined);
+    expect(res.features).toHaveLength(1);
+    expect(res.features[0].properties.celda).toBe('8866220591fffff');
+    expect(res.features[0].properties.nivel_predominante).toBe('alto');
+    expect(res.otros).toEqual({
+      celdas: 1,
+      inmuebles: 3,
+      puntaje_promedio: 85,
+      personas_expuestas: 11,
+      eventos_historicos: 1,
+      nivel_predominante: 'critico',
+    });
+  });
+
+  it('obtenerMapaHexagonos bloquea res=9 sin token (401) y para ciudadano (403), y lo permite para funcionario', async () => {
+    const poly = {
+      type: 'Polygon',
+      coordinates: [[[-74.81, 10.99], [-74.8, 10.99], [-74.8, 11.0], [-74.81, 10.99]]],
+    };
+    const { service } = crearServicioMock(
+      vi.fn().mockResolvedValue([
+        {
+          celda: '89662205913ffff',
+          resolucion: 9,
+          inmuebles: 2,
+          puntaje_promedio: '90.00',
+          personas_expuestas: 7,
+          eventos_historicos: 1,
+          bajo: 0,
+          medio: 0,
+          alto: 0,
+          critico: 2,
+          geometry: poly,
+        },
+      ]),
+    );
+
+    await expect(service.obtenerMapaHexagonos(9, undefined)).rejects.toThrow(UnauthorizedException);
+    await expect(
+      service.obtenerMapaHexagonos(9, { sub: 5, rol: 'ciudadano' }),
+    ).rejects.toThrow(ForbiddenException);
+
+    const resFunc = await service.obtenerMapaHexagonos(9, { sub: 2, rol: 'funcionario' });
+    expect(resFunc.features).toHaveLength(1);
+    expect(resFunc.features[0].properties.inmuebles).toBe(2);
+    expect(resFunc.otros).toBeNull();
+  });
+
+  it('obtenerHexagonoVecinos valida formato H3 y k, y devuelve disco con es_centro', async () => {
+    const poly = {
+      type: 'Polygon',
+      coordinates: [[[-74.81, 10.99], [-74.8, 10.99], [-74.8, 11.0], [-74.81, 10.99]]],
+    };
+    const { service } = crearServicioMock(
+      vi.fn().mockResolvedValue([
+        {
+          celda: '8866220591fffff',
+          resolucion: 8,
+          inmuebles: 10,
+          puntaje_promedio: '65.00',
+          personas_expuestas: 32,
+          eventos_historicos: 2,
+          bajo: 2,
+          medio: 2,
+          alto: 5,
+          critico: 1,
+          es_centro: true,
+          geometry: poly,
+        },
+      ]),
+    );
+
+    await expect(service.obtenerHexagonoVecinos('no-h3', 1)).rejects.toThrow(BadRequestException);
+    await expect(service.obtenerHexagonoVecinos('8866220591fffff', 5)).rejects.toThrow(
+      BadRequestException,
+    );
+
+    const res = await service.obtenerHexagonoVecinos('8866220591fffff', 1, {
+      sub: 2,
+      rol: 'funcionario',
+    });
+    expect(res.features).toHaveLength(1);
+    expect(res.features[0].properties.es_centro).toBe(true);
   });
 });

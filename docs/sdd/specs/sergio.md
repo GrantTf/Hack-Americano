@@ -44,11 +44,11 @@ reciba las alertas de la zona del usuario.
 
 ### Mapa en hexágonos H3 (agregado 2026-12-09, pedido de Gianca)
 Por qué: cada hexágono tiene 6 vecinos a la misma distancia (sin sesgo de orientación), las celdas se agrupan por niveles (zoom sin recalcular) y el mapa público muestra celdas agregadas en vez de casas (Ley 1581). La extensión `h3_postgis` ya está activa en la rama `local-equipo` de Neon; Gianca la activa en producción antes del deploy. Medido con los 910 inmuebles: res 8 = 0,74 km² (borde ~530 m), 59 celdas, 41 con ≥ 5 inmuebles; res 9 = 0,1 km² (borde ~200 m), 193 celdas.
-- [ ] `GET /mapa/hexagonos?res=8|9` en `apps/api/src/mapa/`: agrupar con `h3_lat_lng_to_cell(geom, res)`, contorno con `h3_cell_to_boundary_geometry`; por celda: inmuebles, puntaje promedio, nivel predominante, personas expuestas y eventos históricos. GeoJSON.
-- [ ] Privacidad: sin login solo `res=8` y celdas con menos de 5 inmuebles agrupadas en "otros"; `res=9` con permiso de funcionario.
-- [ ] `GET /mapa/hexagonos/:celda/vecinos?k=1` con `h3_grid_disk(celda, k)`: anillo alrededor de un evento o estación, para ubicar hogares a avisar.
-- [ ] Tipo `HexagonoRiesgo` y funciones en `packages/shared` (tipos + cliente + mock), nota en `docs/sdd/cambios/`.
-- [ ] App: capa de hexágonos `res=8` en la pantalla Mapa.
+- [x] `GET /mapa/hexagonos?res=8|9` en `apps/api/src/mapa/`: agrupar con `h3_lat_lng_to_cell(geom, res)`, contorno con `h3_cell_to_boundary_geometry`; por celda: inmuebles, puntaje promedio, nivel predominante, personas expuestas y eventos históricos. GeoJSON.
+- [x] Privacidad: sin login solo `res=8` y celdas con menos de 5 inmuebles agrupadas en "otros"; `res=9` con permiso de funcionario.
+- [x] `GET /mapa/hexagonos/:celda/vecinos?k=1` con `h3_grid_disk(celda, k)`: anillo alrededor de un evento o estación, para ubicar hogares a avisar.
+- [x] Tipo `HexagonoRiesgo` y funciones en `packages/shared` (tipos + cliente + mock), nota en `docs/sdd/cambios/`. *(Nota creada en `docs/sdd/cambios/2026-12-09-1605-sergio-hexagonos-h3.md` para que Gianca la aplique al archivo caliente `packages/shared/` sin conflictos; la app móvil ya tiene adaptador con respaldo local).*
+- [x] App: capa de hexágonos `res=8` en la pantalla Mapa.
 
 > Supuesto: Los imports de `apps/api/src/mapa/` asumen las rutas de Hora 0 de Gianca (`../prisma/prisma.service`, `../auth/jwt-auth.guard`, `../auth/permisos.guard`, `../auth/permisos.decorator`) y los símbolos exportados en `@territorio/shared` (`crearCliente`, `puede`, `tema`, `Rol`, `Permiso`, `Nivel`, `TipoAmenaza`, `Zona`, `Alerta`, `Explicacion`).
 > Supuesto: En este entorno no se cuenta con `google-services.json` de Firebase ni con los despliegues de Gianca/Isa, por lo que `eas build` y el ensayo push con la web quedan listos para ejecutarse al integrar las ramas. `pnpm -r typecheck` y `pnpm --filter api test` pasan en verde.

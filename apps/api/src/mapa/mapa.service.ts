@@ -1,12 +1,15 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
-import type { Nivel, TipoAmenaza, Zona } from '@territorio/shared';
+import { type Nivel, puede, type Rol, type TipoAmenaza, type Zona } from '@territorio/shared';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import type { UsuarioJwt } from '../auth/index.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MapaInmueblesQueryDto } from './dto/mapa-inmuebles-query.dto.js';
@@ -15,13 +18,17 @@ import type {
   GeoJsonFeature,
   GeoJsonFeatureCollection,
   GeoJsonGeometry,
+  HexagonoRiesgoProperties,
+  HexagonosFeatureCollection,
   InmuebleMapaProperties,
   PublicoMapaProperties,
+  ResumenOtrosHexagonos,
   ZonaMapaProperties,
 } from './types/geojson.types.js';
 
 const NIVELES_VALIDOS: readonly Nivel[] = ['bajo', 'medio', 'alto', 'critico'];
 const MINIMO_PRIVACIDAD_LEY_1581 = 5;
+const H3_INDEX_REGEX = /^[0-9a-fA-F]{15}$/;
 
 interface ZonaStatsRow {
   id_zona: string;
@@ -74,6 +81,21 @@ interface PublicoMapaRow {
   medio: string | number;
   alto: string | number;
   critico: string | number;
+  geometry: GeoJsonGeometry;
+}
+
+interface HexagonoRow {
+  celda: string;
+  resolucion: string | number;
+  inmuebles: string | number;
+  puntaje_promedio: string | number | null;
+  personas_expuestas: string | number;
+  eventos_historicos: string | number;
+  bajo: string | number;
+  medio: string | number;
+  alto: string | number;
+  critico: string | number;
+  es_centro?: boolean;
   geometry: GeoJsonGeometry;
 }
 
@@ -387,6 +409,233 @@ export class MapaService {
           }),
         },
       })),
+    };
+  }
+
+  /**
+   * GET /mapa/hexagonos?res=8|9
+   * Agrupa inmuebles en hexágonos H3 (`h3_lat_lng_to_cell` + `h3_cell_to_boundary_geometry`).
+   * Privacidad (Ley 1581):
+   * - Sin permiso `inmuebles:leer`: solo `res=8` y celdas con < 5 inmuebles agrupadas en `otros`.
+   * - Con permiso `inmuebles:leer` (funcionario/admin): permite `res=8` y `res=9` sin ocultar celdas.
+   */
+  async obtenerMapaHexagonos(
+    resInput: number | undefined,
+    usuario?: UsuarioJwt,
+  ): Promise<HexagonosFeatureCollection> {
+    const res = resInput ?? 8;
+    if (res !== 8 && res !== 9) {
+      throw new BadRequestException({
+        error: 'El parámetro res debe ser 8 o 9',
+        codigo: 'INVALIDO',
+      });
+    }
+
+    const rol: Rol = usuario?.rol ?? 'anonimo';
+    const esFuncionario = puede(rol, 'inmuebles:leer');
+
+    if (res === 9) {
+      if (!usuario) {
+        throw new UnauthorizedException({
+          error: 'Se requiere iniciar sesión para consultar hexágonos de resolución 9',
+          codigo: 'NO_AUTORIZADO',
+        });
+      }
+      if (!esFuncionario) {
+        throw new ForbiddenException({
+          error: 'Se requiere permiso inmuebles:leer para resolución 9',
+          codigo: 'NO_AUTORIZADO',
+        });
+      }
+    }
+
+    const rows = await this.prisma.$queryRaw<HexagonoRow[]>(Prisma.sql`
+      WITH inm_celda AS (
+        SELECT
+          h3_lat_lng_to_cell(i.geom, ${res}) AS celda,
+          COUNT(i.id_inmueble)::int AS inmuebles,
+          COALESCE(ROUND(AVG(pr.puntaje)::numeric, 2), 0) AS puntaje_promedio,
+          COALESCE(SUM(i.num_personas), 0)::int AS personas_expuestas,
+          COUNT(*) FILTER (WHERE pr.nivel = 'bajo')::int AS bajo,
+          COUNT(*) FILTER (WHERE pr.nivel = 'medio')::int AS medio,
+          COUNT(*) FILTER (WHERE pr.nivel = 'alto')::int AS alto,
+          COUNT(*) FILTER (WHERE pr.nivel = 'critico')::int AS critico
+        FROM inmuebles i
+        LEFT JOIN puntajes_riesgo pr ON pr.id_inmueble = i.id_inmueble
+        GROUP BY celda
+      ),
+      ev_celda AS (
+        SELECT
+          h3_lat_lng_to_cell(e.geom, ${res}) AS celda,
+          COUNT(e.id_evento)::int AS eventos_historicos
+        FROM eventos_historicos e
+        WHERE e.geom IS NOT NULL
+        GROUP BY celda
+      )
+      SELECT
+        ic.celda::text AS celda,
+        ${res}::int AS resolucion,
+        ic.inmuebles,
+        ic.puntaje_promedio,
+        ic.personas_expuestas,
+        COALESCE(ec.eventos_historicos, 0)::int AS eventos_historicos,
+        ic.bajo,
+        ic.medio,
+        ic.alto,
+        ic.critico,
+        ST_AsGeoJSON(h3_cell_to_boundary_geometry(ic.celda))::json AS geometry
+      FROM inm_celda ic
+      LEFT JOIN ev_celda ec ON ec.celda = ic.celda
+      ORDER BY ic.puntaje_promedio DESC, ic.inmuebles DESC
+    `);
+
+    return this.construirRespuestaHexagonos(rows, esFuncionario);
+  }
+
+  /**
+   * GET /mapa/hexagonos/:celda/vecinos?k=1
+   * Devuelve el anillo de vecinos H3 (`h3_grid_disk(celda, k)`) alrededor de una celda,
+   * útil para ubicar hogares o zonas cercanas a un evento o estación.
+   */
+  async obtenerHexagonoVecinos(
+    celda: string,
+    kInput: number | undefined,
+    usuario?: UsuarioJwt,
+  ): Promise<HexagonosFeatureCollection> {
+    if (!H3_INDEX_REGEX.test(celda)) {
+      throw new BadRequestException({
+        error: 'Identificador de celda H3 inválido (se esperan 15 caracteres hexadecimales)',
+        codigo: 'INVALIDO',
+      });
+    }
+
+    const k = kInput ?? 1;
+    if (!Number.isInteger(k) || k < 1 || k > 3) {
+      throw new BadRequestException({
+        error: 'El parámetro k debe ser un entero entre 1 y 3',
+        codigo: 'INVALIDO',
+      });
+    }
+
+    const rol: Rol = usuario?.rol ?? 'anonimo';
+    const esFuncionario = puede(rol, 'inmuebles:leer');
+
+    const rows = await this.prisma.$queryRaw<HexagonoRow[]>(Prisma.sql`
+      WITH disco AS (
+        SELECT
+          c AS celda,
+          h3_get_resolution(c) AS resolucion,
+          (c = ${celda}::h3index) AS es_centro
+        FROM h3_grid_disk(${celda}::h3index, ${k}) AS c
+      ),
+      inm_celda AS (
+        SELECT
+          h3_lat_lng_to_cell(i.geom, h3_get_resolution(${celda}::h3index)) AS celda,
+          COUNT(i.id_inmueble)::int AS inmuebles,
+          COALESCE(ROUND(AVG(pr.puntaje)::numeric, 2), 0) AS puntaje_promedio,
+          COALESCE(SUM(i.num_personas), 0)::int AS personas_expuestas,
+          COUNT(*) FILTER (WHERE pr.nivel = 'bajo')::int AS bajo,
+          COUNT(*) FILTER (WHERE pr.nivel = 'medio')::int AS medio,
+          COUNT(*) FILTER (WHERE pr.nivel = 'alto')::int AS alto,
+          COUNT(*) FILTER (WHERE pr.nivel = 'critico')::int AS critico
+        FROM inmuebles i
+        LEFT JOIN puntajes_riesgo pr ON pr.id_inmueble = i.id_inmueble
+        GROUP BY celda
+      ),
+      ev_celda AS (
+        SELECT
+          h3_lat_lng_to_cell(e.geom, h3_get_resolution(${celda}::h3index)) AS celda,
+          COUNT(e.id_evento)::int AS eventos_historicos
+        FROM eventos_historicos e
+        WHERE e.geom IS NOT NULL
+        GROUP BY celda
+      )
+      SELECT
+        d.celda::text AS celda,
+        d.resolucion::int AS resolucion,
+        COALESCE(ic.inmuebles, 0)::int AS inmuebles,
+        COALESCE(ic.puntaje_promedio, 0) AS puntaje_promedio,
+        COALESCE(ic.personas_expuestas, 0)::int AS personas_expuestas,
+        COALESCE(ec.eventos_historicos, 0)::int AS eventos_historicos,
+        COALESCE(ic.bajo, 0)::int AS bajo,
+        COALESCE(ic.medio, 0)::int AS medio,
+        COALESCE(ic.alto, 0)::int AS alto,
+        COALESCE(ic.critico, 0)::int AS critico,
+        d.es_centro,
+        ST_AsGeoJSON(h3_cell_to_boundary_geometry(d.celda))::json AS geometry
+      FROM disco d
+      LEFT JOIN inm_celda ic ON ic.celda = d.celda
+      LEFT JOIN ev_celda ec ON ec.celda = d.celda
+      ORDER BY d.es_centro DESC, inmuebles DESC
+    `);
+
+    return this.construirRespuestaHexagonos(rows, esFuncionario);
+  }
+
+  private construirRespuestaHexagonos(
+    rows: HexagonoRow[],
+    esFuncionario: boolean,
+  ): HexagonosFeatureCollection {
+    const visibles: GeoJsonFeature<HexagonoRiesgoProperties>[] = [];
+    const ocultas: HexagonoRow[] = [];
+
+    for (const row of rows) {
+      const inmuebles = Number(row.inmuebles);
+      if (!esFuncionario && inmuebles > 0 && inmuebles < MINIMO_PRIVACIDAD_LEY_1581) {
+        ocultas.push(row);
+        continue;
+      }
+
+      visibles.push({
+        type: 'Feature',
+        geometry: row.geometry,
+        properties: {
+          celda: row.celda,
+          resolucion: Number(row.resolucion),
+          inmuebles,
+          puntaje_promedio: Number(row.puntaje_promedio ?? 0),
+          nivel_predominante: this.calcularNivelPredominante({
+            bajo: Number(row.bajo),
+            medio: Number(row.medio),
+            alto: Number(row.alto),
+            critico: Number(row.critico),
+          }),
+          personas_expuestas: Number(row.personas_expuestas ?? 0),
+          eventos_historicos: Number(row.eventos_historicos ?? 0),
+          ...(row.es_centro !== undefined ? { es_centro: Boolean(row.es_centro) } : {}),
+        },
+      });
+    }
+
+    let otros: ResumenOtrosHexagonos | null = null;
+    if (!esFuncionario && ocultas.length > 0) {
+      const totalInmuebles = ocultas.reduce((acc, r) => acc + Number(r.inmuebles), 0);
+      const sumaPonderada = ocultas.reduce(
+        (acc, r) => acc + Number(r.puntaje_promedio ?? 0) * Number(r.inmuebles),
+        0,
+      );
+      const porNivel: Record<Nivel, number> = {
+        bajo: ocultas.reduce((acc, r) => acc + Number(r.bajo), 0),
+        medio: ocultas.reduce((acc, r) => acc + Number(r.medio), 0),
+        alto: ocultas.reduce((acc, r) => acc + Number(r.alto), 0),
+        critico: ocultas.reduce((acc, r) => acc + Number(r.critico), 0),
+      };
+
+      otros = {
+        celdas: ocultas.length,
+        inmuebles: totalInmuebles,
+        puntaje_promedio:
+          totalInmuebles > 0 ? Math.round((sumaPonderada / totalInmuebles) * 100) / 100 : 0,
+        personas_expuestas: ocultas.reduce((acc, r) => acc + Number(r.personas_expuestas ?? 0), 0),
+        eventos_historicos: ocultas.reduce((acc, r) => acc + Number(r.eventos_historicos ?? 0), 0),
+        nivel_predominante: this.calcularNivelPredominante(porNivel),
+      };
+    }
+
+    return {
+      type: 'FeatureCollection',
+      features: visibles,
+      otros,
     };
   }
 

@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import type { FeatureCollection, FiltrosMapaInmuebles } from '@territorio/shared';
-import { api } from '@/api';
+import { api, obtenerMapaHexagonos } from '@/api';
 import { BadgeNivel } from '@/components/BadgeNivel';
 import { FranjaInstitucional } from '@/components/FranjaInstitucional';
 import { MapaTerritorio } from '@/components/MapaTerritorio';
@@ -20,8 +20,10 @@ export default function MapaScreen() {
   const puedeVerInmuebles = tienePermiso('inmuebles:leer');
 
   const [zonasGeo, setZonasGeo] = useState<FeatureCollection | null>(null);
+  const [hexagonosGeo, setHexagonosGeo] = useState<FeatureCollection | null>(null);
   const [estacionesGeo, setEstacionesGeo] = useState<FeatureCollection | null>(null);
   const [inmueblesGeo, setInmueblesGeo] = useState<FeatureCollection | null>(null);
+  const [mostrarHexagonos, setMostrarHexagonos] = useState(false);
   const [mostrarEstaciones, setMostrarEstaciones] = useState(true);
   const [soloCriticoAlto, setSoloCriticoAlto] = useState(false);
   const [soloConstruccionNueva, setSoloConstruccionNueva] = useState(false);
@@ -32,12 +34,14 @@ export default function MapaScreen() {
     setCargando(true);
     setError(null);
     try {
-      const [capasZonas, capasEstaciones] = await Promise.all([
+      const [capasZonas, capasHexagonos, capasEstaciones] = await Promise.all([
         puedeVerInmuebles ? api.mapaZonas() : api.mapaPublico(),
+        obtenerMapaHexagonos(8),
         api.mapaEstaciones(),
       ]);
 
       setZonasGeo(capasZonas);
+      setHexagonosGeo(capasHexagonos);
       setEstacionesGeo(capasEstaciones);
 
       if (puedeVerInmuebles) {
@@ -64,6 +68,15 @@ export default function MapaScreen() {
     <View style={styles.root}>
       <View style={styles.barraControles}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <Pressable
+            style={[styles.chip, mostrarHexagonos && styles.chipActivo]}
+            onPress={() => setMostrarHexagonos((v) => !v)}
+          >
+            <Text style={[styles.chipTexto, mostrarHexagonos && styles.chipTextoActivo]}>
+              Hexágonos H3 (res 8)
+            </Text>
+          </Pressable>
+
           <Pressable
             style={[styles.chip, mostrarEstaciones && styles.chipActivo]}
             onPress={() => setMostrarEstaciones((v) => !v)}
@@ -100,8 +113,10 @@ export default function MapaScreen() {
       <View style={styles.contenedorMapa}>
         <MapaTerritorio
           zonasGeo={zonasGeo}
+          hexagonosGeo={hexagonosGeo}
           estacionesGeo={estacionesGeo}
           inmueblesGeo={inmueblesGeo}
+          mostrarHexagonos={mostrarHexagonos}
           mostrarEstaciones={mostrarEstaciones}
           puedeVerInmuebles={puedeVerInmuebles}
         />

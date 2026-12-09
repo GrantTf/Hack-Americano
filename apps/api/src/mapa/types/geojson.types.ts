@@ -59,3 +59,28 @@ export interface PublicoMapaProperties extends Record<string, unknown> {
   puntaje_promedio: number;
   nivel_predominante: Nivel;
 }
+
+export interface HexagonoRiesgoProperties extends Record<string, unknown> {
+  celda: string;
+  resolucion: number;
+  inmuebles: number;
+  puntaje_promedio: number;
+  nivel_predominante: Nivel;
+  personas_expuestas: number;
+  eventos_historicos: number;
+  es_centro?: boolean;
+}
+
+export interface ResumenOtrosHexagonos {
+  celdas: number;
+  inmuebles: number;
+  puntaje_promedio: number;
+  personas_expuestas: number;
+  eventos_historicos: number;
+  nivel_predominante: Nivel;
+}
+
+export interface HexagonosFeatureCollection
+  extends GeoJsonFeatureCollection<HexagonoRiesgoProperties> {
+  otros?: ResumenOtrosHexagonos | null;
+}
