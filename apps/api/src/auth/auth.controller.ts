@@ -1,6 +1,4 @@
 import { Body, Controller, Get, HttpCode, Patch, Post, UseGuards } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
-import { LimiteIntentosGuard } from './limite-intentos.guard.js';
 import { ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import * as R from '../comun/respuestas.js';
 import { AuthService } from './auth.service.js';
@@ -18,8 +16,6 @@ export class AuthController {
 
   @Post('auth/login')
   @HttpCode(200)
-  @UseGuards(LimiteIntentosGuard)
-  @Throttle({ auth: { ttl: 60_000, limit: 10 } })
   @ApiOkResponse({ type: R.RespuestaLogin })
   @ApiUnauthorizedResponse({ type: R.ErrorRespuesta })
   login(@Body() d: LoginDto) {
@@ -27,8 +23,6 @@ export class AuthController {
   }
 
   @Post('auth/registro')
-  @UseGuards(LimiteIntentosGuard)
-  @Throttle({ auth: { ttl: 60_000, limit: 5 } })
   @ApiCreatedResponse({ type: R.RespuestaLogin })
   @ApiConflictResponse({ type: R.ErrorRespuesta, description: 'Correo ya registrado' })
   registro(@Body() d: RegistroDto) {
