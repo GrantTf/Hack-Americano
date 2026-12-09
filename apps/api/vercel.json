@@ -1,7 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../../packages/shared ../../pnpm-lock.yaml",
+  "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ../../packages/shared ../../pnpm-lock.yaml",
   "crons": [
-    { "path": "/api/alertas/revisar-lluvia", "schedule": "0 12 * * *" }
+    {
+      "path": "/api/alertas/revisar-lluvia",
+      "schedule": "0 12 * * *"
+    }
   ]
 }
