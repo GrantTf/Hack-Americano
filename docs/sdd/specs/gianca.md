@@ -53,7 +53,7 @@ Todo esto existe para que nadie más tenga que tocar archivos compartidos.
 - [x] `/auth/registro`, `/yo`, `PATCH /yo`.
 - [x] Seed de 20 filas de ejemplo en `puntajes_riesgo` y 3 en `planes_zona` (Sebas las reemplaza al cargar).
 - [x] `GET /inmuebles` y `GET /inmuebles/:id`.
-- [ ] Merge 1 (revisar que cada PR solo toque las carpetas de su dueño).
+- [x] Merge 1 (revisar que cada PR solo toque las carpetas de su dueño). *(Las 4 ramas en `dev` sin conflictos; typecheck, tests y builds OK.)*
 
 ### Día 1, tarde
 - [x] Filtros completos de `/inmuebles`.
@@ -61,7 +61,7 @@ Todo esto existe para que nadie más tenga que tocar archivos compartidos.
 - [x] `/yo/hogar` (con `que_hacer` según tipo de amenaza y nivel) y `/usuarios` para el admin.
 - [x] Deploy en Vercel, variables cargadas, CORS para la web.
   > Hecho: https://territorio-previene-api.vercel.app/api (Swagger en `/api/docs`). Producción sale de `gianca/api`: cada push despliega solo. Variables: `DATABASE_URL`, `JWT_SECRET`, `CRON_SECRET`, `SEED_PASSWORD` y `FIREBASE_SERVICE_ACCOUNT`. CORS abierto por ahora: poner `CORS_ORIGIN` cuando la web esté desplegada.
-- [ ] Merge 2 y prueba de la demo base en el deploy.
+- [x] Merge 2 y prueba de la demo base en el deploy. *(2026-12-09: `dev` → `main`, primer deploy desde `main`: API https://territorio-previene-api.vercel.app/api y web https://territorio-previene-web.vercel.app con datos reales de Neon.)*
 
 ### Día 2, mañana
 - [x] `GET/PUT /planes/:id_zona`.

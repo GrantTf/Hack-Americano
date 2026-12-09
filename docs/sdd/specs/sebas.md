@@ -36,7 +36,7 @@ necesitas una columna, pídela en `docs/sdd/cambios/`.
 ### Día 1, mañana
 - [x] `data/eda.ipynb` (máximo 1 h y media): distribución por tipo de amenaza y zona, vacíos, valores raros, relación entre `nivel_amenaza`, eventos históricos y lluvia, mapa rápido. Cerrar con `data/out/hallazgos_eda.md`.
 - [x] `data/limpieza.py` → `data/out/` y `reporte_limpieza.md`. Revisar también lo que Sergio anote en `qgis/hallazgos.md`.
-- [ ] `data/cargar.py`: carga todo a Neon con `DATABASE_URL`. Idempotente: borra tus tablas y vuelve a cargar (reemplaza los datos de ejemplo del seed de Gianca).
+- [x] `data/cargar.py`: carga todo a Neon con `DATABASE_URL`. Idempotente: borra tus tablas y vuelve a cargar (reemplaza los datos de ejemplo del seed de Gianca). *(Corrido en Neon producción el 2026-12-09: 910 inmuebles, 1220 hogares, 910 puntajes, 52 acciones. Si cambias el modelo, vuelve a correrlo.)*
 
 ### Día 1, tarde
 - [x] `data/modelo.py`: puntaje con los pesos de `risk-model.md`; escribe `puntajes_riesgo` y `resultados_modelo.csv`.
