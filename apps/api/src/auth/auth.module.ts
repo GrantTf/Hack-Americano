@@ -5,17 +5,18 @@ import { AuthController } from './auth.controller.js';
 import { JwtStrategy } from './jwt.strategy.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { PermisosGuard } from './permisos.guard.js';
+import { AuthService } from './auth.service.js';
+import { secretoJwt } from './secreto.js';
 
 @Module({
   imports: [
     PassportModule,
-    JwtModule.register({
-      secret: process.env.JWT_SECRET ?? 'cambiar-en-.env',
-      signOptions: { expiresIn: '8h' },
+    JwtModule.registerAsync({
+      useFactory: () => ({ secret: secretoJwt(), signOptions: { expiresIn: '8h' } }),
     }),
   ],
   controllers: [AuthController],
-  providers: [JwtStrategy, JwtAuthGuard, PermisosGuard],
+  providers: [AuthService, JwtStrategy, JwtAuthGuard, PermisosGuard],
   exports: [JwtModule, JwtAuthGuard, PermisosGuard],
 })
 export class AuthModule {}
