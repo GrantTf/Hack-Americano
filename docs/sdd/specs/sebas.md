@@ -51,7 +51,7 @@ necesitas una columna, pídela en `docs/sdd/cambios/`.
 
 ### Entregables y ajustes (agregado 2026-12-09)
 - [x] Subir los resultados al repo: `data/out/` está en `.gitignore`. Copiar a `docs/resultados/` `resultados_modelo.csv`, `resumen_modelo.md`, `hallazgos_eda.md`, `reporte_limpieza.md` y `planes_zona.csv` (el reto pide el archivo de resultados).
-- [ ] Tras la mentoría: subir `version_modelo`, correr `limpieza.py` → `modelo.py` → `plan.py` → `cargar.py` contra `local-equipo` y avisar a Gianca para recargar producción. *(En progreso: `version_modelo` subido a `v2.1` y corridos `limpieza.py` → `modelo.py` → `plan.py`; falta correr `cargar.py` con `.env` del equipo y aplicar ajustes de mentoría si hay nuevos cambios.)*
+- [x] Tras la mentoría: subir `version_modelo`, correr `limpieza.py` → `modelo.py` → `plan.py` → `cargar.py` contra `local-equipo` y avisar a Gianca para recargar producción. *(Completado: `version_modelo` subido a `v2.1`, corridos `limpieza.py` → `modelo.py` → `plan.py` → `cargar.py` en Neon: 14 zonas, 910 inmuebles, 1220 hogares, 910 puntajes, 52 acciones de plan. Pendiente avisar a Gianca para recargar producción.)*
 - [x] Opcional (hexágonos): agregar `celda_h3_r9` a `resultados_modelo.csv` y en `hallazgos_eda.md` una tabla de eventos por celda H3 res 8 (qué celdas concentran eventos); sirve para el pitch y para validar el factor `eventos_zona`.
 
 ## Fuera de alcance
