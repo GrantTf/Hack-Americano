@@ -7,11 +7,12 @@ import { formatearFechaHora, formatearNumero } from "@/lib/formatos";
 export default async function HomePage() {
   const api = obtenerApi();
   // Vista pública: solo consume endpoints públicos agregados (Ley 1581)
-  const [resumen, alertas, mapaPublico, mapaZonas] = await Promise.all([
+  const [resumen, alertas, mapaPublico, mapaZonas, mapaHexagonos] = await Promise.all([
     api.publicoResumen(),
     api.publicoAlertas(),
     api.mapaPublico(),
     api.mapaZonas(),
+    api.mapaHexagonos(8),
   ]);
 
   return (
@@ -110,7 +111,11 @@ export default async function HomePage() {
               inmuebles evaluados.
             </p>
           </div>
-          <MapaPublico mapaPublico={mapaPublico} mapaZonas={mapaZonas} />
+          <MapaPublico
+            mapaPublico={mapaPublico}
+            mapaZonas={mapaZonas}
+            mapaHexagonos={mapaHexagonos}
+          />
         </div>
 
         <aside className="space-y-4">

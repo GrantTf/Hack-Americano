@@ -6,10 +6,11 @@ import { TablaBarrios } from "./TablaBarrios";
 export default async function BarriosPage() {
   const api = obtenerApi();
   // Vista pública: solo endpoints públicos agregados (Ley 1581)
-  const [datosBarrios, mapaPublico, mapaZonas] = await Promise.all([
+  const [datosBarrios, mapaPublico, mapaZonas, mapaHexagonos] = await Promise.all([
     api.publicoBarrios(),
     api.mapaPublico(),
     api.mapaZonas(),
+    api.mapaHexagonos(8),
   ]);
 
   return (
@@ -28,7 +29,12 @@ export default async function BarriosPage() {
         </p>
       </header>
 
-      <MapaPublico mapaPublico={mapaPublico} mapaZonas={mapaZonas} altura="h-[380px]" />
+      <MapaPublico
+        mapaPublico={mapaPublico}
+        mapaZonas={mapaZonas}
+        mapaHexagonos={mapaHexagonos}
+        altura="h-[380px]"
+      />
 
       <TablaBarrios barrios={datosBarrios.por_barrio} />
     </div>
