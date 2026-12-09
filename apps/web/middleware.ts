@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { puede, type Permiso, type Rol } from "@territorio/shared";
-import { COOKIE_TOKEN, COOKIE_USER, decodificarRolDesdeJwt } from "@/lib/sesion";
+import { COOKIE_TOKEN, decodificarRolDesdeJwt } from "@/lib/sesion";
 
 const REGLAS_RUTA: { prefijo: string; permiso: Permiso }[] = [
   { prefijo: "/panel", permiso: "inmuebles:leer" },
@@ -11,17 +11,7 @@ const REGLAS_RUTA: { prefijo: string; permiso: Permiso }[] = [
 function obtenerRolDeRequest(request: NextRequest): Rol {
   const token = request.cookies.get(COOKIE_TOKEN)?.value;
   if (!token) return "anonimo";
-
-  const rawUser = request.cookies.get(COOKIE_USER)?.value;
-  if (rawUser) {
-    try {
-      const parsed = JSON.parse(rawUser) as { rol?: Rol };
-      if (parsed.rol) return parsed.rol;
-    } catch {
-      // ignorar
-    }
-  }
-
+  // Solo el JWT decide el rol; la cookie tp_user (sin firma) no se usa para permisos.
   return decodificarRolDesdeJwt(token) ?? "anonimo";
 }
 

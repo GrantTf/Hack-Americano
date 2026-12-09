@@ -87,3 +87,12 @@ export async function actualizarUsuarioAction(
   revalidatePath("/admin/usuarios");
   return res;
 }
+
+export async function obtenerVecinosHexagonoPublicoAction(celda: string, k = 1) {
+  return obtenerApi().mapaHexagonoVecinos(celda, k);
+}
+
+export async function obtenerVecinosHexagonoPanelAction(celda: string, k = 1) {
+  const { api } = await requerirPermiso("inmuebles:leer");
+  return api.mapaHexagonoVecinos(celda, k);
+}

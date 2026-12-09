@@ -520,6 +520,29 @@ export class MapaService {
     const rol: Rol = usuario?.rol ?? 'anonimo';
     const esFuncionario = puede(rol, 'inmuebles:leer');
 
+    // Misma regla que /mapa/hexagonos: solo res 8 en público y res 9 con inmuebles:leer.
+    // La resolución va en el 2.º carácter hex del índice H3 (88… = res 8, 89… = res 9).
+    // Sin esto, un anónimo podía pedir celdas de res 9 a 15 y ver datos más finos que los permitidos.
+    const resolucion = parseInt(celda[1], 16);
+    if (resolucion !== 8 && resolucion !== 9) {
+      throw new BadRequestException({
+        error: 'Solo se aceptan celdas H3 de resolución 8 o 9',
+        codigo: 'INVALIDO',
+      });
+    }
+    if (resolucion === 9 && !esFuncionario) {
+      if (!usuario) {
+        throw new UnauthorizedException({
+          error: 'Se requiere iniciar sesión para consultar hexágonos de resolución 9',
+          codigo: 'NO_AUTORIZADO',
+        });
+      }
+      throw new ForbiddenException({
+        error: 'Se requiere permiso inmuebles:leer para resolución 9',
+        codigo: 'NO_AUTORIZADO',
+      });
+    }
+
     const rows = await this.prisma.$queryRaw<HexagonoRow[]>(Prisma.sql`
       WITH disco AS (
         SELECT
