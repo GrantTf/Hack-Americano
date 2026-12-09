@@ -42,21 +42,23 @@ ciudadano vea el riesgo de su barrio sin ver datos de nadie. La estética cuenta
 ## Tareas
 
 ### Día 1, mañana
-- [ ] Crear `apps/web` con Next.js, Tailwind y MapLibre. Mapa base con estilo gratuito (OpenFreeMap o Carto Positron).
-- [ ] Pintar `zonas_amenaza.geojson` (copia en `public/`) y los inmuebles del mock.
-- [ ] Crear `lib/api.ts` que solo instancia `crearCliente()` de `@territorio/shared` con las variables de entorno. No escribir llamadas `fetch` propias.
+- [x] Crear `apps/web` con Next.js, Tailwind y MapLibre. Mapa base con estilo gratuito (OpenFreeMap o Carto Positron).
+- [x] Pintar `zonas_amenaza.geojson` (copia en `public/`) y los inmuebles del mock.
+- [x] Crear `lib/api.ts` que solo instancia `crearCliente()` de `@territorio/shared` con las variables de entorno. No escribir llamadas `fetch` propias.
 
 ### Día 1, tarde
-- [ ] `/login`, `/registro` y middleware por permisos.
-- [ ] `/panel`: mapa + lista priorizada + filtros sincronizados por query string.
-- [ ] `/panel/inmuebles/[id]` con la explicación del puntaje.
+- [x] `/login`, `/registro` y middleware por permisos.
+- [x] `/panel`: mapa + lista priorizada + filtros sincronizados por query string.
+- [x] `/panel/inmuebles/[id]` con la explicación del puntaje.
 
 ### Día 2, mañana
-- [ ] `/panel/zonas/[id]` con plan, costos y botón "simular lluvia".
-- [ ] `/` y `/barrios` con datos agregados.
-- [ ] Ficha imprimible con `@media print`.
-- [ ] `/mi-hogar` y `/admin/usuarios`.
-- [ ] Pulido visual para la demo.
+- [x] `/panel/zonas/[id]` con plan, costos y botón "simular lluvia".
+- [x] `/` y `/barrios` con datos agregados.
+- [x] Ficha imprimible con `@media print`.
+- [x] `/mi-hogar` y `/admin/usuarios`.
+- [x] Pulido visual para la demo.
+
+> Supuesto: como `apps/web` usa Tailwind CSS v4 (`@tailwindcss/turbopack`), los tokens de `tema` de `@territorio/shared` se inyectan como variables CSS en `app/layout.tsx` y se exponen con `@theme inline` en `app/globals.css`, sin ningún color hex escrito a mano en componentes.
 
 ## Fuera de alcance
 Edición de datos de inmuebles, recuperar contraseña, modo oscuro.
