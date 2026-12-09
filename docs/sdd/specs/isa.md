@@ -58,6 +58,10 @@ ciudadano vea el riesgo de su barrio sin ver datos de nadie. La estética cuenta
 - [x] `/mi-hogar` y `/admin/usuarios`.
 - [x] Pulido visual para la demo.
 
+### Mapa en hexágonos (agregado 2026-12-09, depende de Sergio)
+- [ ] Capa de hexágonos con `api.hexagonos(res)` del cliente compartido: relleno por nivel de riesgo (colores de `tema`), `res=8` en `/` y `/barrios`, `res=9` en `/panel` con selector de capa (inmuebles / hexágonos). Usar el mock mientras Sergio publica el endpoint.
+- [ ] Al hacer clic en una celda: resumen de la celda y resaltar sus vecinas (`/mapa/hexagonos/:celda/vecinos`).
+
 > Supuesto: como `apps/web` usa Tailwind CSS v4 (`@tailwindcss/turbopack`), los tokens de `tema` de `@territorio/shared` se inyectan como variables CSS en `app/layout.tsx` y se exponen con `@theme inline` en `app/globals.css`, sin ningún color hex escrito a mano en componentes.
 
 ## Fuera de alcance

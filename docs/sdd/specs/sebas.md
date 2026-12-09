@@ -49,5 +49,10 @@ necesitas una columna, pídela en `docs/sdd/cambios/`.
 - [x] `docs/plan-prevencion.md`.
 - [x] Pasar a Gianca 3 cifras fuertes para el pitch.
 
+### Entregables y ajustes (agregado 2026-12-09)
+- [ ] Subir los resultados al repo: `data/out/` está en `.gitignore`. Copiar a `docs/resultados/` `resultados_modelo.csv`, `resumen_modelo.md`, `hallazgos_eda.md`, `reporte_limpieza.md` y `planes_zona.csv` (el reto pide el archivo de resultados).
+- [ ] Tras la mentoría: subir `version_modelo`, correr `limpieza.py` → `modelo.py` → `plan.py` → `cargar.py` contra `local-equipo` y avisar a Gianca para recargar producción.
+- [ ] Opcional (hexágonos): agregar `celda_h3_r9` a `resultados_modelo.csv` y en `hallazgos_eda.md` una tabla de eventos por celda H3 res 8 (qué celdas concentran eventos); sirve para el pitch y para validar el factor `eventos_zona`.
+
 ## Fuera de alcance
 Machine learning, datos externos que no vengan en el zip.

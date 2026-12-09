@@ -75,6 +75,20 @@ Todo esto existe para que nadie más tenga que tocar archivos compartidos.
 - [x] Swagger completo: los 20 endpoints con DTOs de entrada, tipos de respuesta y errores (`apps/api/src/comun/respuestas.ts`).
 - [ ] Merge 3.
 
+### Integración y despliegue (agregado 2026-12-09 tarde)
+- [x] Historial limpio: sin coautoría de Claude en ningún commit (reescrito en las 6 ramas).
+- [x] Flujo de ramas: ramas personales → `dev` → `main`. Primer deploy desde `main`.
+- [x] Vercel: proyecto nuevo `territorio-previene-web` (raíz `apps/web`, rama de producción `main`) con `NEXT_PUBLIC_API_URL` y `NEXT_PUBLIC_USAR_MOCK=0`; `CORS_ORIGIN` en la API con el dominio de la web.
+- [x] `apps/api/vercel.json`: el `ignoreCommand` compara contra el último deploy (`VERCEL_GIT_PREVIOUS_SHA`), ya no cancela builds tras un merge.
+- [x] Neon producción con los datos del reto (corrido `data/cargar.py`) y 3 ciudadanos semilla vinculados a su hogar.
+- [x] Rama de Neon `local-equipo` (copia de producción) y `.env` de pruebas locales para el equipo, sin secretos de producción.
+- [x] `data/requirements.txt` con `scikit-learn`.
+- [ ] Vercel: cambiar la rama de producción de `territorio-previene-api` de `gianca/api` a `main` (dashboard → Settings → Environments → Production).
+- [ ] Arreglar la línea `DATABASE_URL` del `.env` local (quedó pegado el texto de ejemplo).
+- [ ] Activar `h3_postgis` en Neon producción antes de desplegar `/mapa/hexagonos` de Sergio.
+- [ ] Recargar Neon producción cuando Sebas ajuste el modelo tras la mentoría.
+- [ ] Rotar la llave de Firebase después del hackatón.
+
 ### Día 2, mediodía
 - [ ] Merge final, deploy, ensayo de la ruta del pitch.
 
