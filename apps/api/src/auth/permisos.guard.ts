@@ -1,11 +1,12 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { puede, type Permiso, type Rol } from '@territorio/shared';
+import type { Permiso, Rol } from '@territorio/shared';
+import { puedeApi } from './permisos-roles.js';
 import { PERMISOS_KEY } from './permisos.decorator.js';
 import type { UsuarioJwt } from './usuario-jwt.js';
 
 /**
- * Revisa los permisos de @Permisos(...) contra PERMISOS_POR_ROL de @territorio/shared.
+ * Revisa los permisos de @Permisos(...) contra PERMISOS_POR_ROL_API (copia de la tabla de @territorio/shared).
  * Va después de JwtAuthGuard: @UseGuards(JwtAuthGuard, PermisosGuard).
  * Sin usuario se evalúa como 'anonimo' (401 si no alcanza); con usuario sin permiso, 403.
  */
@@ -22,7 +23,7 @@ export class PermisosGuard implements CanActivate {
 
     const usuario = ctx.switchToHttp().getRequest<{ user?: UsuarioJwt }>().user;
     const rol: Rol = usuario?.rol ?? 'anonimo';
-    if (requeridos.every((p) => puede(rol, p))) return true;
+    if (requeridos.every((p) => puedeApi(rol, p))) return true;
 
     if (!usuario) throw new UnauthorizedException({ error: 'Inicia sesión', codigo: 'NO_AUTORIZADO' });
     throw new ForbiddenException({ error: 'Sin permiso', codigo: 'NO_AUTORIZADO' });
