@@ -67,6 +67,24 @@ export interface PublicoBarrios {
   inmuebles: number; personas_expuestas: number; por_nivel: Record<Nivel, number>; por_barrio: ResumenPorBarrio[];
 }
 
+/** Cálculo de impacto del plan: antes y después por zona (agregado, Ley 1581). */
+export interface ImpactoZona {
+  id_zona: string; nombre_zona: string; tipo_amenaza: TipoAmenaza;
+  inmuebles: number; personas: number;
+  puntaje_antes: number; puntaje_despues: number;
+  criticos_antes: number; criticos_despues: number;
+  altos_antes: number; altos_despues: number;
+  reubicados: number; personas_reubicadas: number;
+  inmuebles_bajan_nivel: number; personas_bajan_nivel: number;
+  personas_critico_alto_antes: number; personas_critico_alto_despues: number;
+  costo_cop: number;
+}
+export interface ImpactoPlan {
+  metodo: string;
+  total: Omit<ImpactoZona, 'id_zona' | 'nombre_zona' | 'tipo_amenaza'> & { costo_por_persona_protegida_cop: number | null };
+  por_zona: ImpactoZona[];
+}
+
 export type Plataforma = 'android' | 'ios';
 export interface RegistroDispositivo { token_fcm: string; plataforma: Plataforma; zonas: string[] }
 

@@ -151,6 +151,36 @@ export class PublicoResumen {
   @ApiProperty({ type: PorNivel }) por_nivel: PorNivel;
   @ApiProperty({ type: [ResumenPorZona] }) por_zona: ResumenPorZona[];
 }
+export class ImpactoTotal {
+  @ApiProperty() inmuebles: number;
+  @ApiProperty() personas: number;
+  @ApiProperty() puntaje_antes: number;
+  @ApiProperty({ description: 'Promedio de los inmuebles que siguen en sitio' }) puntaje_despues: number;
+  @ApiProperty() criticos_antes: number;
+  @ApiProperty() criticos_despues: number;
+  @ApiProperty() altos_antes: number;
+  @ApiProperty() altos_despues: number;
+  @ApiProperty() reubicados: number;
+  @ApiProperty() personas_reubicadas: number;
+  @ApiProperty({ description: 'Reubicados o que bajan al menos un nivel' }) inmuebles_bajan_nivel: number;
+  @ApiProperty() personas_bajan_nivel: number;
+  @ApiProperty() personas_critico_alto_antes: number;
+  @ApiProperty() personas_critico_alto_despues: number;
+  @ApiProperty() costo_cop: number;
+}
+export class ImpactoZona extends ImpactoTotal {
+  @ApiProperty() id_zona: string;
+  @ApiProperty() nombre_zona: string;
+  @ApiProperty({ enum: ['inundacion', 'deslizamiento', 'incendio_forestal'] }) tipo_amenaza: string;
+}
+export class ImpactoTotalConCosto extends ImpactoTotal {
+  @ApiProperty({ nullable: true, type: Number }) costo_por_persona_protegida_cop: number | null;
+}
+export class ImpactoPlan {
+  @ApiProperty() metodo: string;
+  @ApiProperty({ type: ImpactoTotalConCosto }) total: ImpactoTotalConCosto;
+  @ApiProperty({ type: [ImpactoZona] }) por_zona: ImpactoZona[];
+}
 export class ResumenPorBarrio {
   @ApiProperty({ description: '"otros" agrupa barrios con menos de 5 inmuebles' }) barrio: string;
   @ApiProperty() inmuebles: number;

@@ -21,6 +21,12 @@ export class PublicoController {
     return this.publico.barrios();
   }
 
+  @Get('impacto')
+  @ApiOkResponse({ type: R.ImpactoPlan })
+  impacto() {
+    return this.publico.impacto();
+  }
+
   @Get('alertas')
   @ApiOkResponse({ type: [R.Alerta] })
   alertas() {
