@@ -72,8 +72,8 @@ Todo esto existe para que nadie más tenga que tocar archivos compartidos.
 - [x] Si da tiempo: WhatsApp Cloud API al número de prueba.
   > Código listo; falta cargar `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` y `TELEFONOS_PRUEBA` en Vercel. Mientras tanto queda `simulada`.
 - [x] Firebase: `FIREBASE_SERVICE_ACCOUNT` cargada en Vercel y probada contra FCM. Falta ver un push llegar a un Android (depende de la app de Sergio).
-- [ ] Swagger completo. Merge 3.
-  > Avance: los 20 endpoints salen en Swagger con sus DTOs de entrada y Bearer; faltan los tipos de respuesta.
+- [x] Swagger completo: los 20 endpoints con DTOs de entrada, tipos de respuesta y errores (`apps/api/src/comun/respuestas.ts`).
+- [ ] Merge 3.
 
 ### Día 2, mediodía
 - [ ] Merge final, deploy, ensayo de la ruta del pitch.

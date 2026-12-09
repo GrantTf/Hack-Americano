@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpCode, Patch, Post, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import * as R from '../comun/respuestas.js';
 import { AuthService } from './auth.service.js';
 import { CambioPerfilDto, LoginDto, RegistroDto } from './dto.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
@@ -15,11 +16,15 @@ export class AuthController {
 
   @Post('auth/login')
   @HttpCode(200)
+  @ApiOkResponse({ type: R.RespuestaLogin })
+  @ApiUnauthorizedResponse({ type: R.ErrorRespuesta })
   login(@Body() d: LoginDto) {
     return this.auth.login(d.email, d.password);
   }
 
   @Post('auth/registro')
+  @ApiCreatedResponse({ type: R.RespuestaLogin })
+  @ApiConflictResponse({ type: R.ErrorRespuesta, description: 'Correo ya registrado' })
   registro(@Body() d: RegistroDto) {
     return this.auth.registro(d);
   }
@@ -27,6 +32,8 @@ export class AuthController {
   @Get('yo')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @ApiOkResponse({ type: R.Perfil })
+  @ApiUnauthorizedResponse({ type: R.ErrorRespuesta })
   yo(@UsuarioActual() u: UsuarioJwt) {
     return this.auth.yo(u.sub);
   }
@@ -35,6 +42,9 @@ export class AuthController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, PermisosGuard)
   @Permisos('mi_hogar:leer')
+  @ApiOkResponse({ type: R.MiHogar })
+  @ApiNotFoundResponse({ type: R.ErrorRespuesta, description: 'No vinculado a un hogar' })
+  @ApiForbiddenResponse({ type: R.ErrorRespuesta })
   miHogar(@UsuarioActual() u: UsuarioJwt) {
     return this.auth.miHogar(u.sub);
   }
@@ -43,6 +53,7 @@ export class AuthController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, PermisosGuard)
   @Permisos('mi_perfil:editar')
+  @ApiOkResponse({ type: R.Perfil })
   actualizarYo(@UsuarioActual() u: UsuarioJwt, @Body() c: CambioPerfilDto) {
     return this.auth.actualizarYo(u.sub, c);
   }

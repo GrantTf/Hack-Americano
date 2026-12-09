@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, ParseArrayPipe, Put, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiBearerAuth, ApiBody, ApiNotFoundResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import * as R from '../comun/respuestas.js';
 import { JwtAuthGuard, Permisos, PermisosGuard } from '../auth/index.js';
 import { AccionPlanDto } from './dto.js';
 import { PlanesService } from './planes.service.js';
@@ -13,6 +14,8 @@ export class PlanesController {
 
   @Get(':id_zona')
   @Permisos('planes:leer')
+  @ApiOkResponse({ type: R.PlanZona })
+  @ApiNotFoundResponse({ type: R.ErrorRespuesta })
   plan(@Param('id_zona') idZona: string) {
     return this.planes.plan(idZona);
   }
@@ -20,6 +23,8 @@ export class PlanesController {
   @Put(':id_zona')
   @Permisos('planes:editar')
   @ApiBody({ type: [AccionPlanDto] })
+  @ApiOkResponse({ type: R.PlanZona })
+  @ApiBadRequestResponse({ type: R.ErrorRespuesta })
   reemplazar(
     @Param('id_zona') idZona: string,
     @Body(new ParseArrayPipe({ items: AccionPlanDto, whitelist: true })) acciones: AccionPlanDto[],
