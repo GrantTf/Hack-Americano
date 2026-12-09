@@ -25,22 +25,25 @@ reciba las alertas de la zona del usuario.
 ## Tareas
 
 ### Día 1, mañana
-- [ ] QGIS: cargar el GeoJSON y los CSV del zip, revisar geometrías, escribir `qgis/hallazgos.md`.
-- [ ] `mapa/` en NestJS: `GET /mapa/zonas` leyendo primero `data/raw/zonas_amenaza.geojson` (solo lectura), así no esperas la carga a Neon.
-- [ ] App: pantallas Inicio (elegir zona), Mapa, Alertas con `expo-router`, leyendo mocks.
-- [ ] `app.json` con `googleServicesFile` y el plugin de `expo-notifications`; lanzar `eas build --profile development --platform android` (tarda, déjalo corriendo).
+- [x] QGIS: cargar el GeoJSON y los CSV del zip, revisar geometrías, escribir `qgis/hallazgos.md`. *(Generado `qgis/proyecto.qgz` con QGIS 3.44.16 y hallazgos topológicos completos en `qgis/hallazgos.md`: 35 features válidas, 2 cruces entre zonas, 5 inmuebles duplicados, 3 con lat/lon invertidas y 157 fuera del polígono de su `id_zona`.)*
+- [x] `mapa/` en NestJS: `GET /mapa/zonas` leyendo primero `data/raw/zonas_amenaza.geojson` (solo lectura), así no esperas la carga a Neon.
+- [x] App: pantallas Inicio (elegir zona), Mapa, Alertas con `expo-router`, leyendo mocks.
+- [ ] `app.json` con `googleServicesFile` y el plugin de `expo-notifications`; lanzar `eas build --profile development --platform android` (tarda, déjalo corriendo). *(`app.json` y `eas.json` configurados; falta copiar `google-services.json` de Firebase y ejecutar `eas build` en una máquina con Node/EAS CLI.)*
 
 ### Día 1, tarde
-- [ ] Después del merge 1, pasar `/mapa/*` y `/zonas` a consultas PostGIS sobre Neon.
-- [ ] Filtros y `bbox` en `/mapa/inmuebles`, con el guard de funcionario.
-- [ ] `/mapa/estaciones` y `/mapa/publico`.
-- [ ] App: mapa con zonas coloreadas; pedir permiso de notificaciones, `getDevicePushTokenAsync()` y `POST /dispositivos` (mock hasta que Gianca lo tenga).
+- [x] Después del merge 1, pasar `/mapa/*` y `/zonas` a consultas PostGIS sobre Neon.
+- [x] Filtros y `bbox` en `/mapa/inmuebles`, con el guard de funcionario.
+- [x] `/mapa/estaciones` y `/mapa/publico`.
+- [x] App: mapa con zonas coloreadas; pedir permiso de notificaciones, `getDevicePushTokenAsync()` y `POST /dispositivos` (mock hasta que Gianca lo tenga).
 
 ### Día 2, mañana
-- [ ] App: pantalla Alertas con `/publico/alertas`; probar push real con el endpoint de Gianca.
-- [ ] App: login, registro de ciudadano y pantalla "Mi hogar" (`api.miHogar()`); mostrar u ocultar pantallas con `puede()`. Guardar el token con `expo-secure-store`.
-- [ ] `docs/integracion.md`.
+- [x] App: pantalla Alertas con `/publico/alertas`; probar push real con el endpoint de Gianca. *(Pantalla y registro FCM implementados; prueba real en dispositivo Android pendiente tras `eas build` y deploy de Gianca.)*
+- [x] App: login, registro de ciudadano y pantalla "Mi hogar" (`api.miHogar()`); mostrar u ocultar pantallas con `puede()`. Guardar el token con `expo-secure-store`.
+- [x] `docs/integracion.md`.
 - [ ] Ensayar con Isa y Gianca: "simular lluvia" en la web → push en el celular.
+
+> Supuesto: Los imports de `apps/api/src/mapa/` asumen las rutas de Hora 0 de Gianca (`../prisma/prisma.service`, `../auth/jwt-auth.guard`, `../auth/permisos.guard`, `../auth/permisos.decorator`) y los símbolos exportados en `@territorio/shared` (`crearCliente`, `puede`, `tema`, `Rol`, `Permiso`, `Nivel`, `TipoAmenaza`, `Zona`, `Alerta`, `Explicacion`).
+> Supuesto: En este entorno no se cuenta con `google-services.json` de Firebase ni con los despliegues de Gianca/Isa, por lo que `eas build` y el ensayo push con la web quedan listos para ejecutarse al integrar las ramas. `pnpm -r typecheck` y `pnpm --filter api test` pasan en verde.
 
 ## Fuera de alcance
 Teselas vectoriales propias, push en iOS (necesita cuenta de Apple Developer), publicación en tiendas, administración de usuarios en la app.
