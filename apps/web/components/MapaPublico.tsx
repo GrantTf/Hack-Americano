@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import "@/lib/maplibre";
 import Map, { Layer, NavigationControl, Popup, Source } from "react-map-gl/maplibre";
 import type { MapLayerMouseEvent } from "react-map-gl/maplibre";
 import {
