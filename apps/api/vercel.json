@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../../packages/shared ../../pnpm-lock.yaml",
   "crons": [
     { "path": "/api/alertas/revisar-lluvia", "schedule": "0 12 * * *" }
   ]
