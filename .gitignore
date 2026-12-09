@@ -19,6 +19,8 @@ apps/api/src/generated/
 .env.*
 !.env.example
 google-services.json
+# Excepción: config pública de Firebase para la app Android (no es secreta; va dentro del APK)
+!apps/mobile/google-services.json
 GoogleService-Info.plist
 *firebase-adminsdk*.json
 service-account*.json
