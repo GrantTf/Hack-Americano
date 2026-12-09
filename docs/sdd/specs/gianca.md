@@ -1,0 +1,73 @@
+# Spec · Gianca · Hora 0, API base, notificaciones e integración
+
+- **Rama:** `gianca/api`
+- **Carpetas tuyas:** `apps/api/src/{auth,usuarios,inmuebles,planes,publico,notificaciones,alertas}/**` y todos los **archivos calientes** de `AGENTS.md`
+- **Lee primero:** `constitution.md`, `contracts/db.sql`, `contracts/api.md`, `contracts/roles-permisos.md`
+- **Rol extra:** integrador. Revisas los PR y haces los merge a `main`.
+
+## Objetivo
+
+Dejar en la hora 0 un repo donde las otras 3 personas puedan trabajar sin tocar nada compartido, y
+construir la API base, las notificaciones y el deploy.
+
+## Hora 0 · en `main`, antes de crear las ramas
+
+Todo esto existe para que nadie más tenga que tocar archivos compartidos.
+
+- [ ] Monorepo pnpm: `apps/api` (`nest new`), `apps/web` (`create-next-app`, TypeScript, App Router, Tailwind), `apps/mobile` (`create-expo-app` con `expo-router`), `packages/shared`, `data/raw/` (el zip del reto descomprimido, de solo lectura), `qgis/`, `docs/sdd/` (esta carpeta), `docs/sdd/cambios/.gitkeep`.
+- [ ] Instalar de una vez todas las dependencias que piden los 4 specs:
+  - api: `@nestjs/jwt @nestjs/passport passport passport-jwt bcrypt @nestjs/swagger prisma @prisma/client firebase-admin class-validator class-transformer`
+  - web: `maplibre-gl react-map-gl`
+  - mobile: `expo-notifications expo-device react-native-maps expo-location`
+- [ ] Neon: crear proyecto, aplicar `contracts/db.sql`, `prisma db pull`, `PrismaModule` global con `PrismaService`.
+- [ ] `app.module.ts` importando los 8 módulos: `AuthModule`, `UsuariosModule`, `InmueblesModule`, `PlanesModule`, `PublicoModule`, `NotificacionesModule`, `AlertasModule`, `MapaModule`. Cada uno con su carpeta, módulo y controlador vacío.
+- [ ] `auth/` mínimo: `JwtAuthGuard`, `PermisosGuard` y `@Permisos()` exportados (aunque el login venga después), para que Sergio los importe desde el primer momento.
+- [ ] `packages/shared/src/permisos.ts` con roles, permisos, `PERMISOS_POR_ROL` y `puede()` según `roles-permisos.md`.
+- [ ] `packages/shared/src/tipos.ts` con los tipos de `api.md` y `packages/shared/mocks/` con todos los archivos listados ahí.
+- [ ] `packages/shared/src/tema.ts`: tokens de la identidad visual (colores, tipografía, colores de nivel de riesgo) según la skill de identidad visual. Isa y Sergio los importan; nadie los copia.
+- [ ] `packages/shared/src/cliente.ts`: cliente HTTP tipado único para web y app (ver "Cliente compartido" en `api.md`). Una función por endpoint, todas devolviendo mock si `usarMock` es verdadero. Así Isa y Sergio no escriben su propio cliente.
+- [ ] `.env.example` completo: `DATABASE_URL`, `JWT_SECRET`, `CRON_SECRET`, `FIREBASE_SERVICE_ACCOUNT`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `TELEFONOS_PRUEBA`, `SEED_PASSWORD`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_USAR_MOCK`, `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_USAR_MOCK`.
+- [ ] `vercel.json` con el cron cada hora a `/api/alertas/revisar-lluvia`.
+- [ ] `CODEOWNERS` con la tabla de `AGENTS.md`. `AGENTS.md` y `CLAUDE.md` en la raíz.
+- [ ] Commit a `main`, crear y subir `gianca/api`, `sergio/mapa`, `isa/web`, `sebas/modelo`.
+
+## Historias y criterios de aceptación
+
+1. **Login y permisos.** Cada usuario semilla de `roles-permisos.md` inicia sesión. Sin token, `GET /inmuebles` da 401; con un ciudadano da 403; con un funcionario da 200. Solo el admin puede usar `/usuarios`.
+1b. **Ciudadano.** `POST /auth/registro` crea un ciudadano; `GET /yo/hogar` de `ciudadana.esperanza@territorio.demo` devuelve solo la ficha de `HOG-00007`.
+2. **Lista priorizada.** `GET /inmuebles?nivel=critico,alto&zona=ZI-04` devuelve solo esos, de mayor a menor puntaje, en menos de 1 s.
+3. **Explicación.** `GET /inmuebles/:id` incluye `explicacion` leída de `puntajes_riesgo.factores`.
+4. **Plan.** `GET /planes/:id_zona` suma costos y compara mitigar vs. reubicar.
+5. **Vista pública.** `/publico/*` nunca devuelve ids, direcciones ni coordenadas de inmuebles; grupos de menos de 5 van en "otros".
+6. **Push.** `POST /notificaciones/zona` llega a un Android suscrito al topic.
+7. **Consentimiento.** `POST /notificaciones/hogar` a un hogar con `acepta_notificaciones = false` responde 409 y queda registrado.
+8. **Lluvia.** `POST /alertas/simular` con lluvia sobre el umbral manda la alerta de la zona.
+
+## Tareas
+
+### Día 1, mañana
+- [ ] Login JWT (bcrypt, 8 h), `PermisosGuard` y seed de los 8 usuarios de `roles-permisos.md` (contraseña desde `SEED_PASSWORD`).
+- [ ] `/auth/registro`, `/yo`, `PATCH /yo`.
+- [ ] Seed de 20 filas de ejemplo en `puntajes_riesgo` y 3 en `planes_zona` (Sebas las reemplaza al cargar).
+- [ ] `GET /inmuebles` y `GET /inmuebles/:id`.
+- [ ] Merge 1 (revisar que cada PR solo toque las carpetas de su dueño).
+
+### Día 1, tarde
+- [ ] Filtros completos de `/inmuebles`.
+- [ ] `/publico/resumen`, `/publico/barrios`, `/publico/alertas` con la regla de 5.
+- [ ] `/yo/hogar` (con `que_hacer` según tipo de amenaza y nivel) y `/usuarios` para el admin.
+- [ ] Deploy en Vercel, variables cargadas, CORS para la web.
+- [ ] Merge 2 y prueba de la demo base en el deploy.
+
+### Día 2, mañana
+- [ ] `GET/PUT /planes/:id_zona`.
+- [ ] `notificaciones/`: `FirebaseService`, `/dispositivos`, `/notificaciones/zona`, `/notificaciones/hogar`, historial.
+- [ ] `alertas/`: revisar lluvia y simular.
+- [ ] Si da tiempo: WhatsApp Cloud API al número de prueba.
+- [ ] Swagger completo. Merge 3.
+
+### Día 2, mediodía
+- [ ] Merge final, deploy, ensayo de la ruta del pitch.
+
+## Fuera de alcance
+Recuperar contraseña, verificación real de identidad del ciudadano, multi-municipio.

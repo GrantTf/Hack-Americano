@@ -1,0 +1,166 @@
+{
+  "inmuebles": 910,
+  "personas_expuestas": 4560,
+  "por_nivel": {
+    "bajo": 171,
+    "medio": 511,
+    "alto": 227,
+    "critico": 1
+  },
+  "por_zona": [
+    {
+      "id_zona": "ZD-01",
+      "nombre_zona": "Ladera Alto Bonito",
+      "inmuebles": 70,
+      "por_nivel": {
+        "bajo": 12,
+        "medio": 42,
+        "alto": 16,
+        "critico": 0
+      }
+    },
+    {
+      "id_zona": "ZD-02",
+      "nombre_zona": "Ladera Loma Verde",
+      "inmuebles": 75,
+      "por_nivel": {
+        "bajo": 19,
+        "medio": 49,
+        "alto": 7,
+        "critico": 0
+      }
+    },
+    {
+      "id_zona": "ZD-03",
+      "nombre_zona": "Ladera Los Pinos - La Colina",
+      "inmuebles": 80,
+      "por_nivel": {
+        "bajo": 18,
+        "medio": 48,
+        "alto": 14,
+        "critico": 0
+      }
+    },
+    {
+      "id_zona": "ZD-04",
+      "nombre_zona": "Ladera Nueva Vida - El Mirador",
+      "inmuebles": 70,
+      "por_nivel": {
+        "bajo": 12,
+        "medio": 44,
+        "alto": 14,
+        "critico": 0
+      }
+    },
+    {
+      "id_zona": "ZD-05",
+      "nombre_zona": "Ladera Las Palmas",
+      "inmuebles": 45,
+      "por_nivel": {
+        "bajo": 12,
+        "medio": 27,
+        "alto": 6,
+        "critico": 0
+      }
+    },
+    {
+      "id_zona": "ZF-01",
+      "nombre_zona": "Cobertura vegetal Villa Linda",
+      "inmuebles": 50,
+      "por_nivel": {
+        "bajo": 13,
+        "medio": 31,
+        "alto": 6,
+        "critico": 0
+      }
+    },
+    {
+      "id_zona": "ZF-02",
+      "nombre_zona": "Cobertura vegetal Humedal Norte",
+      "inmuebles": 40,
+      "por_nivel": {
+        "bajo": 15,
+        "medio": 21,
+        "alto": 4,
+        "critico": 0
+      }
+    },
+    {
+      "id_zona": "ZI-01",
+      "nombre_zona": "Inundación San Isidro - La Esperanza",
+      "inmuebles": 95,
+      "por_nivel": {
+        "bajo": 13,
+        "medio": 44,
+        "alto": 38,
+        "critico": 0
+      }
+    },
+    {
+      "id_zona": "ZI-02",
+      "nombre_zona": "Inundación El Carmen - El Centro",
+      "inmuebles": 55,
+      "por_nivel": {
+        "bajo": 9,
+        "medio": 34,
+        "alto": 12,
+        "critico": 0
+      }
+    },
+    {
+      "id_zona": "ZI-03",
+      "nombre_zona": "Inundación Santa Inés - San Rafael",
+      "inmuebles": 50,
+      "por_nivel": {
+        "bajo": 8,
+        "medio": 23,
+        "alto": 19,
+        "critico": 0
+      }
+    },
+    {
+      "id_zona": "ZI-04",
+      "nombre_zona": "Inundación Los Almendros - Brisas del Sur",
+      "inmuebles": 90,
+      "por_nivel": {
+        "bajo": 13,
+        "medio": 52,
+        "alto": 25,
+        "critico": 0
+      }
+    },
+    {
+      "id_zona": "ZI-05",
+      "nombre_zona": "Inundación Villa Paraíso - El Porvenir",
+      "inmuebles": 85,
+      "por_nivel": {
+        "bajo": 14,
+        "medio": 46,
+        "alto": 24,
+        "critico": 1
+      }
+    },
+    {
+      "id_zona": "ZI-06",
+      "nombre_zona": "Inundación Puerto Nuevo",
+      "inmuebles": 45,
+      "por_nivel": {
+        "bajo": 9,
+        "medio": 20,
+        "alto": 16,
+        "critico": 0
+      }
+    },
+    {
+      "id_zona": "ZI-07",
+      "nombre_zona": "Inundación ribereña Las Garzas",
+      "inmuebles": 60,
+      "por_nivel": {
+        "bajo": 4,
+        "medio": 30,
+        "alto": 26,
+        "critico": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "inmuebles": 910,
+  "personas_expuestas": 4560,
+  "por_nivel": {
+    "bajo": 171,
+    "medio": 511,
+    "alto": 227,
+    "critico": 1
+  },
+  "por_barrio": [
+    {
+      "barrio": "Alto Bonito",
+      "inmuebles": 70,
+      "por_nivel": {
+        "bajo": 12,
+        "medio": 42,
+        "alto": 16,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "Brisas del Sur",
+      "inmuebles": 44,
+      "por_nivel": {
+        "bajo": 8,
+        "medio": 24,
+        "alto": 12,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "El Carmen",
+      "inmuebles": 22,
+      "por_nivel": {
+        "bajo": 1,
+        "medio": 14,
+        "alto": 7,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "El Centro",
+      "inmuebles": 33,
+      "por_nivel": {
+        "bajo": 8,
+        "medio": 20,
+        "alto": 5,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "El Mirador",
+      "inmuebles": 45,
+      "por_nivel": {
+        "bajo": 7,
+        "medio": 30,
+        "alto": 8,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "El Porvenir",
+      "inmuebles": 42,
+      "por_nivel": {
+        "bajo": 7,
+        "medio": 25,
+        "alto": 10,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "La Colina",
+      "inmuebles": 44,
+      "por_nivel": {
+        "bajo": 8,
+        "medio": 30,
+        "alto": 6,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "La Esperanza",
+      "inmuebles": 42,
+      "por_nivel": {
+        "bajo": 2,
+        "medio": 22,
+        "alto": 18,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "Las Garzas",
+      "inmuebles": 82,
+      "por_nivel": {
+        "bajo": 14,
+        "medio": 40,
+        "alto": 28,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "Las Palmas",
+      "inmuebles": 45,
+      "por_nivel": {
+        "bajo": 12,
+        "medio": 27,
+        "alto": 6,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "Loma Verde",
+      "inmuebles": 75,
+      "por_nivel": {
+        "bajo": 19,
+        "medio": 49,
+        "alto": 7,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "Los Almendros",
+      "inmuebles": 46,
+      "por_nivel": {
+        "bajo": 5,
+        "medio": 28,
+        "alto": 13,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "Los Pinos",
+      "inmuebles": 36,
+      "por_nivel": {
+        "bajo": 10,
+        "medio": 18,
+        "alto": 8,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "Nueva Vida",
+      "inmuebles": 25,
+      "por_nivel": {
+        "bajo": 5,
+        "medio": 14,
+        "alto": 6,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "Puerto Nuevo",
+      "inmuebles": 63,
+      "por_nivel": {
+        "bajo": 14,
+        "medio": 31,
+        "alto": 18,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "San Isidro",
+      "inmuebles": 27,
+      "por_nivel": {
+        "bajo": 4,
+        "medio": 12,
+        "alto": 11,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "San Rafael",
+      "inmuebles": 24,
+      "por_nivel": {
+        "bajo": 3,
+        "medio": 13,
+        "alto": 8,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "Santa Inés",
+      "inmuebles": 26,
+      "por_nivel": {
+        "bajo": 5,
+        "medio": 10,
+        "alto": 11,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "Villa Linda",
+      "inmuebles": 50,
+      "por_nivel": {
+        "bajo": 13,
+        "medio": 31,
+        "alto": 6,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "Villa Paraíso",
+      "inmuebles": 43,
+      "por_nivel": {
+        "bajo": 7,
+        "medio": 21,
+        "alto": 14,
+        "critico": 1
+      }
+    },
+    {
+      "barrio": "Villa del Sol",
+      "inmuebles": 25,
+      "por_nivel": {
+        "bajo": 7,
+        "medio": 10,
+        "alto": 8,
+        "critico": 0
+      }
+    },
+    {
+      "barrio": "otros",
+      "inmuebles": 1,
+      "por_nivel": {
+        "bajo": 0,
+        "medio": 0,
+        "alto": 1,
+        "critico": 0
+      }
+    }
+  ]
+}

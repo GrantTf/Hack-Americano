@@ -1,0 +1,61 @@
+{
+  "nivel": "medio",
+  "puntaje": 54.7,
+  "explicacion": {
+    "amenaza": 32.1,
+    "fisica": 12,
+    "social": 10.6,
+    "detalle": [
+      {
+        "variable": "nivel_amenaza",
+        "valor": "alta",
+        "puntos": 18,
+        "max": 18
+      },
+      {
+        "variable": "cercania",
+        "valor": "72.0",
+        "puntos": 9.1,
+        "max": 12
+      },
+      {
+        "variable": "estado_estructural",
+        "valor": "Regular",
+        "puntos": 5,
+        "max": 10
+      },
+      {
+        "variable": "material_predominante",
+        "valor": "Bloque/concreto",
+        "puntos": 1,
+        "max": 8
+      },
+      {
+        "variable": "eventos_previos",
+        "valor": 4,
+        "puntos": 6,
+        "max": 6
+      }
+    ],
+    "texto": "MOCK · Riesgo medio: amenaza alta de inundacion, estructura Regular."
+  },
+  "que_hacer": [
+    "MOCK · Tenga lista una maleta de emergencia.",
+    "MOCK · Si llueve fuerte, aléjese del cauce.",
+    "MOCK · Línea de emergencias: 123."
+  ],
+  "zona": {
+    "id_zona": "ZI-01",
+    "nombre_zona": "Inundación San Isidro - La Esperanza",
+    "tipo_amenaza": "inundacion",
+    "umbral_lluvia_mm_h": 25,
+    "inmuebles": 95,
+    "puntaje_promedio": 54.1,
+    "por_nivel": {
+      "bajo": 13,
+      "medio": 44,
+      "alto": 38,
+      "critico": 0
+    }
+  }
+}

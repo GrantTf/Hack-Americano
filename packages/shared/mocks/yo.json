@@ -1,0 +1,9 @@
+{
+  "id": 2,
+  "email": "riesgo@territorio.demo",
+  "nombre": "Riesgo (demo)",
+  "rol": "funcionario",
+  "id_hogar": null,
+  "zonas": [],
+  "acepta_notificaciones": false
+}

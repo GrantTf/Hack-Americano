@@ -1,0 +1,85 @@
+// Tipos compartidos · copia fiel de docs/sdd/contracts/api.md (dueño: Gianca).
+// Cambios solo vía docs/sdd/cambios/.
+
+export type Nivel = 'bajo' | 'medio' | 'alto' | 'critico';
+export type TipoAmenaza = 'inundacion' | 'deslizamiento' | 'incendio_forestal';
+export type Accion = 'mitigar' | 'reubicar' | 'vigilar' | 'comunicar';
+
+export interface Factor { variable: string; valor: string | number | null; puntos: number; max: number; imputado?: boolean }
+export interface Explicacion { amenaza: number; fisica: number; social: number; detalle: Factor[]; texto: string }
+
+export interface InmuebleResumen {
+  id_inmueble: string; barrio: string; id_zona: string; tipo_amenaza: TipoAmenaza;
+  lat: number; lon: number; puntaje: number; nivel: Nivel;
+  num_personas: number; alerta_construccion_nueva: boolean;
+}
+export interface InmuebleDetalle extends InmuebleResumen {
+  direccion_aprox: string; material_predominante: string | null; estado_estructural: string | null;
+  tipo_ocupacion: string; anio_construccion_aprox: number; explicacion: Explicacion;
+  hogares: { id_hogar: string; num_personas: number; acepta_notificaciones: boolean; canal_contacto_preferido: string }[];
+}
+export interface Zona {
+  id_zona: string; nombre_zona: string; tipo_amenaza: TipoAmenaza; umbral_lluvia_mm_h: number | null;
+  inmuebles: number; puntaje_promedio: number; por_nivel: Record<Nivel, number>;
+}
+export interface AccionPlan {
+  id_plan: number; accion: Accion; descripcion: string; orden_prioridad: number;
+  intervencion: string | null; cantidad: number | null; costo_estimado_cop: number | null;
+  inmuebles_objetivo: number | null; meta_reduccion_pct: number | null; indicador: string | null;
+}
+export interface PlanZona {
+  zona: Zona; acciones: AccionPlan[]; costo_total_cop: number;
+  comparacion: { mitigar_cop: number; reubicar_cop: number };
+}
+export interface Alerta { id_notificacion: number; id_zona: string; titulo: string; mensaje: string; creado_en: string }
+export interface Pagina<T> { datos: T[]; total: number; pagina: number; por_pagina: number }
+
+// Errores: { "error": "texto", "codigo": "NO_AUTORIZADO" | "NO_ENCONTRADO" | "INVALIDO" }
+export interface ErrorApi { error: string; codigo: 'NO_AUTORIZADO' | 'NO_ENCONTRADO' | 'INVALIDO' }
+
+// ---- Respuestas descritas en texto en api.md y roles-permisos.md ----
+
+import type { Rol } from './permisos.js';
+
+export interface UsuarioSesion { id: number; nombre: string; rol: Rol }
+export interface RespuestaLogin { token: string; usuario: UsuarioSesion }
+
+export interface Registro {
+  email: string; password: string; nombre: string; zonas: string[]; acepta_notificaciones: boolean;
+}
+
+export interface Perfil {
+  id: number; email: string; nombre: string | null; rol: Rol; id_hogar: string | null;
+  zonas: string[]; acepta_notificaciones: boolean;
+}
+export type CambioPerfil = Partial<Pick<Perfil, 'nombre' | 'zonas' | 'acepta_notificaciones'>>;
+
+export interface MiHogar { nivel: Nivel; puntaje: number; explicacion: Explicacion; que_hacer: string[]; zona: Zona }
+
+export interface UsuarioAdmin extends Perfil { activo: boolean; creado_en: string }
+
+export interface ResumenPorZona { id_zona: string; nombre_zona: string; inmuebles: number; por_nivel: Record<Nivel, number> }
+export interface PublicoResumen {
+  inmuebles: number; personas_expuestas: number; por_nivel: Record<Nivel, number>; por_zona: ResumenPorZona[];
+}
+export interface ResumenPorBarrio { barrio: string; inmuebles: number; por_nivel: Record<Nivel, number> }
+export interface PublicoBarrios {
+  inmuebles: number; personas_expuestas: number; por_nivel: Record<Nivel, number>; por_barrio: ResumenPorBarrio[];
+}
+
+export type Plataforma = 'android' | 'ios';
+export interface RegistroDispositivo { token_fcm: string; plataforma: Plataforma; zonas: string[] }
+
+export type TipoNotificacion = 'zona' | 'hogar';
+export type CanalNotificacion = 'push' | 'whatsapp' | 'sms' | 'llamada' | 'visita';
+export type EstadoNotificacion = 'enviada' | 'simulada' | 'fallida' | 'bloqueada_sin_consentimiento';
+export interface Notificacion {
+  id_notificacion: number; tipo: TipoNotificacion; canal: CanalNotificacion; id_zona: string | null;
+  id_hogar: string | null; motivo: string; titulo: string; mensaje: string; estado: EstadoNotificacion; creado_en: string;
+}
+
+// GeoJSON mínimo (sin dependencias)
+export interface Feature<P = Record<string, unknown>> {
+  type: 'Feature'; geometry: { type: string; coordinates: unknown }; properties: P;
+}
+export interface FeatureCollection<P = Record<string, unknown>> { type: 'FeatureCollection'; features: Feature<P>[] }

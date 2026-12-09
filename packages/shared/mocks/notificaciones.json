@@ -1,0 +1,14 @@
+[
+  {
+    "id_notificacion": 2,
+    "tipo": "zona",
+    "canal": "push",
+    "id_zona": "ZI-04",
+    "id_hogar": null,
+    "motivo": "lluvia_sobre_umbral",
+    "titulo": "Alerta por lluvia",
+    "mensaje": "MOCK · La lluvia supera el umbral de la zona.",
+    "estado": "enviada",
+    "creado_en": "2026-09-14T16:00:00-05:00"
+  }
+]

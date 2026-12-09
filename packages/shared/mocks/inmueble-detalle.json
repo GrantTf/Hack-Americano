@@ -1,0 +1,75 @@
+{
+  "id_inmueble": "INM-00291",
+  "barrio": "Villa Paraíso",
+  "id_zona": "ZI-05",
+  "tipo_amenaza": "inundacion",
+  "lat": 10.930513,
+  "lon": -74.836041,
+  "puntaje": 81.6,
+  "nivel": "critico",
+  "num_personas": 8,
+  "alerta_construccion_nueva": false,
+  "direccion_aprox": "Calle 34 # 55-68",
+  "material_predominante": "Materiales recuperados",
+  "estado_estructural": "Malo",
+  "tipo_ocupacion": "Informal",
+  "anio_construccion_aprox": 2020,
+  "explicacion": {
+    "amenaza": 32.6,
+    "fisica": 29,
+    "social": 20,
+    "detalle": [
+      {
+        "variable": "nivel_amenaza",
+        "valor": "alta",
+        "puntos": 18,
+        "max": 18
+      },
+      {
+        "variable": "cercania",
+        "valor": "61.0",
+        "puntos": 9.6,
+        "max": 12
+      },
+      {
+        "variable": "estado_estructural",
+        "valor": "Malo",
+        "puntos": 10,
+        "max": 10
+      },
+      {
+        "variable": "material_predominante",
+        "valor": "Materiales recuperados",
+        "puntos": 8,
+        "max": 8
+      },
+      {
+        "variable": "eventos_previos",
+        "valor": 3,
+        "puntos": 6,
+        "max": 6
+      }
+    ],
+    "texto": "MOCK · Riesgo critico: amenaza alta de inundacion, estructura Malo."
+  },
+  "hogares": [
+    {
+      "id_hogar": "HOG-00390",
+      "num_personas": 3,
+      "acepta_notificaciones": true,
+      "canal_contacto_preferido": "Llamada"
+    },
+    {
+      "id_hogar": "HOG-00391",
+      "num_personas": 3,
+      "acepta_notificaciones": false,
+      "canal_contacto_preferido": "Llamada"
+    },
+    {
+      "id_hogar": "HOG-00392",
+      "num_personas": 2,
+      "acepta_notificaciones": true,
+      "canal_contacto_preferido": "Llamada"
+    }
+  ]
+}

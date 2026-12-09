@@ -1,0 +1,198 @@
+[
+  {
+    "id_zona": "ZD-01",
+    "nombre_zona": "Ladera Alto Bonito",
+    "tipo_amenaza": "deslizamiento",
+    "umbral_lluvia_mm_h": 35,
+    "inmuebles": 70,
+    "puntaje_promedio": 50.8,
+    "por_nivel": {
+      "bajo": 12,
+      "medio": 42,
+      "alto": 16,
+      "critico": 0
+    }
+  },
+  {
+    "id_zona": "ZD-02",
+    "nombre_zona": "Ladera Loma Verde",
+    "tipo_amenaza": "deslizamiento",
+    "umbral_lluvia_mm_h": 35,
+    "inmuebles": 75,
+    "puntaje_promedio": 47.2,
+    "por_nivel": {
+      "bajo": 19,
+      "medio": 49,
+      "alto": 7,
+      "critico": 0
+    }
+  },
+  {
+    "id_zona": "ZD-03",
+    "nombre_zona": "Ladera Los Pinos - La Colina",
+    "tipo_amenaza": "deslizamiento",
+    "umbral_lluvia_mm_h": 30,
+    "inmuebles": 80,
+    "puntaje_promedio": 48.6,
+    "por_nivel": {
+      "bajo": 18,
+      "medio": 48,
+      "alto": 14,
+      "critico": 0
+    }
+  },
+  {
+    "id_zona": "ZD-04",
+    "nombre_zona": "Ladera Nueva Vida - El Mirador",
+    "tipo_amenaza": "deslizamiento",
+    "umbral_lluvia_mm_h": 30,
+    "inmuebles": 70,
+    "puntaje_promedio": 50.2,
+    "por_nivel": {
+      "bajo": 12,
+      "medio": 44,
+      "alto": 14,
+      "critico": 0
+    }
+  },
+  {
+    "id_zona": "ZD-05",
+    "nombre_zona": "Ladera Las Palmas",
+    "tipo_amenaza": "deslizamiento",
+    "umbral_lluvia_mm_h": 35,
+    "inmuebles": 45,
+    "puntaje_promedio": 47.9,
+    "por_nivel": {
+      "bajo": 12,
+      "medio": 27,
+      "alto": 6,
+      "critico": 0
+    }
+  },
+  {
+    "id_zona": "ZF-01",
+    "nombre_zona": "Cobertura vegetal Villa Linda",
+    "tipo_amenaza": "incendio_forestal",
+    "umbral_lluvia_mm_h": null,
+    "inmuebles": 50,
+    "puntaje_promedio": 45.4,
+    "por_nivel": {
+      "bajo": 13,
+      "medio": 31,
+      "alto": 6,
+      "critico": 0
+    }
+  },
+  {
+    "id_zona": "ZF-02",
+    "nombre_zona": "Cobertura vegetal Humedal Norte",
+    "tipo_amenaza": "incendio_forestal",
+    "umbral_lluvia_mm_h": null,
+    "inmuebles": 40,
+    "puntaje_promedio": 44.5,
+    "por_nivel": {
+      "bajo": 15,
+      "medio": 21,
+      "alto": 4,
+      "critico": 0
+    }
+  },
+  {
+    "id_zona": "ZI-01",
+    "nombre_zona": "Inundación San Isidro - La Esperanza",
+    "tipo_amenaza": "inundacion",
+    "umbral_lluvia_mm_h": 25,
+    "inmuebles": 95,
+    "puntaje_promedio": 54.1,
+    "por_nivel": {
+      "bajo": 13,
+      "medio": 44,
+      "alto": 38,
+      "critico": 0
+    }
+  },
+  {
+    "id_zona": "ZI-02",
+    "nombre_zona": "Inundación El Carmen - El Centro",
+    "tipo_amenaza": "inundacion",
+    "umbral_lluvia_mm_h": 30,
+    "inmuebles": 55,
+    "puntaje_promedio": 51.6,
+    "por_nivel": {
+      "bajo": 9,
+      "medio": 34,
+      "alto": 12,
+      "critico": 0
+    }
+  },
+  {
+    "id_zona": "ZI-03",
+    "nombre_zona": "Inundación Santa Inés - San Rafael",
+    "tipo_amenaza": "inundacion",
+    "umbral_lluvia_mm_h": 30,
+    "inmuebles": 50,
+    "puntaje_promedio": 53.2,
+    "por_nivel": {
+      "bajo": 8,
+      "medio": 23,
+      "alto": 19,
+      "critico": 0
+    }
+  },
+  {
+    "id_zona": "ZI-04",
+    "nombre_zona": "Inundación Los Almendros - Brisas del Sur",
+    "tipo_amenaza": "inundacion",
+    "umbral_lluvia_mm_h": 20,
+    "inmuebles": 90,
+    "puntaje_promedio": 52.1,
+    "por_nivel": {
+      "bajo": 13,
+      "medio": 52,
+      "alto": 25,
+      "critico": 0
+    }
+  },
+  {
+    "id_zona": "ZI-05",
+    "nombre_zona": "Inundación Villa Paraíso - El Porvenir",
+    "tipo_amenaza": "inundacion",
+    "umbral_lluvia_mm_h": 20,
+    "inmuebles": 85,
+    "puntaje_promedio": 52.5,
+    "por_nivel": {
+      "bajo": 14,
+      "medio": 46,
+      "alto": 24,
+      "critico": 1
+    }
+  },
+  {
+    "id_zona": "ZI-06",
+    "nombre_zona": "Inundación Puerto Nuevo",
+    "tipo_amenaza": "inundacion",
+    "umbral_lluvia_mm_h": 25,
+    "inmuebles": 45,
+    "puntaje_promedio": 52.0,
+    "por_nivel": {
+      "bajo": 9,
+      "medio": 20,
+      "alto": 16,
+      "critico": 0
+    }
+  },
+  {
+    "id_zona": "ZI-07",
+    "nombre_zona": "Inundación ribereña Las Garzas",
+    "tipo_amenaza": "inundacion",
+    "umbral_lluvia_mm_h": 40,
+    "inmuebles": 60,
+    "puntaje_promedio": 56.4,
+    "por_nivel": {
+      "bajo": 4,
+      "medio": 30,
+      "alto": 26,
+      "critico": 0
+    }
+  }
+]

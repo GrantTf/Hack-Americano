@@ -1,0 +1,8 @@
+{
+  "token": "mock-token",
+  "usuario": {
+    "id": 2,
+    "nombre": "Riesgo (demo)",
+    "rol": "funcionario"
+  }
+}

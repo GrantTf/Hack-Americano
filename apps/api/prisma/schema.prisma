@@ -1,0 +1,249 @@
+// Espejo de docs/sdd/contracts/db.sql (archivo caliente · solo Gianca).
+// La fuente de verdad es db.sql: se aplica en Neon y luego `pnpm --filter api prisma db pull` puede
+// reemplazar este archivo. Las columnas PostGIS (geom) son Unsupported: se consultan con $queryRaw.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model zonas_amenaza {
+  id_zona            String  @id
+  nombre_zona        String
+  tipo_amenaza       String
+  fuente             String?
+  localidad          String?
+  barrios            String?
+  umbral_lluvia_mm_h Decimal? @db.Decimal
+  nivel_amenaza      String?
+
+  geometrias     zonas_geometrias[]
+  inmuebles      inmuebles[]
+  eventos        eventos_historicos[]
+  planes         planes_zona[]
+  notificaciones notificaciones[]
+}
+
+model zonas_geometrias {
+  id            Int                      @id @default(autoincrement())
+  id_zona       String
+  elemento      String
+  nivel_amenaza String?
+  geom          Unsupported("geometry(Geometry, 4326)")
+
+  zona zonas_amenaza @relation(fields: [id_zona], references: [id_zona])
+
+  @@index([geom], type: Gist)
+}
+
+model inmuebles {
+  id_inmueble             String    @id
+  codigo_predial          String?
+  direccion_aprox         String?
+  barrio                  String
+  localidad               String?
+  id_zona                 String?
+  tipo_amenaza            String?
+  fuente_amenaza          String?
+  nivel_amenaza           String?
+  distancia_cauce_m       Decimal?  @db.Decimal
+  distancia_vegetacion_m  Decimal?  @db.Decimal
+  pendiente_terreno_pct   Decimal?  @db.Decimal
+  uso                     String?
+  estrato                 Int?
+  tipo_ocupacion          String?
+  material_predominante   String?
+  num_pisos               Int?
+  anio_construccion_aprox Int?
+  estado_estructural      String?
+  area_construida_m2      Decimal?  @db.Decimal
+  tiene_alcantarillado    Boolean?
+  tiene_muro_contencion   Boolean?
+  eventos_previos         Int?
+  fecha_ultimo_evento     DateTime? @db.Date
+  num_hogares             Int?
+  num_personas            Int?
+  menores_5               Int?
+  adultos_mayores         Int?
+  personas_discapacidad   Int?
+  avaluo_catastral_cop    Decimal?  @db.Decimal
+  fecha_ultima_visita     DateTime? @db.Date
+  geom                    Unsupported("geometry(Point, 4326)")
+
+  zona     zonas_amenaza?   @relation(fields: [id_zona], references: [id_zona])
+  hogares  hogares[]
+  puntaje  puntajes_riesgo?
+  visitas  visitas_campo[]
+
+  @@index([geom], type: Gist)
+  @@index([id_zona])
+}
+
+/// DATO PERSONAL (Ley 1581): solo permiso inmuebles:leer
+model hogares {
+  id_hogar                 String  @id
+  id_inmueble              String
+  num_personas             Int?
+  menores_5                Int?
+  adultos_mayores          Int?
+  personas_discapacidad    Int?
+  jefe_hogar_sexo          String?
+  jefe_hogar_rango_edad    String?
+  grupo_sisben             String?
+  tenencia                 String?
+  canal_contacto_preferido String?
+  /// nunca se usa para envíos reales
+  telefono_enmascarado     String?
+  acepta_notificaciones    Boolean @default(false)
+
+  inmueble       inmuebles          @relation(fields: [id_inmueble], references: [id_inmueble])
+  usuarios       usuarios[]
+  dispositivos   dispositivos_fcm[]
+  notificaciones notificaciones[]
+
+  @@index([id_inmueble])
+}
+
+model eventos_historicos {
+  id_evento            String   @id
+  fecha                DateTime @db.Date
+  tipo_evento          String?
+  id_zona              String?
+  barrio               String?
+  lluvia_mm_24h        Decimal? @db.Decimal
+  viviendas_afectadas  Int?
+  viviendas_destruidas Int?
+  personas_afectadas   Int?
+  personas_heridas     Int?
+  atendido_por         String?
+  geom                 Unsupported("geometry(Point, 4326)")?
+
+  zona zonas_amenaza? @relation(fields: [id_zona], references: [id_zona])
+}
+
+model estaciones_lluvia {
+  id_estacion     String   @id
+  nombre          String?
+  zonas_cubiertas String[]
+  geom            Unsupported("geometry(Point, 4326)")
+
+  lecturas lecturas_lluvia[]
+}
+
+model lecturas_lluvia {
+  id_estacion String
+  fecha_hora  DateTime @db.Timestamp(6)
+  lluvia_mm   Decimal  @db.Decimal
+
+  estacion estaciones_lluvia @relation(fields: [id_estacion], references: [id_estacion])
+
+  @@id([id_estacion, fecha_hora])
+}
+
+model costos_referencia {
+  intervencion         String  @id
+  unidad               String
+  costo_referencia_cop Decimal @db.Decimal
+
+  planes planes_zona[]
+}
+
+/// CHECK puntaje 0-100 y nivel en (bajo, medio, alto, critico): ver db.sql
+model puntajes_riesgo {
+  id_inmueble               String   @id
+  puntaje                   Decimal  @db.Decimal(5, 2)
+  nivel                     String
+  factores                  Json
+  alerta_construccion_nueva Boolean  @default(false)
+  version_modelo            String
+  calculado_en              DateTime @default(now()) @db.Timestamptz(6)
+
+  inmueble inmuebles @relation(fields: [id_inmueble], references: [id_inmueble])
+
+  @@index([puntaje(sort: Desc)])
+}
+
+/// CHECK accion en (mitigar, reubicar, vigilar, comunicar): ver db.sql
+model planes_zona {
+  id_plan            Int      @id @default(autoincrement())
+  id_zona            String
+  accion             String
+  descripcion        String
+  orden_prioridad    Int
+  intervencion       String?
+  cantidad           Decimal? @db.Decimal
+  costo_estimado_cop Decimal? @db.Decimal
+  inmuebles_objetivo Int?
+  /// reducción esperada del riesgo de la zona
+  meta_reduccion_pct Decimal? @db.Decimal
+  indicador          String?
+
+  zona  zonas_amenaza      @relation(fields: [id_zona], references: [id_zona])
+  costo costos_referencia? @relation(fields: [intervencion], references: [intervencion])
+}
+
+/// CHECK rol en (ciudadano, funcionario, admin) e id_hogar solo para ciudadano: ver db.sql
+model usuarios {
+  id_usuario            Int      @id @default(autoincrement())
+  email                 String   @unique
+  password_hash         String
+  nombre                String?
+  rol                   String
+  id_hogar              String?
+  zonas                 String[] @default([])
+  acepta_notificaciones Boolean  @default(false)
+  activo                Boolean  @default(true)
+  creado_en             DateTime @default(now()) @db.Timestamptz(6)
+
+  hogar        hogares?           @relation(fields: [id_hogar], references: [id_hogar])
+  dispositivos dispositivos_fcm[]
+  visitas      visitas_campo[]
+}
+
+model dispositivos_fcm {
+  id_dispositivo Int      @id @default(autoincrement())
+  token_fcm      String   @unique
+  plataforma     String?
+  id_usuario     Int?
+  id_hogar       String?
+  zonas          String[] @default([])
+  creado_en      DateTime @default(now()) @db.Timestamptz(6)
+
+  usuario usuarios? @relation(fields: [id_usuario], references: [id_usuario])
+  hogar   hogares?  @relation(fields: [id_hogar], references: [id_hogar])
+}
+
+model notificaciones {
+  id_notificacion Int      @id @default(autoincrement())
+  tipo            String
+  canal           String
+  id_zona         String?
+  id_hogar        String?
+  motivo          String
+  titulo          String
+  mensaje         String
+  estado          String
+  creado_en       DateTime @default(now()) @db.Timestamptz(6)
+
+  zona  zonas_amenaza? @relation(fields: [id_zona], references: [id_zona])
+  hogar hogares?       @relation(fields: [id_hogar], references: [id_hogar])
+}
+
+model visitas_campo {
+  id_visita                    Int      @id @default(autoincrement())
+  id_inmueble                  String
+  id_usuario                   Int
+  fecha                        DateTime @default(now()) @db.Timestamptz(6)
+  estado_estructural_observado String?
+  observaciones                String?
+  foto_url                     String?
+  geom                         Unsupported("geometry(Point, 4326)")?
+
+  inmueble inmuebles @relation(fields: [id_inmueble], references: [id_inmueble])
+  usuario  usuarios  @relation(fields: [id_usuario], references: [id_usuario])
+}

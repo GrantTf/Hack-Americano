@@ -1,0 +1,62 @@
+# Spec · Isa · Web Next.js
+
+- **Rama:** `isa/web`
+- **Carpetas tuyas:** `apps/web/**`
+- **Lee primero:** `constitution.md`, `contracts/api.md`, `contracts/risk-model.md` (niveles y colores)
+- **Estilo:** sigue la skill `identidad-visual-territorio-previene` (tokens desde `@territorio/shared`, Nunito Sans, colores de riesgo).
+- **Consumes:** `/inmuebles`, `/planes`, `/publico`, `/alertas/simular` (Gianca) y `/mapa/*`, `/zonas` (Sergio). Hasta el merge 2, todo desde `packages/shared/mocks/`.
+- **No tocas:** nada fuera de `apps/web/`. Si te falta un tipo o un campo, pídelo en `docs/sdd/cambios/`.
+- **Herramientas:** Next.js (App Router), TypeScript, MapLibre GL (`react-map-gl/maplibre`), Tailwind
+- **Importa tipos de:** `@territorio/shared`
+
+## Objetivo
+
+Que un funcionario vea en 10 segundos dónde está el riesgo, a quién atender primero y por qué, y que un
+ciudadano vea el riesgo de su barrio sin ver datos de nadie. La estética cuenta para el bonus.
+
+## Pantallas
+
+| Ruta | Rol | Contenido |
+| --- | --- | --- |
+| `/` | público | Mapa de `/mapa/publico` (zonas coloreadas por riesgo promedio), tarjetas con cifras de `/publico/resumen`, últimas alertas por zona |
+| `/barrios` | público | Tabla y mapa por barrio con `/publico/barrios` |
+| `/login` | anónimo | Email y contraseña; guarda el JWT en cookie httpOnly vía route handler; redirige según rol |
+| `/registro` | anónimo | Registro de ciudadano: nombre, email, contraseña, zonas de interés, consentimiento |
+| `/mi-hogar` | ciudadano | Ficha de su propio hogar (`/yo/hogar`): nivel, explicación y qué hacer. Si no está vinculado, solo sus zonas y alertas |
+| `/admin/usuarios` | admin | Tabla de usuarios, crear funcionario, cambiar rol, desactivar, vincular ciudadano con hogar |
+| `/panel` | funcionario | Mapa de inmuebles por nivel + lista priorizada al lado; filtros: zona, barrio, tipo de amenaza, nivel, construcciones nuevas |
+| `/panel/inmuebles/[id]` | funcionario | Detalle con barra del puntaje, aportes de amenaza, física y social, y la frase `texto` |
+| `/panel/zonas/[id]` | funcionario | Plan de la zona (`/planes/:id_zona`): acciones en orden, costo, meta de reducción, comparación mitigar vs. reubicar; botón "simular lluvia" (llama a `POST /alertas/simular`) |
+| `/panel/inmuebles/[id]/ficha` | funcionario | Ficha imprimible para la familia (bonus): nivel de riesgo, qué hacer, a quién llamar. Sin datos de otros hogares |
+
+## Criterios de aceptación
+
+1. Con `NEXT_PUBLIC_USAR_MOCK=1` todo funciona sin la API.
+2. El mapa del panel muestra los 910 puntos sin trabarse (capa `circle` de MapLibre desde `/mapa/inmuebles`).
+3. Clic en un punto o en una fila abre el detalle; la lista y el mapa responden a los mismos filtros.
+4. Colores de nivel iguales a `risk-model.md` y una leyenda visible.
+5. El middleware protege por permiso con `puede()`: `/panel/**` pide `inmuebles:leer`, `/mi-hogar` pide `mi_hogar:leer`, `/admin/**` pide `usuarios:gestionar`. Los botones de editar plan, enviar alerta y simular lluvia solo aparecen con su permiso.
+6. Las páginas públicas no llaman nunca a endpoints de funcionario.
+7. Se ve bien en pantalla de portátil y en el proyector del pitch (texto grande, contraste alto).
+
+## Tareas
+
+### Día 1, mañana
+- [ ] Crear `apps/web` con Next.js, Tailwind y MapLibre. Mapa base con estilo gratuito (OpenFreeMap o Carto Positron).
+- [ ] Pintar `zonas_amenaza.geojson` (copia en `public/`) y los inmuebles del mock.
+- [ ] Crear `lib/api.ts` que solo instancia `crearCliente()` de `@territorio/shared` con las variables de entorno. No escribir llamadas `fetch` propias.
+
+### Día 1, tarde
+- [ ] `/login`, `/registro` y middleware por permisos.
+- [ ] `/panel`: mapa + lista priorizada + filtros sincronizados por query string.
+- [ ] `/panel/inmuebles/[id]` con la explicación del puntaje.
+
+### Día 2, mañana
+- [ ] `/panel/zonas/[id]` con plan, costos y botón "simular lluvia".
+- [ ] `/` y `/barrios` con datos agregados.
+- [ ] Ficha imprimible con `@media print`.
+- [ ] `/mi-hogar` y `/admin/usuarios`.
+- [ ] Pulido visual para la demo.
+
+## Fuera de alcance
+Edición de datos de inmuebles, recuperar contraseña, modo oscuro.

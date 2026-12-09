@@ -1,0 +1,31 @@
+# Tabla de dueños de AGENTS.md. Gianca es el integrador y revisa todos los PR.
+# GitHub aplica la ÚLTIMA regla que coincide, por eso lo general va primero.
+# TODO: cambiar los handles de Sergio, Isa y Sebas por sus usuarios reales de GitHub.
+
+*                                   @GrantTf
+
+# Gianca · API base y archivos calientes
+/apps/api/                          @GrantTf
+/packages/shared/                   @GrantTf
+/docs/sdd/contracts/                @GrantTf
+/package.json                       @GrantTf
+/pnpm-workspace.yaml                @GrantTf
+/pnpm-lock.yaml                     @GrantTf
+/apps/api/vercel.json               @GrantTf
+/.env.example                       @GrantTf
+/.gitignore                         @GrantTf
+/.github/CODEOWNERS                 @GrantTf
+
+# Sergio · mapa, app y QGIS
+/apps/api/src/mapa/                 @sergio-github
+/apps/mobile/                       @sergio-github
+/qgis/                              @sergio-github
+/docs/integracion.md                @sergio-github
+
+# Isa · web
+/apps/web/                          @isa-github
+
+# Sebas · datos y modelo (data/raw/ es de solo lectura)
+/data/                              @sebas-github
+/data/raw/                          @GrantTf
+/docs/plan-prevencion.md            @sebas-github

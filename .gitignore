@@ -1,0 +1,38 @@
+# dependencias
+node_modules/
+.pnpm-store/
+
+# builds
+dist/
+.next/
+out/
+build/
+.turbo/
+*.tsbuildinfo
+coverage/
+
+# Prisma (se genera en postinstall)
+apps/api/src/generated/
+
+# secretos (Ley 1581 y llaves): nunca al repo
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+service-account*.json
+
+# Vercel
+.vercel
+
+# Python (data/)
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# sistema
+.DS_Store
+Thumbs.db

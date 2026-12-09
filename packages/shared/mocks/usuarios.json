@@ -1,0 +1,29 @@
+{
+  "datos": [
+    {
+      "id": 1,
+      "email": "admin@territorio.demo",
+      "nombre": "Admin",
+      "rol": "admin",
+      "id_hogar": null,
+      "zonas": [],
+      "acepta_notificaciones": false,
+      "activo": true,
+      "creado_en": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "email": "riesgo@territorio.demo",
+      "nombre": "Riesgo",
+      "rol": "funcionario",
+      "id_hogar": null,
+      "zonas": [],
+      "acepta_notificaciones": false,
+      "activo": true,
+      "creado_en": "2026-12-09T00:00:00Z"
+    }
+  ],
+  "total": 2,
+  "pagina": 1,
+  "por_pagina": 50
+}

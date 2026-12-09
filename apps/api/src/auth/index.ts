@@ -1,0 +1,5 @@
+// Lo que importan los demás módulos (Sergio en mapa/): guards y decorador.
+export { JwtAuthGuard } from './jwt-auth.guard.js';
+export { PermisosGuard } from './permisos.guard.js';
+export { Permisos, PERMISOS_KEY } from './permisos.decorator.js';
+export type { UsuarioJwt } from './usuario-jwt.js';

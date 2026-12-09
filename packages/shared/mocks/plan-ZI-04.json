@@ -1,0 +1,71 @@
+{
+  "zona": {
+    "id_zona": "ZI-04",
+    "nombre_zona": "Inundación Los Almendros - Brisas del Sur",
+    "tipo_amenaza": "inundacion",
+    "umbral_lluvia_mm_h": 20,
+    "inmuebles": 90,
+    "puntaje_promedio": 52.1,
+    "por_nivel": {
+      "bajo": 13,
+      "medio": 52,
+      "alto": 25,
+      "critico": 0
+    }
+  },
+  "acciones": [
+    {
+      "id_plan": 1,
+      "accion": "reubicar",
+      "descripcion": "MOCK · Reubicar viviendas críticas junto al cauce",
+      "orden_prioridad": 1,
+      "intervencion": "Reubicación de vivienda (VIP/VIS)",
+      "cantidad": 4,
+      "inmuebles_objetivo": 4,
+      "meta_reduccion_pct": 20,
+      "indicador": "Viviendas reubicadas",
+      "costo_estimado_cop": 540000000.0
+    },
+    {
+      "id_plan": 2,
+      "accion": "mitigar",
+      "descripcion": "MOCK · Canalización del tramo con más inmuebles altos",
+      "orden_prioridad": 2,
+      "intervencion": "Obra de control de inundaciones (canalización de cauce)",
+      "cantidad": 150,
+      "inmuebles_objetivo": 25,
+      "meta_reduccion_pct": 35,
+      "indicador": "Metros de cauce canalizados",
+      "costo_estimado_cop": 2700000000.0
+    },
+    {
+      "id_plan": 3,
+      "accion": "vigilar",
+      "descripcion": "MOCK · Visitas técnicas a construcciones nuevas de 2026",
+      "orden_prioridad": 3,
+      "intervencion": "Visita técnica de evaluación",
+      "cantidad": 10,
+      "inmuebles_objetivo": 10,
+      "meta_reduccion_pct": 5,
+      "indicador": "Visitas realizadas",
+      "costo_estimado_cop": 3500000.0
+    },
+    {
+      "id_plan": 4,
+      "accion": "comunicar",
+      "descripcion": "MOCK · Alertas push por lluvia sobre el umbral",
+      "orden_prioridad": 4,
+      "intervencion": null,
+      "cantidad": null,
+      "inmuebles_objetivo": null,
+      "meta_reduccion_pct": null,
+      "indicador": "Dispositivos suscritos",
+      "costo_estimado_cop": null
+    }
+  ],
+  "costo_total_cop": 3243500000.0,
+  "comparacion": {
+    "mitigar_cop": 2700000000.0,
+    "reubicar_cop": 3375000000.0
+  }
+}
