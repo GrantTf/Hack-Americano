@@ -19,8 +19,9 @@ Todo esto existe para que nadie más tenga que tocar archivos compartidos.
   - api: `@nestjs/jwt @nestjs/passport passport passport-jwt bcrypt @nestjs/swagger prisma @prisma/client firebase-admin class-validator class-transformer`
   - web: `maplibre-gl react-map-gl`
   - mobile: `expo-notifications expo-device react-native-maps expo-location`
-- [ ] Neon: crear proyecto, aplicar `contracts/db.sql`, `prisma db pull`, `PrismaModule` global con `PrismaService`.
-  > Supuesto: `PrismaModule`/`PrismaService` y `schema.prisma` (escrito a mano desde `db.sql`) ya están; falta crear el proyecto en Neon y aplicar `db.sql`. Probado contra un Postgres 16 + PostGIS local.
+- [x] Neon: crear proyecto, aplicar `contracts/db.sql`, `prisma db pull`, `PrismaModule` global con `PrismaService`.
+  > Hecho: proyecto Neon `falling-cherry-04163434` (Postgres 18 + PostGIS) con `db.sql` aplicado y los 8 usuarios semilla. `schema.prisma` se escribió a mano desde `db.sql` (no hizo falta `db pull`). La `DATABASE_URL` necesita `&ssl=true` al final.
+  > Pendiente: cuando Sebas cargue los datos, correr `pnpm --filter api seed` para vincular a los ciudadanos con su hogar y crear los puntajes y planes de ejemplo.
   > Supuesto: `vercel.json` va en `apps/api/` y el cron es diario por el plan Hobby (ver `docs/sdd/cambios/`).
 - [x] `app.module.ts` importando los 8 módulos: `AuthModule`, `UsuariosModule`, `InmueblesModule`, `PlanesModule`, `PublicoModule`, `NotificacionesModule`, `AlertasModule`, `MapaModule`. Cada uno con su carpeta, módulo y controlador vacío.
 - [x] `auth/` mínimo: `JwtAuthGuard`, `PermisosGuard` y `@Permisos()` exportados (aunque el login venga después), para que Sergio los importe desde el primer momento.
@@ -58,7 +59,8 @@ Todo esto existe para que nadie más tenga que tocar archivos compartidos.
 - [x] Filtros completos de `/inmuebles`.
 - [x] `/publico/resumen`, `/publico/barrios`, `/publico/alertas` con la regla de 5.
 - [x] `/yo/hogar` (con `que_hacer` según tipo de amenaza y nivel) y `/usuarios` para el admin.
-- [ ] Deploy en Vercel, variables cargadas, CORS para la web.
+- [x] Deploy en Vercel, variables cargadas, CORS para la web.
+  > Hecho: https://territorio-previene-api.vercel.app/api (Swagger en `/api/docs`). Producción sale de `gianca/api`: cada push despliega solo. Variables: `DATABASE_URL`, `JWT_SECRET`, `CRON_SECRET`, `SEED_PASSWORD` y `FIREBASE_SERVICE_ACCOUNT`. CORS abierto por ahora: poner `CORS_ORIGIN` cuando la web esté desplegada.
 - [ ] Merge 2 y prueba de la demo base en el deploy.
 
 ### Día 2, mañana
@@ -68,7 +70,10 @@ Todo esto existe para que nadie más tenga que tocar archivos compartidos.
 - [x] `alertas/`: revisar lluvia y simular.
   > Supuesto: `/alertas/simular` decide con la lluvia simulada contra el umbral y fuerza la alerta (sin el límite de una por hora) para que la demo sea predecible. Sin `FIREBASE_SERVICE_ACCOUNT` los push quedan `simulada`.
 - [x] Si da tiempo: WhatsApp Cloud API al número de prueba.
+  > Código listo; falta cargar `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` y `TELEFONOS_PRUEBA` en Vercel. Mientras tanto queda `simulada`.
+- [x] Firebase: `FIREBASE_SERVICE_ACCOUNT` cargada en Vercel y probada contra FCM. Falta ver un push llegar a un Android (depende de la app de Sergio).
 - [ ] Swagger completo. Merge 3.
+  > Avance: los 20 endpoints salen en Swagger con sus DTOs de entrada y Bearer; faltan los tipos de respuesta.
 
 ### Día 2, mediodía
 - [ ] Merge final, deploy, ensayo de la ruta del pitch.
