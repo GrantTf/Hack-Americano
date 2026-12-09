@@ -221,4 +221,23 @@ describe('MapaService', () => {
     expect(res.features).toHaveLength(1);
     expect(res.features[0].properties.es_centro).toBe(true);
   });
+
+  it('obtenerHexagonoVecinos aplica la regla de resolución: res 9 solo funcionario, otras resoluciones 400', async () => {
+    const { service } = crearServicioMock(vi.fn().mockResolvedValue([]));
+
+    // res 9 sin sesión → 401, ciudadano → 403, funcionario → OK
+    await expect(service.obtenerHexagonoVecinos('89662205913ffff', 1)).rejects.toThrow(UnauthorizedException);
+    await expect(
+      service.obtenerHexagonoVecinos('89662205913ffff', 1, { sub: 5, rol: 'ciudadano' }),
+    ).rejects.toThrow(ForbiddenException);
+    await expect(
+      service.obtenerHexagonoVecinos('89662205913ffff', 1, { sub: 2, rol: 'funcionario' }),
+    ).resolves.toBeDefined();
+
+    // res 10 (8a…) y res 15 (8f…) no se aceptan ni para funcionario
+    await expect(service.obtenerHexagonoVecinos('8a662205913ffff', 1)).rejects.toThrow(BadRequestException);
+    await expect(
+      service.obtenerHexagonoVecinos('8f662205913ffff', 1, { sub: 2, rol: 'funcionario' }),
+    ).rejects.toThrow(BadRequestException);
+  });
 });
