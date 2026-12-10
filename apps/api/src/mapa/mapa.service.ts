@@ -99,6 +99,10 @@ interface HexagonoRow {
   geometry: GeoJsonGeometry;
 }
 
+
+/** Texto de una propiedad GeoJSON (string o número); cualquier otra cosa queda vacía. */
+const texto = (v: unknown): string => (typeof v === 'string' || typeof v === 'number' ? String(v) : '');
+
 @Injectable()
 export class MapaService {
   private readonly logger = new Logger(MapaService.name);
@@ -748,11 +752,11 @@ export class MapaService {
                 type: 'Feature',
                 geometry: f.geometry,
                 properties: {
-                  id_zona: String(props.id_zona ?? ''),
-                  nombre_zona: String(props.nombre_zona ?? props.nombre ?? ''),
-                  tipo_amenaza: String(props.tipo_amenaza ?? 'inundacion') as TipoAmenaza,
+                  id_zona: texto(props.id_zona),
+                  nombre_zona: texto(props.nombre_zona ?? props.nombre),
+                  tipo_amenaza: (texto(props.tipo_amenaza) || 'inundacion') as TipoAmenaza,
                   elemento: esCauce ? 'cauce' : 'zona',
-                  nivel_amenaza: props.nivel_amenaza ? String(props.nivel_amenaza) : null,
+                  nivel_amenaza: texto(props.nivel_amenaza) || null,
                 },
               };
             }),

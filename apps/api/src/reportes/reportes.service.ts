@@ -7,39 +7,13 @@ import {
   type CrearReporteDto,
   type EstadoReporte,
   type ListarReportesQueryDto,
-} from './dto/reportes.dto.js';
-import { QvacService, type ResumenAdminQvac } from './qvac.service.js';
-import type { GeoJsonFeatureCollection, GeoJsonGeometry } from './types/geojson.types.js';
+} from './reportes.dto.js';
+import { QvacService, type ResumenAdminQvac } from '../qvac/qvac.service.js';
+import type { GeoJsonFeatureCollection, GeoJsonGeometry } from '../mapa/types/geojson.types.js';
 
-export interface ReporteCiudadano {
-  id_reporte: number;
-  tipo_evento: TipoAmenaza;
-  descripcion: string;
-  lat: number;
-  lon: number;
-  precision_gps_m: number | null;
-  id_zona: string | null;
-  nombre_zona: string | null;
-  celda_h3: string | null;
-  foto_data_url: string | null;
-  foto_capturada_en: string | null;
-  reportado_por: string;
-  estado: EstadoReporte;
-  severidad_ia: Nivel | null;
-  analisis_ia: string | null;
-  creado_en: string;
-}
-
-export interface ListaReportesRespuesta {
-  reportes: ReporteCiudadano[];
-  resumen: {
-    total: number;
-    pendientes: number;
-    en_revision: number;
-    verificados: number;
-    criticos_altos: number;
-  };
-}
+// Contrato compartido con web y app (packages/shared/src/tipos.ts).
+export type { ReporteCiudadano, ListaReportes as ListaReportesRespuesta } from '@territorio/shared';
+import type { ReporteCiudadano, ListaReportes as ListaReportesRespuesta } from '@territorio/shared';
 
 interface ReporteRow {
   id_reporte: number;
@@ -275,39 +249,20 @@ export class ReportesService {
   async actualizarEstado(idReporte: number, estado: EstadoReporte): Promise<ReporteCiudadano> {
     await this.asegurarTabla();
 
+    // Sin FROM zonas_amenaza: el nombre de la zona se trae con una subconsulta (evita el producto cartesiano).
     const rows = await this.prisma.$queryRaw<ReporteRow[]>(Prisma.sql`
       UPDATE reportes_ciudadanos r
       SET estado = ${estado}
-      FROM zonas_amenaza z
       WHERE r.id_reporte = ${idReporte}
-        AND (r.id_zona = z.id_zona OR r.id_zona IS NULL)
       RETURNING
         r.id_reporte, r.tipo_evento, r.descripcion, r.lat, r.lon, r.precision_gps_m,
-        r.id_zona, CASE WHEN r.id_zona IS NULL THEN NULL ELSE z.nombre_zona END AS nombre_zona,
+        r.id_zona, (SELECT z.nombre_zona FROM zonas_amenaza z WHERE z.id_zona = r.id_zona LIMIT 1) AS nombre_zona,
         r.celda_h3, r.foto_data_url, r.foto_capturada_en,
         r.reportado_por, r.estado, r.severidad_ia, r.analisis_ia, r.creado_en
     `);
-
     if (!rows.length) {
-      // Intento directo si zonas_amenaza estaba vacía
-      const direct = await this.prisma.$queryRaw<ReporteRow[]>(Prisma.sql`
-        UPDATE reportes_ciudadanos
-        SET estado = ${estado}
-        WHERE id_reporte = ${idReporte}
-        RETURNING
-          id_reporte, tipo_evento, descripcion, lat, lon, precision_gps_m,
-          id_zona, NULL::text AS nombre_zona, celda_h3, foto_data_url, foto_capturada_en,
-          reportado_por, estado, severidad_ia, analisis_ia, creado_en
-      `);
-      if (!direct.length) {
-        throw new NotFoundException({
-          error: `Reporte #${idReporte} no encontrado`,
-          codigo: 'NO_ENCONTRADO',
-        });
-      }
-      return this.mapRow(direct[0]);
+      throw new NotFoundException({ error: `Reporte #${idReporte} no encontrado`, codigo: 'NO_ENCONTRADO' });
     }
-
     return this.mapRow(rows[0]);
   }
 

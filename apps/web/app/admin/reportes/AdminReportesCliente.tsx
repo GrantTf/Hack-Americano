@@ -1,37 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import type { Nivel, TipoAmenaza } from "@territorio/shared";
+import type { EstadoReporte, ReporteCiudadano, ResumenReportes, TipoAmenaza } from "@territorio/shared";
+import { cambiarEstadoReporteAction, informeQvacReportesAction, reanalizarReporteAction } from "@/app/actions";
 import { BadgeNivel } from "@/components/BadgeNivel";
 
-export type EstadoReporte = "pendiente" | "en_revision" | "verificado" | "descartado";
-
-export interface ReporteCiudadanoItem {
-  id_reporte: number;
-  tipo_evento: TipoAmenaza;
-  descripcion: string;
-  lat: number;
-  lon: number;
-  precision_gps_m: number | null;
-  id_zona: string | null;
-  nombre_zona: string | null;
-  celda_h3: string | null;
-  foto_data_url: string | null;
-  foto_capturada_en: string | null;
-  reportado_por: string;
-  estado: EstadoReporte;
-  severidad_ia: Nivel | null;
-  analisis_ia: string | null;
-  creado_en: string;
-}
-
-export interface ResumenReportes {
-  total: number;
-  pendientes: number;
-  en_revision: number;
-  verificados: number;
-  criticos_altos: number;
-}
+export type { EstadoReporte, ResumenReportes };
+export type ReporteCiudadanoItem = ReporteCiudadano;
 
 const ETIQUETA_TIPO: Record<TipoAmenaza, string> = {
   inundacion: "Inundación",
@@ -100,14 +75,8 @@ export function AdminReportesCliente({
     setError(null);
     setActualizandoId(id);
     try {
-      const res = await fetch(`/api/reportes/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ estado: nuevoEstado }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "No se pudo actualizar el estado.");
-      setReportes((prev) => prev.map((r) => (r.id_reporte === id ? (data as ReporteCiudadanoItem) : r)));
+      const data = await cambiarEstadoReporteAction(id, nuevoEstado);
+      setReportes((prev) => prev.map((r) => (r.id_reporte === id ? data : r)));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -119,10 +88,8 @@ export function AdminReportesCliente({
     setError(null);
     setAnalizandoId(id);
     try {
-      const res = await fetch(`/api/reportes/${id}`, { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "No se pudo analizar con QVAC.");
-      setReportes((prev) => prev.map((r) => (r.id_reporte === id ? (data as ReporteCiudadanoItem) : r)));
+      const data = await reanalizarReporteAction(id);
+      setReportes((prev) => prev.map((r) => (r.id_reporte === id ? data : r)));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -134,10 +101,7 @@ export function AdminReportesCliente({
     setError(null);
     setAnalizandoTodos(true);
     try {
-      const res = await fetch("/api/reportes/analizar-resumen", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Error consultando QVAC.");
-      setInformeQvac(data);
+      setInformeQvac(await informeQvacReportesAction());
     } catch (err) {
       setError((err as Error).message);
     } finally {

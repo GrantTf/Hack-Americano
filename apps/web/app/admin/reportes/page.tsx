@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { puede } from "@territorio/shared";
+import { obtenerApi } from "@/lib/api";
 import { obtenerSesionServidor, obtenerTokenServidor } from "@/lib/sesion";
 import {
   AdminReportesCliente,
@@ -10,8 +11,6 @@ import {
 export const metadata = {
   title: "Reportes ciudadanos · Análisis QVAC · GeoVigía",
 };
-
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api").replace(/\/$/, "");
 
 export default async function AdminReportesPage() {
   const sesion = await obtenerSesionServidor();
@@ -31,22 +30,11 @@ export default async function AdminReportesPage() {
   let errorCarga: string | null = null;
 
   try {
-    const res = await fetch(`${API_BASE}/reportes`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      cache: "no-store",
-    });
-    if (res.ok) {
-      const data = (await res.json()) as {
-        reportes: ReporteCiudadanoItem[];
-        resumen: ResumenReportes;
-      };
-      reportes = data.reportes ?? [];
-      resumen = data.resumen ?? resumen;
-    } else {
-      errorCarga = `No se pudieron cargar los reportes desde la API (HTTP ${res.status}).`;
-    }
-  } catch {
-    errorCarga = "No se pudo conectar con la API de reportes.";
+    const data = await obtenerApi(token).reportes();
+    reportes = data.reportes ?? [];
+    resumen = data.resumen ?? resumen;
+  } catch (err) {
+    errorCarga = err instanceof Error ? `No se pudieron cargar los reportes: ${err.message}` : "No se pudo conectar con la API de reportes.";
   }
 
   return (

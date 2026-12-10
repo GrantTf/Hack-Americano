@@ -10,6 +10,7 @@ import { PublicoModule } from './publico/publico.module.js';
 import { NotificacionesModule } from './notificaciones/notificaciones.module.js';
 import { AlertasModule } from './alertas/alertas.module.js';
 import { MapaModule } from './mapa/mapa.module.js';
+import { ReportesModule } from './reportes/reportes.module.js';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { MapaModule } from './mapa/mapa.module.js';
     NotificacionesModule,
     AlertasModule,
     MapaModule,
+    ReportesModule,
   ],
   controllers: [AppController],
 })

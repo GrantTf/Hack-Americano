@@ -5,6 +5,7 @@ import {
   puede,
   type AccionPlan,
   type CambioPerfil,
+  type EstadoReporte,
   type Permiso,
   type Rol,
 } from "@territorio/shared";
@@ -126,4 +127,20 @@ export async function resolverSolicitudHogarAction(
   const res = await api.resolverSolicitudHogar(idSolicitud, d);
   revalidatePath("/admin/usuarios");
   return res;
+}
+
+// ---- Reportes ciudadanos (revisión del admin; QVAC solo sugiere)
+export async function cambiarEstadoReporteAction(id: number, estado: EstadoReporte) {
+  const { api } = await requerirPermiso("usuarios:gestionar");
+  return api.cambiarEstadoReporte(id, estado);
+}
+
+export async function reanalizarReporteAction(id: number) {
+  const { api } = await requerirPermiso("usuarios:gestionar");
+  return api.reanalizarReporte(id);
+}
+
+export async function informeQvacReportesAction() {
+  const { api } = await requerirPermiso("usuarios:gestionar");
+  return api.informeQvacReportes();
 }

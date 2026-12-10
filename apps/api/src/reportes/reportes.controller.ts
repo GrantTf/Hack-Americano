@@ -22,14 +22,14 @@ import {
   ActualizarEstadoReporteDto,
   CrearReporteDto,
   ListarReportesQueryDto,
-} from './dto/reportes.dto.js';
-import type { ResumenAdminQvac } from './qvac.service.js';
+} from './reportes.dto.js';
+import type { ResumenAdminQvac } from '../qvac/qvac.service.js';
 import {
   type ListaReportesRespuesta,
   type ReporteCiudadano,
   ReportesService,
 } from './reportes.service.js';
-import type { GeoJsonFeatureCollection } from './types/geojson.types.js';
+import type { GeoJsonFeatureCollection } from '../mapa/types/geojson.types.js';
 
 @ApiTags('reportes')
 @Controller('reportes')

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 export type ModoTema = "light" | "dark";
 export const STORAGE_KEY_TEMA = "tp-theme";
@@ -22,25 +22,17 @@ export function aplicarTema(modo: ModoTema) {
   window.dispatchEvent(new CustomEvent<ModoTema>(EVENTO_TEMA, { detail: modo }));
 }
 
+function suscribirTema(aviso: () => void) {
+  window.addEventListener(EVENTO_TEMA, aviso);
+  return () => window.removeEventListener(EVENTO_TEMA, aviso);
+}
+
+/** Lee el tema del documento sin setState en efectos: se actualiza con el evento EVENTO_TEMA. */
 export function useModoTema(): { modo: ModoTema; alternar: () => void } {
-  const [modo, setModo] = useState<ModoTema>("light");
-
-  useEffect(() => {
-    setModo(leerTemaActual());
-
-    const onCambio = (e: Event) => {
-      const detail = (e as CustomEvent<ModoTema>).detail;
-      setModo(detail === "dark" ? "dark" : leerTemaActual());
-    };
-
-    window.addEventListener(EVENTO_TEMA, onCambio);
-    return () => window.removeEventListener(EVENTO_TEMA, onCambio);
-  }, []);
+  const modo = useSyncExternalStore<ModoTema>(suscribirTema, leerTemaActual, () => "light");
 
   function alternar() {
-    const siguiente: ModoTema = modo === "dark" ? "light" : "dark";
-    setModo(siguiente);
-    aplicarTema(siguiente);
+    aplicarTema(modo === "dark" ? "light" : "dark");
   }
 
   return { modo, alternar };

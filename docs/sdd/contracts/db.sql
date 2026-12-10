@@ -213,6 +213,8 @@ CREATE TABLE IF NOT EXISTS reportes_ciudadanos (
   severidad_ia text CHECK (severidad_ia IN ('bajo','medio','alto','critico')), analisis_ia text,
   creado_en timestamptz NOT NULL DEFAULT now()
 );
+CREATE INDEX IF NOT EXISTS idx_reportes_ciudadanos_geom ON reportes_ciudadanos USING gist (geom);
+CREATE INDEX IF NOT EXISTS idx_reportes_ciudadanos_estado ON reportes_ciudadanos (estado, creado_en DESC);
 
 -- [nueva 2026-12-10] "Mi hogar": el ciudadano escribe su dirección y un admin la confirma.
 CREATE TABLE IF NOT EXISTS solicitudes_hogar (

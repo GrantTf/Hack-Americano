@@ -4,7 +4,7 @@
 import type {
   Alerta, AccionPlan, CambioPerfil, CandidatoHogar, NuevaSolicitudHogar, SolicitudHogar, FeatureCollection, HexagonosFeatureCollection, InmuebleDetalle, InmuebleResumen, MiHogar, Nivel,
   Notificacion, Pagina, Perfil, PlanZona, PublicoBarrios, PublicoResumen, ImpactoPlan, Registro, RegistroDispositivo,
-  PropositoCodigo, RespuestaLogin, SugerenciaPlan, TipoAmenaza, UsuarioAdmin, Zona, ErrorApi,
+  PropositoCodigo, RespuestaLogin, EstadoReporte, InformeQvac, ListaReportes, NuevoReporteCiudadano, ReporteCiudadano, SugerenciaPlan, TipoAmenaza, UsuarioAdmin, Zona, ErrorApi,
 } from './tipos.js';
 import type { Rol } from './permisos.js';
 
@@ -41,6 +41,12 @@ function aQuery(q?: Query): string {
 }
 
 const mocks = () => import('../mocks/index.js');
+const reporteMock = (): ReporteCiudadano => ({
+  id_reporte: 101, tipo_evento: 'inundacion' as TipoAmenaza, descripcion: 'Reporte de ejemplo', lat: 10.98, lon: -74.8,
+  precision_gps_m: 12, id_zona: 'ZI-01', nombre_zona: 'Inundación San Isidro - La Esperanza', celda_h3: '8866220591fffff',
+  foto_data_url: null, foto_capturada_en: null, reportado_por: 'ciudadano', estado: 'pendiente' as EstadoReporte,
+  severidad_ia: 'alto' as Nivel, analisis_ia: 'Sugerencia de ejemplo: verificar en campo.', creado_en: new Date().toISOString(),
+});
 const demora = <T>(v: T) => new Promise<T>((r) => setTimeout(() => r(structuredClone(v)), 150));
 
 export function crearCliente({ baseUrl, usarMock = false, obtenerToken }: OpcionesCliente) {
@@ -147,6 +153,23 @@ export function crearCliente({ baseUrl, usarMock = false, obtenerToken }: Opcion
       pedir<Notificacion[]>('GET', '/notificaciones', { query: f as Query, mock: async () => (await mocks()).notificaciones }),
     simularLluvia: (id_zona: string, lluvia_mm: number) =>
       pedir<{ alertadas: string[] }>('POST', '/alertas/simular', { body: { id_zona, lluvia_mm }, mock: async () => ({ alertadas: [id_zona] }) }),
+
+    // ---- Sergio · reportes ciudadanos (crear: app con sesión; revisar: funcionario/admin)
+    crearReporte: (datos: NuevoReporteCiudadano) =>
+      pedir<ReporteCiudadano>('POST', '/reportes', { body: datos, mock: async () => ({ ...reporteMock(), ...datos }) as ReporteCiudadano }),
+    reportes: (f?: { estado?: EstadoReporte; tipo_evento?: TipoAmenaza }) =>
+      pedir<ListaReportes>('GET', '/reportes', {
+        query: f as Query,
+        mock: async () => ({ reportes: [reporteMock()], resumen: { total: 1, pendientes: 1, en_revision: 0, verificados: 0, criticos_altos: 1 } }),
+      }),
+    cambiarEstadoReporte: (id: number, estado: EstadoReporte) =>
+      pedir<ReporteCiudadano>('PATCH', `/reportes/${id}/estado`, { body: { estado }, mock: async () => ({ ...reporteMock(), id_reporte: id, estado }) }),
+    reanalizarReporte: (id: number) =>
+      pedir<ReporteCiudadano>('POST', `/reportes/${id}/analizar`, { mock: async () => ({ ...reporteMock(), id_reporte: id }) }),
+    informeQvacReportes: () =>
+      pedir<InformeQvac>('POST', '/reportes/analizar-resumen', {
+        mock: async () => ({ resumen: 'Informe de ejemplo.', modelo: 'mock', total_analizados: 1 }),
+      }),
 
     // ---- Sergio · zonas y mapa (GeoJSON EPSG:4326)
     zonas: () => pedir<Zona[]>('GET', '/zonas', { mock: async () => (await mocks()).zonas }),

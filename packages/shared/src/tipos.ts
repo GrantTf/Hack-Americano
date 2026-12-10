@@ -146,3 +146,56 @@ export interface ResumenOtrosHexagonos {
 export interface HexagonosFeatureCollection extends FeatureCollection<HexagonoRiesgo> {
   otros?: ResumenOtrosHexagonos | null;   // celdas con < 5 inmuebles, agrupadas (Ley 1581)
 }
+
+// ---- Reportes ciudadanos (Sergio · mapa/reportes). Solo la app crea reportes; la web los revisa.
+export type EstadoReporte = 'pendiente' | 'en_revision' | 'verificado' | 'descartado';
+
+export interface NuevoReporteCiudadano {
+  tipo_evento: TipoAmenaza;
+  descripcion: string;
+  lat: number;
+  lon: number;
+  precision_gps_m?: number;
+  foto_data_url?: string;
+  foto_capturada_en?: string;
+  reportado_por?: string;
+}
+
+export interface ReporteCiudadano {
+  id_reporte: number;
+  tipo_evento: TipoAmenaza;
+  descripcion: string;
+  lat: number;
+  lon: number;
+  precision_gps_m: number | null;
+  id_zona: string | null;
+  nombre_zona: string | null;
+  celda_h3: string | null;
+  foto_data_url: string | null;
+  foto_capturada_en: string | null;
+  reportado_por: string;
+  estado: EstadoReporte;
+  /** Sugerencia de QVAC: orienta, no decide. El estado lo cambia el funcionario. */
+  severidad_ia: Nivel | null;
+  analisis_ia: string | null;
+  creado_en: string;
+}
+
+export interface ResumenReportes {
+  total: number;
+  pendientes: number;
+  en_revision: number;
+  verificados: number;
+  criticos_altos: number;
+}
+
+export interface ListaReportes {
+  reportes: ReporteCiudadano[];
+  resumen: ResumenReportes;
+}
+
+export interface InformeQvac {
+  resumen: string;
+  modelo: string;
+  total_analizados: number;
+}

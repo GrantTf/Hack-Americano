@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../prisma/prisma.service.js';
-import { QvacService } from './qvac.service.js';
+import { QvacService } from '../qvac/qvac.service.js';
 import { ReportesService } from './reportes.service.js';
 
 describe('ReportesService + QvacService', () => {
@@ -62,13 +62,12 @@ describe('ReportesService + QvacService', () => {
       $queryRaw: queryRaw,
     } as unknown as PrismaService;
 
-    const qvacMock = {
-      analizarReporte: vi.fn().mockResolvedValue({
-        severidad: 'alto',
-        analisis: 'Riesgo alto por deslizamiento en zona de amenaza alta.',
-        modelo: 'qwen4-mtp',
-      }),
-    } as unknown as QvacService;
+    const analizarReporte = vi.fn().mockResolvedValue({
+      severidad: 'alto',
+      analisis: 'Riesgo alto por deslizamiento en zona de amenaza alta.',
+      modelo: 'qwen4-mtp',
+    });
+    const qvacMock = { analizarReporte } as unknown as QvacService;
 
     const service = new ReportesService(prismaMock, qvacMock);
     const creado = await service.crearReporte({
@@ -85,6 +84,6 @@ describe('ReportesService + QvacService', () => {
     expect(creado.nombre_zona).toBe('Zona Norte');
     expect(creado.celda_h3).toBe('8866220591fffff');
     expect(creado.severidad_ia).toBe('alto');
-    expect(qvacMock.analizarReporte).toHaveBeenCalledOnce();
+    expect(analizarReporte).toHaveBeenCalledOnce();
   });
 });

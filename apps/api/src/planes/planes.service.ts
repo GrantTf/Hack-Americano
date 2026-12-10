@@ -6,7 +6,7 @@ import { invalido, noEncontrado } from '../comun/errores.js';
 import { num, numONull } from '../comun/numeros.js';
 import { consultarZonas } from '../comun/zonas.js';
 import type { AccionPlanDto } from './dto.js';
-import { QvacService } from '../mapa/qvac.service.js';
+import { QvacService } from '../qvac/qvac.service.js';
 
 const ACCIONES: Accion[] = ['mitigar', 'reubicar', 'vigilar', 'comunicar'];
 
@@ -130,7 +130,7 @@ export class PlanesService {
     const aviso = 'Borrador sugerido. Revísalo y ajústalo: el plan solo cambia cuando un funcionario lo guarda.';
     const limpias = (ia?.acciones ?? [])
       .map((a, i): AccionPlan | null => {
-        const accion = String(a.accion ?? '').toLowerCase() as Accion;
+        const accion = (typeof a.accion === 'string' ? a.accion : '').toLowerCase() as Accion;
         const descripcion = typeof a.descripcion === 'string' ? a.descripcion.trim().slice(0, 300) : '';
         if (!ACCIONES.includes(accion) || !descripcion) return null;
         const intervencion = typeof a.intervencion === 'string' && nombresIntervencion.has(a.intervencion) ? a.intervencion : null;
