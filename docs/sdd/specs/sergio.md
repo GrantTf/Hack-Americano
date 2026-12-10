@@ -53,5 +53,12 @@ Por qué: cada hexágono tiene 6 vecinos a la misma distancia (sin sesgo de orie
 > Supuesto: Los imports de `apps/api/src/mapa/` asumen las rutas de Hora 0 de Gianca (`../prisma/prisma.service`, `../auth/jwt-auth.guard`, `../auth/permisos.guard`, `../auth/permisos.decorator`) y los símbolos exportados en `@territorio/shared` (`crearCliente`, `puede`, `tema`, `Rol`, `Permiso`, `Nivel`, `TipoAmenaza`, `Zona`, `Alerta`, `Explicacion`).
 > Supuesto: En este entorno no se cuenta con `google-services.json` de Firebase ni con los despliegues de Gianca/Isa, por lo que `eas build` y el ensayo push con la web quedan listos para ejecutarse al integrar las ramas. `pnpm -r typecheck` y `pnpm --filter api test` pasan en verde.
 
+### Mejoras (revisión 2026-12-09 noche)
+- [x] Traer `main` a `sergio/mapa` (había conflicto en `mapa.service.ts` y su test). *(Hecho: la rama ya no tiene conflicto con `main` ni con `dev`.)*
+- [ ] Quitar lo que queda de la plantilla de Expo (`constants/theme.ts`, `themed-text`, `themed-view`, `animated-icon` con colores propios) y usar solo `tema`. Poner `"userInterfaceStyle": "light"` en `app.json` (no hay modo oscuro).
+- [ ] Login de la app según la sección 8 de la skill de identidad visual y mensaje claro cuando la API responde 429 ("Demasiados intentos. Espera un minuto.").
+- [ ] En `docs/integracion.md`, un apartado corto de demo en red local: la web, Android e iPhone apuntando a la misma API (`EXPO_PUBLIC_API_URL`), push solo en Android con el APK de desarrollo e iPhone por Expo Go sin push.
+- [ ] Probar el APK en un Android físico antes del ensayo: login, mapa con hexágonos, Mi hogar y llegada del push.
+
 ## Fuera de alcance
 Teselas vectoriales propias, push en iOS (necesita cuenta de Apple Developer), publicación en tiendas, administración de usuarios en la app.

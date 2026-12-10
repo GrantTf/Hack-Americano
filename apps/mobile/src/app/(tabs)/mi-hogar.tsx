@@ -12,7 +12,7 @@ import { api } from '@/api';
 import { BadgeNivel } from '@/components/BadgeNivel';
 import { FranjaInstitucional } from '@/components/FranjaInstitucional';
 import { useSesion } from '@/context/SesionContext';
-import { FUENTES, tema } from '@/tema';
+import { CONTENEDOR, FUENTES, tema } from '@/tema';
 
 export default function MiHogarScreen() {
   const { tienePermiso } = useSesion();
@@ -48,8 +48,31 @@ export default function MiHogarScreen() {
   }, [permitido]);
 
   useEffect(() => {
-    cargarMiHogar();
-  }, [cargarMiHogar]);
+    if (!permitido) return;
+    let activo = true;
+    api
+      .miHogar()
+      .then((data) => {
+        if (!activo) return;
+        setError(null);
+        setSinVinculo(false);
+        setHogar(data);
+      })
+      .catch((err) => {
+        if (!activo) return;
+        if (err instanceof ErrorCliente && (err.status === 404 || err.cuerpo?.codigo === 'NO_ENCONTRADO')) {
+          setSinVinculo(true);
+        } else {
+          setError((err as Error).message || 'No fue posible consultar la ficha de tu hogar.');
+        }
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, [permitido]);
 
   if (!permitido) {
     return (
@@ -149,7 +172,7 @@ export default function MiHogarScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: tema.marca.blanco },
-  contenido: { padding: 16, paddingBottom: 28 },
+  contenido: CONTENEDOR,
   centrado: { flex: 1, padding: 24, justifyContent: 'center' },
   titulo: { fontFamily: FUENTES.black, fontSize: 22, color: tema.marca.azul, marginBottom: 4 },
   subtitulo: {

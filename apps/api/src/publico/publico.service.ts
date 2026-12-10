@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { Alerta, Nivel, PublicoBarrios, PublicoResumen, ResumenPorBarrio, ResumenPorZona } from '@territorio/shared';
+import type { Alerta, ImpactoPlan, Nivel, PublicoBarrios, PublicoResumen, ResumenPorBarrio, ResumenPorZona } from '@territorio/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { num } from '../comun/numeros.js';
 import { porNivelVacio } from '../comun/zonas.js';
+import { consultarImpacto } from './impacto.js';
 
 /** Ley 1581: ningún grupo público puede tener menos de este número de inmuebles. */
 export const MINIMO_GRUPO = 5;
@@ -70,6 +71,11 @@ export class PublicoService {
     const a = agrupar(filas);
     const por_barrio: ResumenPorBarrio[] = a.grupos.map((g) => ({ barrio: g.nombre, inmuebles: g.inmuebles, por_nivel: g.por_nivel }));
     return { inmuebles: a.inmuebles, personas_expuestas: a.personas, por_nivel: a.por_nivel, por_barrio };
+  }
+
+  /** Impacto estimado del plan por zona (antes / después). Solo agregados. */
+  impacto(): Promise<ImpactoPlan> {
+    return consultarImpacto(this.prisma);
   }
 
   /** Últimas 20 alertas por zona. Nunca las de hogar. */

@@ -6,10 +6,11 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "territoriopreviene",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "co.territoriopreviene.app"
+      "bundleIdentifier": "co.territoriopreviene.app",
+      "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
@@ -49,11 +50,32 @@
           "locationWhenInUsePermission": "Territorio Previene usa tu ubicación para mostrarte las alertas de tu zona."
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Territorio Previene usa tus fotos para adjuntarlas a un reporte de emergencia.",
+          "cameraPermission": "Territorio Previene usa la cámara para tomar la foto de un reporte de emergencia.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-updates"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "owner": "granttfs-team",
+    "extra": {
+      "eas": {
+        "projectId": "d5f36c64-d20b-482b-9a32-c213a4d004e7"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/d5f36c64-d20b-482b-9a32-c213a4d004e7"
     }
   }
 }

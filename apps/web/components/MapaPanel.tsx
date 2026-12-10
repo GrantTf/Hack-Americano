@@ -15,6 +15,7 @@ import {
 } from "@territorio/shared";
 import { obtenerVecinosHexagonoPanelAction } from "@/app/actions";
 import { BadgeNivel } from "@/components/BadgeNivel";
+import { useModoTema } from "@/components/BotonTema";
 import { LeyendaRiesgo } from "@/components/LeyendaRiesgo";
 import {
   NotaOtrosHexagonos,
@@ -23,6 +24,7 @@ import {
 import {
   ETIQUETA_AMENAZA,
   MAP_INITIAL_VIEW,
+  MAP_STYLE_DARK_MATTER,
   MAP_STYLE_POSITRON,
   formatearNumero,
 } from "@/lib/formatos";
@@ -54,6 +56,7 @@ type CapaPanel = "inmuebles" | "hexagonos";
 
 export function MapaPanel({ mapaZonas, mapaInmuebles, mapaHexagonos }: MapaPanelProps) {
   const router = useRouter();
+  const { modo } = useModoTema();
   const [capaActiva, setCapaActiva] = useState<CapaPanel>("inmuebles");
   const [puntoHover, setPuntoHover] = useState<PuntoSeleccionado | null>(null);
   const [celdaSeleccionada, setCeldaSeleccionada] = useState<CeldaSeleccionada | null>(null);
@@ -247,7 +250,7 @@ export function MapaPanel({ mapaZonas, mapaInmuebles, mapaHexagonos }: MapaPanel
       <div className="relative h-[560px] w-full overflow-hidden rounded-lg border border-marca-grisClaro bg-marca-grisClaro/20">
         <Map
           initialViewState={MAP_INITIAL_VIEW}
-          mapStyle={MAP_STYLE_POSITRON}
+          mapStyle={modo === "dark" ? MAP_STYLE_DARK_MATTER : MAP_STYLE_POSITRON}
           interactiveLayerIds={interactiveLayerIds}
           onClick={handleClick}
           onMouseMove={handleMouseMove}
@@ -325,7 +328,7 @@ export function MapaPanel({ mapaZonas, mapaInmuebles, mapaHexagonos }: MapaPanel
                 type="fill"
                 paint={{
                   "fill-color": colorNivelHex as never,
-                  "fill-opacity": 0.48,
+                  "fill-opacity": 0.35,
                 }}
               />
               <Layer
@@ -387,6 +390,7 @@ export function MapaPanel({ mapaZonas, mapaInmuebles, mapaHexagonos }: MapaPanel
               longitude={puntoHover.lon}
               latitude={puntoHover.lat}
               anchor="bottom"
+              maxWidth="320px"
               closeButton={false}
               closeOnClick={false}
             >
@@ -422,11 +426,12 @@ export function MapaPanel({ mapaZonas, mapaInmuebles, mapaHexagonos }: MapaPanel
               longitude={celdaSeleccionada.lon}
               latitude={celdaSeleccionada.lat}
               anchor="bottom"
+              maxWidth="320px"
               onClose={limpiarSeleccionCelda}
               closeOnClick={false}
             >
-              <div className="min-w-[230px] space-y-2">
-                <div className="flex items-center justify-between gap-2">
+              <div className="w-[260px] space-y-2">
+                <div className="flex items-center justify-between gap-2 pr-5">
                   <span className="font-mono text-xs font-bold text-marca-azul">
                     {celdaSeleccionada.datos.celda}
                   </span>
@@ -436,7 +441,7 @@ export function MapaPanel({ mapaZonas, mapaInmuebles, mapaHexagonos }: MapaPanel
                     tamano="sm"
                   />
                 </div>
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs [&_dt]:leading-tight">
                   <div>
                     <dt className="text-marca-gris">Inmuebles</dt>
                     <dd className="font-extrabold text-marca-azul">

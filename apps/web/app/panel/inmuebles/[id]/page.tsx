@@ -43,13 +43,13 @@ export default async function InmuebleDetallePage({ params }: InmuebleDetallePag
         <div className="flex flex-wrap gap-2">
           <Link
             href={`/panel/zonas/${encodeURIComponent(inmueble.id_zona)}`}
-            className="rounded-md border border-marca-azul px-4 py-2 text-sm font-bold text-marca-azul hover:bg-marca-azul/5"
+            className="inline-flex min-h-[44px] items-center rounded-md border-2 border-marca-azul bg-marca-blanco px-4 py-2 text-sm font-bold text-marca-azul hover:bg-marca-grisClaro/20"
           >
             Plan de zona {inmueble.id_zona}
           </Link>
           <Link
             href={`/panel/inmuebles/${encodeURIComponent(inmueble.id_inmueble)}/ficha`}
-            className="rounded-md bg-marca-azul px-4 py-2 text-sm font-semibold text-marca-blanco hover:opacity-95"
+            className="inline-flex min-h-[44px] items-center rounded-md bg-marca-azul px-4 py-2 text-sm font-semibold text-marca-blanco hover:opacity-90"
           >
             Ficha imprimible para la familia
           </Link>

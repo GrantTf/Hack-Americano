@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -30,39 +30,46 @@ export default function MapaScreen() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const cargarCapas = useCallback(async () => {
-    setCargando(true);
-    setError(null);
-    try {
-      const [capasZonas, capasHexagonos, capasEstaciones] = await Promise.all([
-        puedeVerInmuebles ? api.mapaZonas() : api.mapaPublico(),
-        obtenerMapaHexagonos(8),
-        api.mapaEstaciones(),
-      ]);
-
-      setZonasGeo(capasZonas);
-      setHexagonosGeo(capasHexagonos);
-      setEstacionesGeo(capasEstaciones);
-
-      if (puedeVerInmuebles) {
-        const filtros: FiltrosMapaInmuebles = {};
-        if (soloCriticoAlto) filtros.nivel = ['critico', 'alto'];
-        if (soloConstruccionNueva) filtros.construccion_nueva = true;
-        const capasInmuebles = await api.mapaInmuebles(filtros);
-        setInmueblesGeo(capasInmuebles);
-      } else {
-        setInmueblesGeo(null);
-      }
-    } catch (err) {
-      setError((err as Error).message || 'No se pudieron cargar las capas del mapa.');
-    } finally {
-      setCargando(false);
-    }
-  }, [puedeVerInmuebles, soloCriticoAlto, soloConstruccionNueva]);
-
   useEffect(() => {
-    cargarCapas();
-  }, [cargarCapas]);
+    let activo = true;
+
+    async function cargarCapas() {
+      try {
+        const [capasZonas, capasHexagonos, capasEstaciones] = await Promise.all([
+          puedeVerInmuebles ? api.mapaZonas() : api.mapaPublico(),
+          obtenerMapaHexagonos(puedeVerInmuebles ? 9 : 8),
+          api.mapaEstaciones(),
+        ]);
+
+        if (!activo) return;
+        setError(null);
+        setZonasGeo(capasZonas);
+        setHexagonosGeo(capasHexagonos);
+        setEstacionesGeo(capasEstaciones);
+
+        if (puedeVerInmuebles) {
+          const filtros: FiltrosMapaInmuebles = {};
+          if (soloCriticoAlto) filtros.nivel = ['critico', 'alto'];
+          if (soloConstruccionNueva) filtros.construccion_nueva = true;
+          const capasInmuebles = await api.mapaInmuebles(filtros);
+          if (!activo) return;
+          setInmueblesGeo(capasInmuebles);
+        } else {
+          setInmueblesGeo(null);
+        }
+      } catch (err) {
+        if (!activo) return;
+        setError((err as Error).message || 'No se pudieron cargar las capas del mapa.');
+      } finally {
+        if (activo) setCargando(false);
+      }
+    }
+
+    void cargarCapas();
+    return () => {
+      activo = false;
+    };
+  }, [puedeVerInmuebles, soloCriticoAlto, soloConstruccionNueva]);
 
   return (
     <View style={styles.root}>

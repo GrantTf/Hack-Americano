@@ -14,6 +14,7 @@ import {
 } from "@territorio/shared";
 import { obtenerVecinosHexagonoPublicoAction } from "@/app/actions";
 import { BadgeNivel } from "@/components/BadgeNivel";
+import { useModoTema } from "@/components/BotonTema";
 import { LeyendaRiesgo } from "@/components/LeyendaRiesgo";
 import {
   NotaOtrosHexagonos,
@@ -22,6 +23,7 @@ import {
 import {
   ETIQUETA_AMENAZA,
   MAP_INITIAL_VIEW,
+  MAP_STYLE_DARK_MATTER,
   MAP_STYLE_POSITRON,
   formatearNumero,
 } from "@/lib/formatos";
@@ -58,6 +60,7 @@ export function MapaPublico({
   mapaHexagonos,
   altura = "h-[460px]",
 }: MapaPublicoProps) {
+  const { modo } = useModoTema();
   const [capaActiva, setCapaActiva] = useState<CapaPublica>("hexagonos");
   const [zonaSeleccionada, setZonaSeleccionada] = useState<PopupZonaPublica | null>(null);
   const [celdaSeleccionada, setCeldaSeleccionada] = useState<CeldaSeleccionada | null>(null);
@@ -204,7 +207,7 @@ export function MapaPublico({
       >
         <Map
           initialViewState={MAP_INITIAL_VIEW}
-          mapStyle={MAP_STYLE_POSITRON}
+          mapStyle={modo === "dark" ? MAP_STYLE_DARK_MATTER : MAP_STYLE_POSITRON}
           interactiveLayerIds={interactiveLayerIds}
           onClick={handleClick}
           cursor="pointer"
@@ -255,7 +258,7 @@ export function MapaPublico({
                 type="fill"
                 paint={{
                   "fill-color": colorPorNivel as never,
-                  "fill-opacity": 0.45,
+                  "fill-opacity": 0.35,
                 }}
               />
               <Layer
@@ -317,10 +320,11 @@ export function MapaPublico({
               longitude={zonaSeleccionada.lon}
               latitude={zonaSeleccionada.lat}
               anchor="bottom"
+              maxWidth="320px"
               onClose={() => setZonaSeleccionada(null)}
               closeOnClick={false}
             >
-              <div className="min-w-[220px] space-y-2">
+              <div className="w-[250px] space-y-2 pr-4">
                 <div>
                   <div className="text-xs font-bold uppercase text-marca-gris">
                     {zonaSeleccionada.id_zona}
@@ -352,11 +356,12 @@ export function MapaPublico({
               longitude={celdaSeleccionada.lon}
               latitude={celdaSeleccionada.lat}
               anchor="bottom"
+              maxWidth="320px"
               onClose={limpiarSeleccionCelda}
               closeOnClick={false}
             >
-              <div className="min-w-[230px] space-y-2">
-                <div className="flex items-center justify-between gap-2">
+              <div className="w-[260px] space-y-2">
+                <div className="flex items-center justify-between gap-2 pr-5">
                   <span className="font-mono text-xs font-bold text-marca-azul">
                     {celdaSeleccionada.datos.celda}
                   </span>
@@ -366,7 +371,7 @@ export function MapaPublico({
                     tamano="sm"
                   />
                 </div>
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs [&_dt]:leading-tight">
                   <div>
                     <dt className="text-marca-gris">Inmuebles</dt>
                     <dd className="font-extrabold text-marca-azul">

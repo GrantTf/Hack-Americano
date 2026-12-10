@@ -1,9 +1,10 @@
 import { Body, Controller, Get, HttpCode, Patch, Post, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiConflictResponse, ApiTooManyRequestsResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import * as R from '../comun/respuestas.js';
 import { AuthService } from './auth.service.js';
 import { CambioPerfilDto, LoginDto, RegistroDto } from './dto.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { LimiteLogin, LimiteRegistro } from './limite-intentos.guard.js';
 import { Permisos } from './permisos.decorator.js';
 import { PermisosGuard } from './permisos.guard.js';
 import { UsuarioActual } from './usuario.decorator.js';
@@ -16,13 +17,17 @@ export class AuthController {
 
   @Post('auth/login')
   @HttpCode(200)
+  @UseGuards(LimiteLogin)
   @ApiOkResponse({ type: R.RespuestaLogin })
+  @ApiTooManyRequestsResponse({ type: R.ErrorRespuesta, description: 'Más de 10 intentos en 15 min' })
   @ApiUnauthorizedResponse({ type: R.ErrorRespuesta })
   login(@Body() d: LoginDto) {
     return this.auth.login(d.email, d.password);
   }
 
   @Post('auth/registro')
+  @UseGuards(LimiteRegistro)
+  @ApiTooManyRequestsResponse({ type: R.ErrorRespuesta, description: 'Más de 5 intentos en 1 hora' })
   @ApiCreatedResponse({ type: R.RespuestaLogin })
   @ApiConflictResponse({ type: R.ErrorRespuesta, description: 'Correo ya registrado' })
   registro(@Body() d: RegistroDto) {

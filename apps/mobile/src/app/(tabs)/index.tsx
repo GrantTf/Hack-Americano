@@ -9,35 +9,22 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
-import type { Nivel, Zona } from '@territorio/shared';
+import type { ImpactoPlan as Impacto, PublicoResumen, Zona } from '@territorio/shared';
 import { api, estaUsandoMock } from '@/api';
 import { BadgeNivel } from '@/components/BadgeNivel';
+import { ImpactoPlan } from '@/components/ImpactoPlan';
 import { FranjaInstitucional } from '@/components/FranjaInstitucional';
 import { TarjetaCifra } from '@/components/TarjetaCifra';
 import { useSesion } from '@/context/SesionContext';
 import { registrarPushParaZonas } from '@/services/notificaciones';
-import { FUENTES, tema } from '@/tema';
-
-function nivelPredominanteZona(zona: Zona): Nivel {
-  const orden: Nivel[] = ['critico', 'alto', 'medio', 'bajo'];
-  let mejor: Nivel = 'bajo';
-  let max = -1;
-  for (const n of orden) {
-    const cantidad = zona.por_nivel?.[n] ?? 0;
-    if (cantidad > max) {
-      max = cantidad;
-      mejor = n;
-    }
-  }
-  return mejor;
-}
-
-function etiquetaAmenaza(tipo: string): string {
-  if (tipo === 'inundacion') return 'Inundación';
-  if (tipo === 'deslizamiento') return 'Deslizamiento';
-  if (tipo === 'incendio_forestal') return 'Incendio forestal';
-  return tipo;
-}
+import {
+  CONTENEDOR,
+  ETIQUETA_AMENAZA,
+  FUENTES,
+  formatearNumero,
+  nivelPredominante,
+  tema,
+} from '@/tema';
 
 export default function InicioScreen() {
   const { usuario, rol, zonasSeleccionadas, toggleZona } = useSesion();
@@ -47,12 +34,20 @@ export default function InicioScreen() {
   const [registrandoPush, setRegistrandoPush] = useState(false);
   const [mensajePush, setMensajePush] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [resumen, setResumen] = useState<PublicoResumen | null>(null);
+  const [impacto, setImpacto] = useState<Impacto | null>(null);
 
   const cargarZonas = useCallback(async () => {
     try {
       setError(null);
-      const data = await api.zonas();
+      const [data, res, imp] = await Promise.all([
+        api.zonas(),
+        api.publicoResumen().catch(() => null),
+        api.publicoImpacto().catch(() => null),
+      ]);
       setZonas(data);
+      setResumen(res);
+      setImpacto(imp);
     } catch (err) {
       setError((err as Error).message || 'No fue posible cargar las zonas.');
     } finally {
@@ -62,8 +57,30 @@ export default function InicioScreen() {
   }, []);
 
   useEffect(() => {
-    cargarZonas();
-  }, [cargarZonas]);
+    let activo = true;
+    Promise.all([
+      api.zonas(),
+      api.publicoResumen().catch(() => null),
+      api.publicoImpacto().catch(() => null),
+    ])
+      .then(([data, res, imp]) => {
+        if (!activo) return;
+        setError(null);
+        setZonas(data);
+        setResumen(res);
+        setImpacto(imp);
+      })
+      .catch((err) => {
+        if (!activo) return;
+        setError((err as Error).message || 'No fue posible cargar las zonas.');
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   const onActivarAlertas = async () => {
     setRegistrandoPush(true);
@@ -79,6 +96,7 @@ export default function InicioScreen() {
   };
 
   const totalInmuebles = zonas.reduce((acc, z) => acc + (z.inmuebles ?? 0), 0);
+  const totalPersonas = resumen?.personas_expuestas ?? null;
 
   return (
     <View style={styles.root}>
@@ -111,9 +129,29 @@ export default function InicioScreen() {
         </View>
 
         <View style={styles.filaCifras}>
-          <TarjetaCifra cifra={zonas.length} etiqueta="Zonas monitoreadas" />
+          <TarjetaCifra
+            cifra={formatearNumero(resumen?.inmuebles ?? totalInmuebles)}
+            etiqueta="Inmuebles evaluados"
+            subetiqueta={`En ${zonas.length} zonas`}
+          />
+          {totalPersonas !== null ? (
+            <TarjetaCifra cifra={formatearNumero(totalPersonas)} etiqueta="Personas expuestas" />
+          ) : null}
+          {resumen ? (
+            <>
+              <TarjetaCifra
+                cifra={formatearNumero(resumen.por_nivel.critico)}
+                etiqueta="Riesgo crítico"
+                subetiqueta="Puntaje 80–100"
+              />
+              <TarjetaCifra
+                cifra={formatearNumero(resumen.por_nivel.alto)}
+                etiqueta="Riesgo alto"
+                subetiqueta="Puntaje 60–79"
+              />
+            </>
+          ) : null}
           <TarjetaCifra cifra={zonasSeleccionadas.length} etiqueta="Tus zonas activas" />
-          <TarjetaCifra cifra={totalInmuebles} etiqueta="Inmuebles agregados" />
         </View>
 
         <View style={styles.bloqueAcciones}>
@@ -135,12 +173,22 @@ export default function InicioScreen() {
             </Text>
           </Pressable>
 
+          <Pressable style={styles.botonSecundario} onPress={() => router.push('/barrios')}>
+            <Text style={styles.botonSecundarioTexto}>Ver riesgo por barrio →</Text>
+          </Pressable>
+
+          <Pressable style={styles.botonSecundario} onPress={() => router.push('/reportar')}>
+            <Text style={styles.botonSecundarioTexto}>Reportar accidente con GPS →</Text>
+          </Pressable>
+
           {mensajePush ? (
             <View style={styles.cajaMensaje}>
               <Text style={styles.cajaMensajeTexto}>{mensajePush}</Text>
             </View>
           ) : null}
         </View>
+
+        {impacto ? <ImpactoPlan impacto={impacto} /> : null}
 
         <Text style={styles.seccionTitulo}>Selecciona tus zonas de interés</Text>
         <Text style={styles.seccionAyuda}>
@@ -157,7 +205,7 @@ export default function InicioScreen() {
         ) : (
           zonas.map((zona) => {
             const seleccionada = zonasSeleccionadas.includes(zona.id_zona);
-            const nivel = nivelPredominanteZona(zona);
+            const nivel = nivelPredominante(zona.por_nivel);
 
             return (
               <Pressable
@@ -174,7 +222,7 @@ export default function InicioScreen() {
                 </View>
 
                 <Text style={styles.zonaMeta}>
-                  Amenaza: {etiquetaAmenaza(zona.tipo_amenaza)} · {zona.inmuebles} inmuebles ·
+                  Amenaza: {ETIQUETA_AMENAZA[zona.tipo_amenaza] ?? zona.tipo_amenaza} · {zona.inmuebles} inmuebles ·
                   Puntaje prom. {zona.puntaje_promedio}
                 </Text>
 
@@ -193,7 +241,7 @@ export default function InicioScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: tema.marca.blanco },
-  contenido: { padding: 16, paddingBottom: 28 },
+  contenido: CONTENEDOR,
   hero: {
     backgroundColor: tema.marca.azul,
     borderRadius: tema.radio.lg,
@@ -221,7 +269,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   pillMockTexto: { fontFamily: FUENTES.bold, fontSize: 12, color: tema.marca.azul },
-  filaCifras: { flexDirection: 'row', gap: 10, marginBottom: 16 },
+  filaCifras: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 },
   bloqueAcciones: { gap: 10, marginBottom: 20 },
   botonDestacado: {
     backgroundColor: tema.marca.amarillo,
@@ -237,6 +285,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   botonPrimarioTexto: { fontFamily: FUENTES.semibold, fontSize: 15, color: tema.marca.blanco },
+  botonSecundario: {
+    borderWidth: 2,
+    borderColor: tema.marca.azul,
+    borderRadius: tema.radio.md,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  botonSecundarioTexto: { fontFamily: FUENTES.bold, fontSize: 15, color: tema.marca.azul },
   botonDeshabilitado: { opacity: 0.65 },
   cajaMensaje: {
     backgroundColor: tema.marca.grisClaro,

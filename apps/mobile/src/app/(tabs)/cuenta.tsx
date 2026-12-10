@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -9,9 +9,11 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { ErrorCliente, type Zona } from '@territorio/shared';
+import { api } from '@/api';
 import { FranjaInstitucional } from '@/components/FranjaInstitucional';
 import { useSesion } from '@/context/SesionContext';
-import { FUENTES, tema } from '@/tema';
+import { CONTENEDOR, FUENTES, tema } from '@/tema';
 
 export default function CuentaScreen() {
   const {
@@ -22,6 +24,7 @@ export default function CuentaScreen() {
     registrarse,
     cerrarSesion,
     tienePermiso,
+    establecerZonas,
   } = useSesion();
 
   const [modo, setModo] = useState<'login' | 'registro'>('login');
@@ -31,6 +34,52 @@ export default function CuentaScreen() {
   const [aceptaNotificaciones, setAceptaNotificaciones] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [verPassword, setVerPassword] = useState(false);
+
+  // Preferencias de la cuenta (igual que "Mis zonas de interés y notificaciones" en la web).
+  const [zonasDisponibles, setZonasDisponibles] = useState<Zona[]>([]);
+  const [zonasPerfil, setZonasPerfil] = useState<string[]>([]);
+  const [aceptaPerfil, setAceptaPerfil] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+  const [mensajePerfil, setMensajePerfil] = useState<string | null>(null);
+
+  useEffect(() => {
+    let activo = true;
+    api
+      .zonas()
+      .then((z) => activo && setZonasDisponibles(z))
+      .catch(() => {});
+    if (usuario) {
+      api
+        .yo()
+        .then((p) => {
+          if (!activo) return;
+          setZonasPerfil(p.zonas);
+          setAceptaPerfil(p.acepta_notificaciones);
+        })
+        .catch(() => {});
+    }
+    return () => {
+      activo = false;
+    };
+  }, [usuario]);
+
+  const toggleZonaPerfil = (id: string) =>
+    setZonasPerfil((prev) => (prev.includes(id) ? prev.filter((z) => z !== id) : [...prev, id]));
+
+  const onGuardarPerfil = async () => {
+    setGuardando(true);
+    setMensajePerfil(null);
+    try {
+      const p = await api.actualizarYo({ zonas: zonasPerfil, acepta_notificaciones: aceptaPerfil });
+      await establecerZonas(p.zonas);
+      setMensajePerfil('Preferencias de zonas y notificaciones actualizadas.');
+    } catch (err) {
+      setMensajePerfil((err as Error).message || 'No fue posible guardar tus preferencias.');
+    } finally {
+      setGuardando(false);
+    }
+  };
 
   const onSubmit = async () => {
     setError(null);
@@ -59,7 +108,14 @@ export default function CuentaScreen() {
       }
       setPassword('');
     } catch (err) {
-      setError((err as Error).message || 'No se pudo completar la autenticación.');
+      // Mismos mensajes que la web (sección 8 de la identidad visual).
+      if (err instanceof ErrorCliente && err.status === 429) {
+        setError('Demasiados intentos. Espera un minuto y vuelve a intentar.');
+      } else if (modo === 'login' && err instanceof ErrorCliente && (err.status === 401 || err.status === 400)) {
+        setError('Correo o contraseña incorrectos.');
+      } else {
+        setError((err as Error).message || 'No se pudo completar la autenticación.');
+      }
     } finally {
       setEnviando(false);
     }
@@ -81,7 +137,9 @@ export default function CuentaScreen() {
           <View style={styles.listaAccesos}>
             <Text style={styles.accesoItem}>• Mapa público de zonas y alertas</Text>
             {tienePermiso('mi_hogar:leer') ? (
-              <Text style={styles.accesoItem}>• Ficha privada "Mi hogar" (ciudadano vinculado)</Text>
+              <Text style={styles.accesoItem}>
+                • Ficha privada &laquo;Mi hogar&raquo; (ciudadano vinculado)
+              </Text>
             ) : null}
             {tienePermiso('inmuebles:leer') ? (
               <Text style={styles.accesoItem}>
@@ -89,6 +147,56 @@ export default function CuentaScreen() {
               </Text>
             ) : null}
           </View>
+
+          {rol === 'ciudadano' ? (
+            <View style={styles.tarjetaPreferencias}>
+              <Text style={styles.seccionTitulo}>Mis zonas de interés y notificaciones</Text>
+              <View style={styles.listaZonas}>
+                {zonasDisponibles.map((z) => {
+                  const activa = zonasPerfil.includes(z.id_zona);
+                  return (
+                    <Pressable
+                      key={z.id_zona}
+                      onPress={() => toggleZonaPerfil(z.id_zona)}
+                      style={[styles.chipZona, activa && styles.chipZonaActiva]}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: activa }}
+                    >
+                      <Text style={[styles.chipZonaTexto, activa && styles.chipZonaTextoActivo]}>
+                        {activa ? '✓ ' : ''}
+                        {z.id_zona} · {z.nombre_zona}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <View style={styles.filaConsentimiento}>
+                <View style={styles.consentimientoTextoWrap}>
+                  <Text style={styles.label}>Acepto recibir notificaciones (Ley 1581)</Text>
+                  <Text style={styles.ayudaConsentimiento}>
+                    Puedes retirar la autorización cuando quieras. Sin ella no te llegan mensajes sobre tu
+                    hogar.
+                  </Text>
+                </View>
+                <Switch
+                  value={aceptaPerfil}
+                  onValueChange={setAceptaPerfil}
+                  trackColor={{ false: tema.marca.grisClaro, true: tema.marca.azul }}
+                  thumbColor={tema.marca.amarillo}
+                />
+              </View>
+              {mensajePerfil ? <Text style={styles.mensajePerfil}>{mensajePerfil}</Text> : null}
+              <Pressable
+                style={[styles.botonPrimario, guardando && styles.botonDeshabilitado]}
+                onPress={onGuardarPerfil}
+                disabled={guardando}
+              >
+                <Text style={styles.botonPrimarioTexto}>
+                  {guardando ? 'Guardando...' : 'Guardar preferencias'}
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
 
           <Pressable style={styles.botonCerrar} onPress={cerrarSesion}>
             <Text style={styles.botonCerrarTexto}>Cerrar sesión</Text>
@@ -102,14 +210,18 @@ export default function CuentaScreen() {
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
-        <Text style={styles.titulo}>
-          {modo === 'login' ? 'Iniciar sesión' : 'Registro ciudadano'}
-        </Text>
-        <Text style={styles.subtitulo}>
-          {modo === 'login'
-            ? 'Ingresa como ciudadano para ver "Mi hogar" o como funcionario para ver los inmuebles en el mapa.'
-            : 'Crea una cuenta ciudadana para recibir alertas personalizadas y vincular tu hogar.'}
-        </Text>
+        <View style={styles.encabezado}>
+          <Text style={styles.encabezadoMarca}>Territorio Previene</Text>
+          <Text style={styles.titulo}>
+            {modo === 'login' ? 'Iniciar sesión' : 'Registro ciudadano'}
+          </Text>
+          <Text style={styles.subtitulo}>
+            {modo === 'login'
+              ? 'Ingresa como ciudadano para ver "Mi hogar" o como funcionario para ver los inmuebles en el mapa.'
+              : 'Crea una cuenta ciudadana para recibir alertas personalizadas y vincular tu hogar.'}
+          </Text>
+          <View style={styles.encabezadoFranja} />
+        </View>
 
         <View style={styles.switchModo}>
           <Pressable
@@ -169,10 +281,19 @@ export default function CuentaScreen() {
             style={styles.input}
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
+            secureTextEntry={!verPassword}
             placeholder="••••••••"
             placeholderTextColor={tema.marca.gris}
           />
+          <Pressable
+            onPress={() => setVerPassword((v) => !v)}
+            accessibilityRole="button"
+            style={styles.verPassword}
+          >
+            <Text style={styles.verPasswordTexto}>
+              {verPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            </Text>
+          </Pressable>
         </View>
 
         {modo === 'registro' ? (
@@ -220,15 +341,59 @@ export default function CuentaScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: tema.marca.blanco },
-  contenido: { padding: 16, paddingBottom: 28 },
-  titulo: { fontFamily: FUENTES.black, fontSize: 22, color: tema.marca.azul, marginBottom: 4 },
+  contenido: CONTENEDOR,
+  encabezado: {
+    backgroundColor: tema.marca.azul,
+    borderRadius: tema.radio.lg,
+    paddingHorizontal: 18,
+    paddingTop: 18,
+    marginBottom: 18,
+    overflow: 'hidden',
+  },
+  encabezadoMarca: {
+    fontFamily: FUENTES.extrabold,
+    fontSize: 12,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    color: tema.marca.amarillo,
+    marginBottom: 6,
+  },
+  encabezadoFranja: {
+    height: 6,
+    backgroundColor: tema.marca.amarillo,
+    marginHorizontal: -18,
+  },
+  titulo: { fontFamily: FUENTES.black, fontSize: 22, color: tema.marca.blanco, marginBottom: 4 },
   subtitulo: {
     fontFamily: FUENTES.regular,
     fontSize: 15,
-    color: tema.marca.gris,
+    color: tema.marca.blanco,
     lineHeight: 21,
     marginBottom: 16,
   },
+  verPassword: { alignSelf: 'flex-end', paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
+  verPasswordTexto: { fontFamily: FUENTES.semibold, fontSize: 14, color: tema.marca.azul },
+  tarjetaPreferencias: {
+    borderWidth: 1,
+    borderColor: tema.marca.grisClaro,
+    borderRadius: tema.radio.md,
+    padding: 14,
+    marginBottom: 20,
+  },
+  listaZonas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
+  chipZona: {
+    borderWidth: 1,
+    borderColor: tema.marca.grisClaro,
+    borderRadius: tema.radio.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    minHeight: 40,
+    justifyContent: 'center',
+  },
+  chipZonaActiva: { borderColor: tema.marca.azul, borderWidth: 2 },
+  chipZonaTexto: { fontFamily: FUENTES.regular, fontSize: 14, color: tema.marca.gris },
+  chipZonaTextoActivo: { fontFamily: FUENTES.bold, color: tema.marca.azul },
+  mensajePerfil: { fontFamily: FUENTES.semibold, fontSize: 14, color: tema.marca.azul, marginBottom: 10 },
   switchModo: { flexDirection: 'row', gap: 10, marginBottom: 18 },
   modoBtn: {
     flex: 1,
@@ -283,6 +448,8 @@ const styles = StyleSheet.create({
   botonPrimario: {
     backgroundColor: tema.marca.azul,
     borderRadius: tema.radio.md,
+    minHeight: 48,
+    justifyContent: 'center',
     paddingVertical: 14,
     alignItems: 'center',
   },
