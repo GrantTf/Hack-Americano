@@ -67,6 +67,15 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "owner": "granttfs-team",
+    "extra": {
+      "eas": {
+        "projectId": "d5f36c64-d20b-482b-9a32-c213a4d004e7"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/d5f36c64-d20b-482b-9a32-c213a4d004e7"
     }
   }
 }
