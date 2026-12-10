@@ -33,15 +33,9 @@ export function BarraNavegacion({ usuario }: BarraNavegacionProps) {
     <header className="no-print sticky top-0 z-40 bg-marca-azul text-marca-blanco shadow-sm">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <span
-            className="flex h-9 w-9 items-center justify-center rounded-md bg-marca-amarillo text-marca-azul"
-            aria-hidden="true"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <path d="M12 8v4" />
-              <path d="M12 16h.01" />
-            </svg>
+          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-marca-blanco p-1">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-ungrd.png" alt="UNGRD" width={26} height={40} className="h-8 w-auto" />
           </span>
           <span className="text-xl font-extrabold tracking-tight text-marca-blanco">
             Territorio Previene

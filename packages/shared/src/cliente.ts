@@ -2,7 +2,7 @@
 // Una función por endpoint. Con usarMock = true devuelve los mocks de packages/shared/mocks/.
 // Usa solo fetch: sin dependencias extra. Web y app NO hacen fetch directo a la API.
 import type {
-  Alerta, AccionPlan, CambioPerfil, FeatureCollection, HexagonosFeatureCollection, InmuebleDetalle, InmuebleResumen, MiHogar, Nivel,
+  Alerta, AccionPlan, CambioPerfil, CandidatoHogar, NuevaSolicitudHogar, SolicitudHogar, FeatureCollection, HexagonosFeatureCollection, InmuebleDetalle, InmuebleResumen, MiHogar, Nivel,
   Notificacion, Pagina, Perfil, PlanZona, PublicoBarrios, PublicoResumen, ImpactoPlan, Registro, RegistroDispositivo,
   RespuestaLogin, SugerenciaPlan, TipoAmenaza, UsuarioAdmin, Zona, ErrorApi,
 } from './tipos.js';
@@ -74,6 +74,22 @@ export function crearCliente({ baseUrl, usarMock = false, obtenerToken }: Opcion
     actualizarYo: (cambios: CambioPerfil) =>
       pedir<Perfil>('PATCH', '/yo', { body: cambios, mock: async () => ({ ...(await mocks()).yo, ...cambios }) }),
     miHogar: () => pedir<MiHogar>('GET', '/yo/hogar', { mock: async () => (await mocks()).miHogar }),
+    miSolicitudHogar: () => pedir<SolicitudHogar | null>('GET', '/yo/solicitud-hogar', { mock: async () => null }),
+    pedirVinculoHogar: (d: NuevaSolicitudHogar) =>
+      pedir<SolicitudHogar>('POST', '/yo/solicitud-hogar', {
+        body: d,
+        mock: async () => ({
+          id_solicitud: 1, id_usuario: 99, email: 'demo@territorio.demo', nombre: 'Demo', direccion: d.direccion,
+          barrio: d.barrio ?? null, codigo_predial: d.codigo_predial ?? null, estado: 'pendiente' as const,
+          id_hogar: null, nota: null, creado_en: new Date().toISOString(), resuelto_en: null,
+        }),
+      }),
+    solicitudesHogar: (estado?: SolicitudHogar['estado']) =>
+      pedir<SolicitudHogar[]>('GET', '/solicitudes-hogar', { query: { estado }, mock: async () => [] }),
+    candidatosHogar: (idSolicitud: number) =>
+      pedir<CandidatoHogar[]>('GET', `/solicitudes-hogar/${idSolicitud}/candidatos`, { mock: async () => [] }),
+    resolverSolicitudHogar: (idSolicitud: number, d: { accion: 'aprobar' | 'rechazar'; id_hogar?: string; nota?: string }) =>
+      pedir<SolicitudHogar>('PATCH', `/solicitudes-hogar/${idSolicitud}`, { body: d, mock: async () => { throw new Error('mock'); } }),
     usuarios: (filtros?: { rol?: Rol; pagina?: number; por_pagina?: number }) =>
       pedir<Pagina<UsuarioAdmin>>('GET', '/usuarios', { query: filtros, mock: async () => (await mocks()).usuarios }),
     crearUsuario: (datos: { email: string; password: string; nombre: string; rol: 'funcionario' | 'admin' }) =>

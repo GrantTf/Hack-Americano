@@ -62,6 +62,19 @@ export interface MiHogar { nivel: Nivel; puntaje: number; explicacion: Explicaci
 
 export interface UsuarioAdmin extends Perfil { activo: boolean; creado_en: string }
 
+/** "Mi hogar": el ciudadano pide vincular su casa y un admin lo confirma. */
+export interface SolicitudHogar {
+  id_solicitud: number; id_usuario: number; email: string; nombre: string | null;
+  direccion: string; barrio: string | null; codigo_predial: string | null;
+  estado: 'pendiente' | 'aprobada' | 'rechazada'; id_hogar: string | null; nota: string | null;
+  creado_en: string; resuelto_en: string | null;
+}
+export interface NuevaSolicitudHogar { direccion: string; barrio?: string; codigo_predial?: string }
+export interface CandidatoHogar {
+  id_hogar: string; id_inmueble: string; codigo_predial: string | null; direccion_aprox: string | null;
+  barrio: string; id_zona: string | null; num_personas: number | null;
+}
+
 export interface ResumenPorZona { id_zona: string; nombre_zona: string; inmuebles: number; por_nivel: Record<Nivel, number> }
 export interface PublicoResumen {
   inmuebles: number; personas_expuestas: number; por_nivel: Record<Nivel, number>; por_zona: ResumenPorZona[];

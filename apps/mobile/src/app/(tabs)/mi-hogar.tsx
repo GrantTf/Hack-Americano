@@ -11,6 +11,7 @@ import { ErrorCliente, type MiHogar } from '@territorio/shared';
 import { api } from '@/api';
 import { BadgeNivel } from '@/components/BadgeNivel';
 import { FranjaInstitucional } from '@/components/FranjaInstitucional';
+import { VincularHogar } from '@/components/VincularHogar';
 import { useSesion } from '@/context/SesionContext';
 import { CONTENEDOR, FUENTES, tema } from '@/tema';
 
@@ -80,7 +81,8 @@ export default function MiHogarScreen() {
         <View style={styles.centrado}>
           <Text style={styles.titulo}>Mi hogar</Text>
           <Text style={styles.cuerpo}>
-            Esta sección es para ciudadanos. Inicia sesión con tu cuenta de ciudadano para verla.
+            Esta sección está disponible únicamente para cuentas de ciudadanos vinculados a su
+            hogar.
           </Text>
         </View>
         <FranjaInstitucional />
@@ -105,21 +107,13 @@ export default function MiHogarScreen() {
       >
         <Text style={styles.titulo}>Mi hogar</Text>
         <Text style={styles.subtitulo}>
-          Información privada de tu vivienda. Nadie más fuera del equipo técnico municipal puede
-          consultarla (Ley 1581 de 2012).
+          Solo tú y el equipo de la alcaldía pueden ver esta información (Ley 1581 de 2012).
         </Text>
 
         {cargando ? (
           <ActivityIndicator size="large" color={tema.marca.azul} style={styles.loader} />
         ) : sinVinculo ? (
-          <View style={styles.cajaAviso}>
-            <Text style={styles.cajaAvisoTitulo}>Todavía no vemos tu vivienda</Text>
-            <Text style={styles.cuerpo}>
-              Las zonas que eliges en Cuenta son para recibir avisos; no son tu casa. Para ver la
-              ficha de tu vivienda, la alcaldía tiene que confirmar tu dirección y asociarla a tu
-              cuenta. Mientras eso pasa, recibes los avisos de las zonas que marques.
-            </Text>
-          </View>
+          <VincularHogar />
         ) : error ? (
           <View style={styles.cajaError}>
             <Text style={styles.cajaErrorTexto}>{error}</Text>

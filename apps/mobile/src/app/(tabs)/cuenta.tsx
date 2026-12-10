@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -25,6 +26,7 @@ export default function CuentaScreen() {
     cerrarSesion,
     tienePermiso,
     establecerZonas,
+    toggleZona,
   } = useSesion();
 
   const [modo, setModo] = useState<'login' | 'registro'>('login');
@@ -65,20 +67,18 @@ export default function CuentaScreen() {
   }, [usuario]);
 
   const toggleZonaPerfil = (id: string) =>
-    setZonasPerfil((prev) => {
-      if (prev.includes(id)) {
-        // Un ciudadano siempre conserva al menos una zona.
-        return prev.length === 1 && usuario?.rol === 'ciudadano' ? prev : prev.filter((z) => z !== id);
-      }
-      return [...prev, id];
-    });
+    setZonasPerfil((prev) => (prev.includes(id) ? prev.filter((z) => z !== id) : [...prev, id]));
 
   const onGuardarPerfil = async () => {
+    if (zonasPerfil.length === 0) {
+      setMensajePerfil('Elige al menos una zona.');
+      return;
+    }
     setGuardando(true);
     setMensajePerfil(null);
     try {
       const p = await api.actualizarYo({ zonas: zonasPerfil, acepta_notificaciones: aceptaPerfil });
-      await establecerZonas(p.zonas, { sincronizar: false });
+      await establecerZonas(p.zonas).catch(() => undefined);
       setMensajePerfil('Preferencias de zonas y notificaciones actualizadas.');
     } catch (err) {
       setMensajePerfil((err as Error).message || 'No fue posible guardar tus preferencias.');
@@ -91,6 +91,11 @@ export default function CuentaScreen() {
     setError(null);
     if (!email.trim() || !password) {
       setError('Ingresa tu correo y contraseña.');
+      return;
+    }
+
+    if (modo === 'registro' && zonasSeleccionadas.length === 0) {
+      setError('Elige al menos una zona para recibir alertas.');
       return;
     }
 
@@ -217,7 +222,17 @@ export default function CuentaScreen() {
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
         <View style={styles.encabezado}>
-          <Text style={styles.encabezadoMarca}>Territorio Previene</Text>
+          <View style={styles.encabezadoFila}>
+            <View style={styles.logoCaja}>
+              <Image
+                source={require('../../../assets/images/logo-ungrd.png')}
+                style={styles.logo}
+                resizeMode="contain"
+                accessibilityLabel="UNGRD"
+              />
+            </View>
+            <Text style={styles.encabezadoMarca}>Territorio Previene</Text>
+          </View>
           <Text style={styles.titulo}>
             {modo === 'login' ? 'Iniciar sesión' : 'Registro ciudadano'}
           </Text>
@@ -303,6 +318,31 @@ export default function CuentaScreen() {
         </View>
 
         {modo === 'registro' ? (
+          <View style={styles.campo}>
+            <Text style={styles.label}>Zonas de las que quieres recibir alertas</Text>
+            <View style={styles.listaZonas}>
+              {zonasDisponibles.map((z) => {
+                const activa = zonasSeleccionadas.includes(z.id_zona);
+                return (
+                  <Pressable
+                    key={z.id_zona}
+                    onPress={() => toggleZona(z.id_zona).catch(() => undefined)}
+                    style={[styles.chipZona, activa && styles.chipZonaActiva]}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: activa }}
+                  >
+                    <Text style={[styles.chipZonaTexto, activa && styles.chipZonaTextoActivo]}>
+                      {activa ? '✓ ' : ''}
+                      {z.id_zona} · {z.nombre_zona}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
+
+        {modo === 'registro' ? (
           <View style={styles.filaConsentimiento}>
             <View style={styles.consentimientoTextoWrap}>
               <Text style={styles.label}>Acepto recibir notificaciones (Ley 1581)</Text>
@@ -356,6 +396,9 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     overflow: 'hidden',
   },
+  encabezadoFila: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
+  logoCaja: { backgroundColor: tema.marca.blanco, borderRadius: 6, padding: 4 },
+  logo: { width: 28, height: 42 },
   encabezadoMarca: {
     fontFamily: FUENTES.extrabold,
     fontSize: 12,

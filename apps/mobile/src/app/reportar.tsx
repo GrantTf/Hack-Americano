@@ -156,15 +156,15 @@ export default function ReportarScreen() {
           <Pressable onPress={() => router.back()} style={styles.volver}>
             <Text style={styles.volverTexto}>← Volver</Text>
           </Pressable>
-          <Text style={styles.headerTitulo}>Reportar accidente</Text>
+          <Text style={styles.headerTitulo}>Reportar emergencia</Text>
         </View>
         <View style={styles.contenido}>
           <Text style={styles.subtitulo}>
-            Para enviar un reporte necesitas iniciar sesión. Así sabemos que es una persona real y
-            el equipo de la alcaldía puede revisarlo.
+            Para enviar un reporte necesitas iniciar sesión. Así la alcaldía puede contactarte si hace
+            falta.
           </Text>
-          <Pressable style={styles.botonIrCuenta} onPress={() => router.replace('/cuenta')}>
-            <Text style={styles.botonIrCuentaTexto}>Iniciar sesión o crear cuenta</Text>
+          <Pressable style={styles.botonPrimario} onPress={() => router.replace('/cuenta')}>
+            <Text style={styles.botonPrimarioTexto}>Iniciar sesión o registrarme</Text>
           </Pressable>
         </View>
         <FranjaInstitucional />
@@ -178,13 +178,13 @@ export default function ReportarScreen() {
         <Pressable onPress={() => router.back()} style={styles.volver}>
           <Text style={styles.volverTexto}>← Volver</Text>
         </Pressable>
-        <Text style={styles.headerTitulo}>Reportar accidente</Text>
+        <Text style={styles.headerTitulo}>Reportar emergencia</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
         <Text style={styles.subtitulo}>
-          Reporta deslizamientos, inundaciones o incendios forestales con una foto y tus coordenadas GPS
-          para análisis con QVAC.
+          Cuéntanos qué está pasando: un deslizamiento, una inundación o un incendio. Con la foto y la
+          ubicación, el equipo de la alcaldía lo revisa.
         </Text>
 
         {resultado ? (
@@ -299,14 +299,6 @@ export default function ReportarScreen() {
 }
 
 const styles = StyleSheet.create({
-  botonIrCuenta: {
-    marginTop: 16,
-    backgroundColor: tema.marca.azul,
-    borderRadius: tema.radio.md,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  botonIrCuentaTexto: { fontFamily: FUENTES.bold, fontSize: 15, color: tema.marca.blanco },
   root: { flex: 1, backgroundColor: tema.marca.blanco },
   header: {
     backgroundColor: tema.marca.azul,

@@ -101,3 +101,29 @@ export async function obtenerVecinosHexagonoPanelAction(celda: string, k = 1) {
   const { api } = await requerirPermiso("inmuebles:leer");
   return api.mapaHexagonoVecinos(celda, k);
 }
+
+export async function pedirVinculoHogarAction(d: {
+  direccion: string;
+  barrio?: string;
+  codigo_predial?: string;
+}) {
+  const { api } = await requerirPermiso("mi_hogar:leer");
+  const res = await api.pedirVinculoHogar(d);
+  revalidatePath("/mi-hogar");
+  return res;
+}
+
+export async function candidatosHogarAction(idSolicitud: number) {
+  const { api } = await requerirPermiso("usuarios:gestionar");
+  return api.candidatosHogar(idSolicitud);
+}
+
+export async function resolverSolicitudHogarAction(
+  idSolicitud: number,
+  d: { accion: "aprobar" | "rechazar"; id_hogar?: string; nota?: string }
+) {
+  const { api } = await requerirPermiso("usuarios:gestionar");
+  const res = await api.resolverSolicitudHogar(idSolicitud, d);
+  revalidatePath("/admin/usuarios");
+  return res;
+}

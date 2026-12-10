@@ -63,6 +63,11 @@ export function LoginForm() {
         <section className="flex flex-col justify-between bg-marca-azul text-marca-blanco md:col-span-5">
           <div className="space-y-6 p-8 md:p-10">
             <div className="space-y-3">
+              <span className="inline-flex rounded-md bg-marca-blanco p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo-ungrd.png" alt="UNGRD" width={42} height={64} className="h-16 w-auto" />
+              </span>
+              <br />
               <span className="inline-block rounded-sm bg-marca-amarillo px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-marca-azul">
                 Gestión preventiva del riesgo
               </span>

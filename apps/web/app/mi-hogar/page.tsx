@@ -4,6 +4,7 @@ import { obtenerSesionServidor, obtenerTokenServidor } from "@/lib/sesion";
 import { BadgeNivel } from "@/components/BadgeNivel";
 import { ETIQUETA_AMENAZA, formatearFechaHora } from "@/lib/formatos";
 import { MiHogarPerfilForm } from "./MiHogarPerfilForm";
+import { VincularHogar } from "./VincularHogar";
 
 export default async function MiHogarPage() {
   const [token, sesion] = await Promise.all([obtenerTokenServidor(), obtenerSesionServidor()]);
@@ -11,7 +12,7 @@ export default async function MiHogarPage() {
 
   const sinHogarEnMock = USAR_MOCK && sesion?.id_hogar === null;
 
-  const [perfil, hogar, zonas, alertas] = await Promise.all([
+  const [perfil, hogar, zonas, alertas, solicitud] = await Promise.all([
     api.yo().catch(() => null),
     sinHogarEnMock
       ? Promise.resolve(null as MiHogar | null)
@@ -21,6 +22,7 @@ export default async function MiHogarPage() {
         }),
     api.zonas(),
     api.publicoAlertas(),
+    api.miSolicitudHogar().catch(() => null),
   ]);
 
   const zonasUsuario = perfil?.zonas ?? [];
@@ -116,16 +118,7 @@ export default async function MiHogarPage() {
           </div>
         </section>
       ) : (
-        <section className="rounded-lg border border-marca-azul/30 bg-marca-grisClaro/20 p-5">
-          <h2 className="text-lg font-extrabold text-marca-azul">
-            Todavía no vemos tu vivienda
-          </h2>
-          <p className="mt-1 text-sm text-marca-gris">
-            Las zonas que eliges abajo son para recibir avisos; no son tu casa. Para ver la ficha
-            de tu vivienda, la alcaldía tiene que confirmar tu dirección y asociarla a tu cuenta.
-            Mientras eso pasa, recibes los avisos de las zonas que marques.
-          </p>
-        </section>
+        <VincularHogar solicitud={solicitud} />
       )}
 
       <section className="space-y-3">

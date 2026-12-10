@@ -74,3 +74,19 @@ export async function registrarPushParaZonas(zonas: string[]): Promise<Resultado
     mensaje: `Alertas activadas para ${zonas.join(', ')}.`,
   };
 }
+
+/**
+ * Si el celular ya tiene permiso de notificaciones, vuelve a registrar el dispositivo con las
+ * zonas nuevas sin preguntar nada. Así el push sigue llegando de las zonas que el usuario eligió.
+ */
+export async function actualizarZonasDelDispositivo(zonas: string[]): Promise<void> {
+  if (zonas.length === 0 || !Device.isDevice) return;
+  const permisos = await Notifications.getPermissionsAsync();
+  if (permisos.status !== 'granted') return;
+  const token = await Notifications.getDevicePushTokenAsync();
+  await api.registrarDispositivo({
+    token_fcm: String(token.data),
+    plataforma: Platform.OS === 'ios' ? 'ios' : 'android',
+    zonas,
+  });
+}

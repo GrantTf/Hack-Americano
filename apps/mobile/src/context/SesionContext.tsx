@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import * as SecureStore from 'expo-secure-store';
 import { type Permiso, puede, type Rol } from '@territorio/shared';
 import { api, establecerTokenMemoria } from '../api';
+import { actualizarZonasDelDispositivo } from '../services/notificaciones';
 
 const KEY_TOKEN = 'tp_jwt_token';
 const KEY_USUARIO = 'tp_usuario_sesion';
@@ -32,23 +33,17 @@ interface SesionContextValue {
   registrarse: (datos: DatosRegistro) => Promise<void>;
   cerrarSesion: () => Promise<void>;
   toggleZona: (idZona: string) => Promise<void>;
-  /** Guarda las zonas en el teléfono y, si hay sesión, en la cuenta (PATCH /yo). */
-  establecerZonas: (zonas: string[], opciones?: { sincronizar?: boolean }) => Promise<void>;
+  establecerZonas: (zonas: string[]) => Promise<void>;
   tienePermiso: (permiso: Permiso) => boolean;
 }
 
 const SesionContext = createContext<SesionContextValue | null>(null);
 
-/**
- * Las zonas de la cuenta mandan: si la cuenta tiene zonas, reemplazan las del teléfono.
- * Devuelve null si no hay conexión o la cuenta no tiene zonas.
- */
-async function leerZonasDeCuenta(): Promise<string[] | null> {
+/** Zonas guardadas en la cuenta (GET /yo). null si no hay sesión válida o la API falla. */
+async function leerZonasDeLaCuenta(): Promise<string[] | null> {
   try {
     const perfil = await api.yo();
-    if (perfil.zonas.length === 0) return null;
-    await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(perfil.zonas));
-    return perfil.zonas;
+    return Array.isArray(perfil.zonas) ? perfil.zonas : null;
   } catch {
     return null;
   }
@@ -58,7 +53,7 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
   const [cargando, setCargando] = useState(true);
   const [token, setToken] = useState<string | null>(null);
   const [usuario, setUsuario] = useState<UsuarioSesionApp | null>(null);
-  const [zonasSeleccionadas, setZonasSeleccionadas] = useState<string[]>(['ZI-01']);
+  const [zonasSeleccionadas, setZonasSeleccionadas] = useState<string[]>([]);
 
   useEffect(() => {
     let activo = true;
@@ -78,9 +73,14 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
           establecerTokenMemoria(tokenGuardado);
           setToken(tokenGuardado);
           setUsuario(parsedUser);
-          void leerZonasDeCuenta().then((z) => {
-            if (z && activo) setZonasSeleccionadas(z);
-          });
+          // Las zonas de la cuenta mandan sobre las del celular.
+          const zonasCuenta = await leerZonasDeLaCuenta();
+          if (!activo) return;
+          if (zonasCuenta) {
+            setZonasSeleccionadas(zonasCuenta);
+            await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(zonasCuenta));
+            return;
+          }
         }
 
         if (zonasGuardadas) {
@@ -122,10 +122,15 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
         rol: resp.usuario.rol,
       };
       await persistirSesion(resp.token, user);
-      const zonasCuenta = await leerZonasDeCuenta();
-      if (zonasCuenta) setZonasSeleccionadas(zonasCuenta);
+      const zonasCuenta = await leerZonasDeLaCuenta();
+      if (zonasCuenta && zonasCuenta.length > 0) {
+        setZonasSeleccionadas(zonasCuenta);
+        await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(zonasCuenta));
+      } else if (zonasCuenta && zonasSeleccionadas.length > 0) {
+        await api.actualizarYo({ zonas: zonasSeleccionadas }).catch(() => undefined);
+      }
     },
-    [persistirSesion],
+    [persistirSesion, zonasSeleccionadas],
   );
 
   const registrarse = useCallback(
@@ -166,31 +171,34 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const establecerZonas = useCallback(
-    async (zonas: string[], opciones?: { sincronizar?: boolean }) => {
-      let finales = zonas;
-      if (usuario && opciones?.sincronizar !== false) {
-        // Primero la cuenta: si la API la rechaza, no cambiamos nada en el teléfono.
-        const perfil = await api.actualizarYo({ zonas });
-        finales = perfil.zonas;
+    async (zonas: string[]) => {
+      const anteriores = zonasSeleccionadas;
+      setZonasSeleccionadas(zonas);
+      await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(zonas));
+      if (token) {
+        try {
+          await api.actualizarYo({ zonas });
+        } catch (err) {
+          // Si la cuenta no se pudo actualizar, se deshace el cambio para no mostrar algo que no quedó guardado.
+          setZonasSeleccionadas(anteriores);
+          await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(anteriores));
+          throw err;
+        }
       }
-      setZonasSeleccionadas(finales);
-      await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(finales));
+      await actualizarZonasDelDispositivo(zonas).catch(() => undefined);
     },
-    [usuario],
+    [token, zonasSeleccionadas],
   );
 
   const toggleZona = useCallback(
     async (idZona: string) => {
       const existe = zonasSeleccionadas.includes(idZona);
-      if (existe && zonasSeleccionadas.length === 1 && usuario?.rol === 'ciudadano') {
-        throw new Error('Deja al menos una zona marcada para seguir recibiendo avisos.');
-      }
       const siguientes = existe
         ? zonasSeleccionadas.filter((z) => z !== idZona)
         : [...zonasSeleccionadas, idZona];
       await establecerZonas(siguientes);
     },
-    [establecerZonas, zonasSeleccionadas, usuario],
+    [establecerZonas, zonasSeleccionadas],
   );
 
   const rol: Rol = usuario?.rol ?? 'anonimo';
