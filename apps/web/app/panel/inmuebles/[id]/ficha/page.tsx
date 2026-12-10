@@ -60,7 +60,7 @@ export default async function FichaImprimiblePage({ params }: FichaPageProps) {
       <article className="overflow-hidden rounded-lg border-2 border-marca-azul bg-marca-blanco shadow-sm print:rounded-none print:border print:shadow-none">
         <div className="border-b-4 border-marca-amarillo bg-marca-azul px-6 py-5 text-marca-blanco">
           <p className="text-xs font-extrabold uppercase tracking-widest text-marca-amarillo">
-            Territorio Previene · Ficha familiar de prevención
+            GeoVigía · Ficha familiar de prevención
           </p>
           <h1 className="mt-1 text-2xl font-black text-marca-blanco sm:text-3xl">
             Información de riesgo y plan de acción para tu hogar
@@ -133,7 +133,7 @@ export default async function FichaImprimiblePage({ params }: FichaPageProps) {
           </section>
 
           <p className="text-xs text-marca-gris">
-            Documento informativo individual emitido por Territorio Previene. No contiene datos
+            Documento informativo individual emitido por GeoVigía. No contiene datos
             personales de otros hogares (Ley 1581 de 2012). Referencia: {inmueble.id_inmueble}.
           </p>
         </div>

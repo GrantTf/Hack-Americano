@@ -72,7 +72,7 @@ export function LoginForm() {
                 Gestión preventiva del riesgo
               </span>
               <h2 className="text-3xl font-black tracking-tight text-marca-blanco md:text-[40px] md:leading-tight">
-                Territorio Previene
+                GeoVigía
               </h2>
               <p className="text-base text-marca-blanco/90">
                 Conoce el riesgo de tu territorio y qué hacer antes de que ocurra una emergencia.

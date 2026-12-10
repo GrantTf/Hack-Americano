@@ -38,7 +38,7 @@ export function BarraNavegacion({ usuario }: BarraNavegacionProps) {
             <img src="/logo-ungrd.png" alt="UNGRD" width={26} height={40} className="h-8 w-auto" />
           </span>
           <span className="text-xl font-extrabold tracking-tight text-marca-blanco">
-            Territorio Previene
+            GeoVigía
           </span>
         </Link>
 

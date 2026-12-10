@@ -8,7 +8,7 @@ import {
 } from "./AdminReportesCliente";
 
 export const metadata = {
-  title: "Reportes ciudadanos · Análisis QVAC · Territorio Previene",
+  title: "Reportes ciudadanos · Análisis QVAC · GeoVigía",
 };
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api").replace(/\/$/, "");

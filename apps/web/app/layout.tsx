@@ -16,7 +16,7 @@ const nunitoSans = Nunito_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Territorio Previene · Gestión preventiva del riesgo",
+  title: "GeoVigía · Gestión preventiva del riesgo",
   description:
     "Plataforma de priorización del riesgo territorial, alertas tempranas y planes de prevención por zona.",
 };
