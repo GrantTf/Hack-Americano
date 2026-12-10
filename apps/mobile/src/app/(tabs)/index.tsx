@@ -62,8 +62,25 @@ export default function InicioScreen() {
   }, []);
 
   useEffect(() => {
-    cargarZonas();
-  }, [cargarZonas]);
+    let activo = true;
+    api
+      .zonas()
+      .then((data) => {
+        if (!activo) return;
+        setError(null);
+        setZonas(data);
+      })
+      .catch((err) => {
+        if (!activo) return;
+        setError((err as Error).message || 'No fue posible cargar las zonas.');
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   const onActivarAlertas = async () => {
     setRegistrandoPush(true);

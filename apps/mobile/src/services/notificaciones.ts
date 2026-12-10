@@ -30,7 +30,7 @@ export async function registrarPushParaZonas(zonas: string[]): Promise<Resultado
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('alertas-riesgo', {
       name: 'Alertas de riesgo por zona',
-      importance: Notifications.AndroidImportance.MAX,
+      importance: 5, // AndroidImportance.MAX
       vibrationPattern: [0, 250, 250, 250],
       lightColor: tema.marca.azul,
     });

@@ -52,8 +52,25 @@ export default function AlertasScreen() {
   }, []);
 
   useEffect(() => {
-    cargarAlertas();
-  }, [cargarAlertas]);
+    let activo = true;
+    api
+      .publicoAlertas()
+      .then((data) => {
+        if (!activo) return;
+        setError(null);
+        setAlertas(data);
+      })
+      .catch((err) => {
+        if (!activo) return;
+        setError((err as Error).message || 'No fue posible cargar las alertas.');
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   const alertasFiltradas = useMemo(() => {
     if (!soloMisZonas || zonasSeleccionadas.length === 0) return alertas;

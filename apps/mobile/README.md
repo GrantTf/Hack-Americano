@@ -1,56 +1,32 @@
-# Welcome to your Expo app 👋
+# Territorio Previene · App Móvil (Expo)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación móvil para ciudadanos y funcionarios de gestión del riesgo (Android e iOS).
 
-## Get started
+## Variables de entorno (`apps/mobile/.env`)
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```env
+EXPO_PUBLIC_API_URL=http://<IP_LOCAL>:3000/api
+EXPO_PUBLIC_USAR_MOCK=1
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Cambiar `EXPO_PUBLIC_USAR_MOCK=0` para consumir la API real.
 
-### Other setup steps
+## Desarrollo local
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+pnpm --filter mobile start
+pnpm --filter mobile lint
+pnpm --filter mobile typecheck
+```
 
-## Learn more
+## Build APK de desarrollo con notificaciones push (FCM)
 
-To learn more about developing your project with Expo, look at the following resources:
+1. Copiar `google-services.json` (entregado por privado desde Firebase) en `apps/mobile/google-services.json` *(archivo ignorado por git)*.
+2. Iniciar sesión en EAS y compilar el APK:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+eas login
+pnpm --filter mobile build:dev:android
+```
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+3. Instalar el APK en un dispositivo Android físico, abrir la app, activar alertas en la pestaña **Inicio** o **Alertas**, y probar el envío con `POST /api/alertas/simular`.

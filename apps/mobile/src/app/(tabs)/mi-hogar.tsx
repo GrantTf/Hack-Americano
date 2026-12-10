@@ -48,8 +48,31 @@ export default function MiHogarScreen() {
   }, [permitido]);
 
   useEffect(() => {
-    cargarMiHogar();
-  }, [cargarMiHogar]);
+    if (!permitido) return;
+    let activo = true;
+    api
+      .miHogar()
+      .then((data) => {
+        if (!activo) return;
+        setError(null);
+        setSinVinculo(false);
+        setHogar(data);
+      })
+      .catch((err) => {
+        if (!activo) return;
+        if (err instanceof ErrorCliente && (err.status === 404 || err.cuerpo?.codigo === 'NO_ENCONTRADO')) {
+          setSinVinculo(true);
+        } else {
+          setError((err as Error).message || 'No fue posible consultar la ficha de tu hogar.');
+        }
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, [permitido]);
 
   if (!permitido) {
     return (
