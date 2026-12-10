@@ -3,6 +3,9 @@ import type { Accion, Nivel, TipoAmenaza } from "@territorio/shared";
 export const MAP_STYLE_POSITRON =
   "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
 
+export const MAP_STYLE_DARK_MATTER =
+  "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+
 export const MAP_INITIAL_VIEW = {
   longitude: -74.8,
   latitude: 10.955,

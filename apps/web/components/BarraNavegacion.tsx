@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { puede, type Rol, type UsuarioSesion } from "@territorio/shared";
+import { BotonTema } from "@/components/BotonTema";
 
 interface BarraNavegacionProps {
   usuario: UsuarioSesion | null;
@@ -58,7 +59,7 @@ export function BarraNavegacion({ usuario }: BarraNavegacionProps) {
                 <Link
                   key={enlace.href}
                   href={enlace.href}
-                  className={`border-b-2 px-3 py-1.5 text-sm font-bold transition-colors sm:text-base ${
+                  className={`inline-flex min-h-[44px] items-center border-b-[3px] px-3 py-1.5 text-sm font-bold transition-colors sm:text-base ${
                     activo
                       ? "border-marca-amarillo text-marca-amarillo"
                       : "border-transparent text-marca-blanco/90 hover:border-marca-amarillo/60 hover:text-marca-blanco"
@@ -70,7 +71,8 @@ export function BarraNavegacion({ usuario }: BarraNavegacionProps) {
             })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <BotonTema />
           {usuario ? (
             <>
               <div className="hidden text-right text-sm leading-tight sm:block">
@@ -82,7 +84,7 @@ export function BarraNavegacion({ usuario }: BarraNavegacionProps) {
               <button
                 type="button"
                 onClick={cerrarSesion}
-                className="rounded-md border border-marca-blanco/35 px-3 py-1.5 text-sm font-semibold text-marca-blanco hover:bg-marca-blanco/10"
+                className="inline-flex min-h-[44px] items-center rounded-md border border-marca-blanco/35 px-3.5 py-2 text-sm font-semibold text-marca-blanco hover:bg-marca-blanco/10"
               >
                 Salir
               </button>
@@ -91,13 +93,13 @@ export function BarraNavegacion({ usuario }: BarraNavegacionProps) {
             <div className="flex items-center gap-2">
               <Link
                 href="/registro"
-                className="rounded-md border border-marca-blanco/40 px-3 py-1.5 text-sm font-semibold text-marca-blanco hover:bg-marca-blanco/10"
+                className="inline-flex min-h-[44px] items-center rounded-md border border-marca-blanco/40 px-3.5 py-2 text-sm font-semibold text-marca-blanco hover:bg-marca-blanco/10"
               >
                 Registrarse
               </Link>
               <Link
                 href="/login"
-                className="rounded-md bg-marca-amarillo px-3.5 py-1.5 text-sm font-bold text-marca-azul hover:opacity-95"
+                className="inline-flex min-h-[44px] items-center rounded-md bg-marca-amarillo px-4 py-2 text-sm font-bold text-marca-azul hover:opacity-95"
               >
                 Iniciar sesión
               </Link>

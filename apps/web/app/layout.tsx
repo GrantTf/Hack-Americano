@@ -36,6 +36,8 @@ const ESTILOS_TEMA = {
   "--tp-radio-lg": `${tema.radio.lg}px`,
 } as CSSProperties;
 
+const SCRIPT_TEMA_INICIAL = `(function(){try{if(localStorage.getItem('tp-theme')==='dark'){document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark';}}catch(e){}})();`;
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -44,8 +46,16 @@ export default async function RootLayout({
   const usuario = await obtenerSesionServidor();
 
   return (
-    <html lang="es" className={nunitoSans.variable} style={ESTILOS_TEMA}>
-      <body className="flex min-h-screen flex-col bg-marca-blanco text-marca-gris font-sans antialiased">
+    <html
+      lang="es"
+      className={nunitoSans.variable}
+      style={ESTILOS_TEMA}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA_INICIAL }} />
+      </head>
+      <body className="flex min-h-screen flex-col bg-marca-blanco text-marca-gris font-sans antialiased transition-colors duration-200">
         <BarraNavegacion usuario={usuario} />
         <main className="flex-1">{children}</main>
         <PiePagina />

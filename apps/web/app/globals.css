@@ -27,26 +27,135 @@ body {
   font-size: 16px;
 }
 
+/* Foco visible accesible (3px azul sobre claro, amarillo sobre azul) */
+:focus-visible {
+  outline: 3px solid var(--tp-marca-azul);
+  outline-offset: 2px;
+}
+
+header :focus-visible,
+.bg-marca-azul :focus-visible {
+  outline-color: var(--tp-marca-amarillo);
+}
+
 .maplibregl-popup-content {
   border-radius: var(--tp-radio-md);
   border: 1px solid var(--tp-marca-gris-claro);
+  background-color: var(--tp-marca-blanco);
   padding: 12px;
   overflow-wrap: anywhere;
   font-family: var(--font-nunito-sans), "Nunito Sans", sans-serif;
   color: var(--tp-marca-gris);
 }
 
+/* ---- Modo oscuro opcional (activado solo por el usuario vía html[data-theme="dark"]) ---- */
+/* Tokens solicitados en docs/sdd/cambios/2026-12-09-1840-isa-modo-oscuro.md */
+/* Nota: --tp-marca-blanco se mantiene en #FFFFFF para que text-marca-blanco/90, border-marca-blanco/50 y bg-marca-blanco/10 conserven alto contraste. */
+html[data-theme="dark"] {
+  background-color: #0b1222;
+}
+
+html[data-theme="dark"] body {
+  --tp-marca-gris: #d4deec;
+  --tp-marca-gris-claro: #2d406b;
+  background-color: #0b1222;
+  color: #d4deec;
+}
+
+html[data-theme="dark"] :focus-visible {
+  outline-color: var(--tp-marca-amarillo);
+}
+
+/* Superficies y tarjetas oscuras */
+html[data-theme="dark"] body .bg-marca-blanco {
+  background-color: #121e38;
+}
+
+/* Títulos y cifras con contraste WCAG AAA sobre superficies oscuras */
+html[data-theme="dark"] body .text-marca-azul {
+  color: #edf2ff;
+}
+
+/* Preservar texto azul institucional (#213362) sobre fondos amarillo y riesgo medio */
+html[data-theme="dark"] body .bg-marca-amarillo,
+html[data-theme="dark"] body .bg-marca-amarillo.text-marca-azul,
+html[data-theme="dark"] body .bg-marca-amarillo .text-marca-azul,
+html[data-theme="dark"] body .bg-riesgo-medio,
+html[data-theme="dark"] body .bg-riesgo-medio.text-marca-azul,
+html[data-theme="dark"] body .bg-riesgo-medio .text-marca-azul {
+  color: var(--tp-marca-azul);
+}
+
+/* Textos de riesgo sobre tarjetas oscuras con alto contraste */
+html[data-theme="dark"] body .text-riesgo-critico {
+  color: #ff6b81;
+}
+
+html[data-theme="dark"] body .text-riesgo-alto {
+  color: #ff8f6b;
+}
+
+html[data-theme="dark"] body .text-riesgo-bajo {
+  color: #5ee09a;
+}
+
+html[data-theme="dark"] body .border-marca-azul {
+  border-color: #6b88d6;
+}
+
+html[data-theme="dark"] body input,
+html[data-theme="dark"] body select,
+html[data-theme="dark"] body textarea {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #3a5082;
+}
+
+html[data-theme="dark"] body input::placeholder,
+html[data-theme="dark"] body textarea::placeholder {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .maplibregl-popup-content {
+  background-color: #121e38;
+  border-color: #2d406b;
+  color: #d4deec;
+}
+
+html[data-theme="dark"] .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: #121e38;
+}
+
+html[data-theme="dark"] .maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: #121e38;
+}
+
+/* La ficha imprimible SIEMPRE se imprime en fondo blanco y tinta oscura */
 @media print {
   @page {
     size: letter portrait;
     margin: 12mm;
   }
 
-  body {
+  html,
+  html[data-theme="dark"],
+  body,
+  html[data-theme="dark"] body {
+    --tp-marca-blanco: #ffffff;
+    --tp-marca-gris: #575756;
+    --tp-marca-gris-claro: #dadada;
     background: #ffffff !important;
     color: #000000 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  html[data-theme="dark"] body .bg-marca-blanco {
+    background-color: #ffffff !important;
+  }
+
+  html[data-theme="dark"] body .text-marca-azul {
+    color: var(--tp-marca-azul) !important;
   }
 
   .no-print {
