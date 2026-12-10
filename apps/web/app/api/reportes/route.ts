@@ -18,20 +18,3 @@ export async function GET(request: Request) {
   const data = await res.json().catch(() => ({ error: "Error leyendo respuesta de la API" }));
   return NextResponse.json(data, { status: res.status });
 }
-
-export async function POST(request: Request) {
-  const token = await obtenerTokenServidor();
-  const body = await request.json();
-
-  const res = await fetch(`${API_BASE}/reportes`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: JSON.stringify(body),
-  });
-
-  const data = await res.json().catch(() => ({ error: "Error enviando reporte a la API" }));
-  return NextResponse.json(data, { status: res.status });
-}

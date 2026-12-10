@@ -98,10 +98,15 @@ export class ReportesService {
         severidad_ia      text CHECK (severidad_ia IN ('bajo','medio','alto','critico')),
         analisis_ia       text,
         creado_en         timestamptz NOT NULL DEFAULT now()
-      );
-      CREATE INDEX IF NOT EXISTS idx_reportes_ciudadanos_geom ON reportes_ciudadanos USING gist (geom);
-      CREATE INDEX IF NOT EXISTS idx_reportes_ciudadanos_estado ON reportes_ciudadanos (estado, creado_en DESC);
+      )
     `);
+    // Una sentencia por llamada: con parámetros preparados Postgres no acepta varias juntas.
+    await this.prisma.$executeRawUnsafe(
+      'CREATE INDEX IF NOT EXISTS idx_reportes_ciudadanos_geom ON reportes_ciudadanos USING gist (geom)',
+    );
+    await this.prisma.$executeRawUnsafe(
+      'CREATE INDEX IF NOT EXISTS idx_reportes_ciudadanos_estado ON reportes_ciudadanos (estado, creado_en DESC)',
+    );
     this.tablaLista = true;
   }
 
