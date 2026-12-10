@@ -17,7 +17,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: tema.marca.azul },
         headerTintColor: tema.marca.blanco,
-        headerTitle: 'Territorio Previene',
+        headerTitle: 'GeoVigía',
         headerLeft: () => (
           <View
             style={{

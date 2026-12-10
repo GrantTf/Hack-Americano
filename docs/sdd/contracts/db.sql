@@ -229,3 +229,16 @@ CREATE TABLE IF NOT EXISTS solicitudes_hogar (
   CHECK (estado <> 'aprobada' OR id_hogar IS NOT NULL)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS solicitudes_hogar_una_pendiente ON solicitudes_hogar (id_usuario) WHERE estado = 'pendiente';
+
+-- Código de verificación por correo (registro y "olvidé mi contraseña").
+-- Solo se guarda el hash del código; vence en 10 minutos y admite 5 intentos.
+-- La API la crea sola si no existe (CodigosService).
+CREATE TABLE IF NOT EXISTS codigos_verificacion (
+  email       text NOT NULL,
+  proposito   text NOT NULL CHECK (proposito IN ('registro','recuperar')),
+  codigo_hash text NOT NULL,
+  intentos    int  NOT NULL DEFAULT 0,
+  vence_en    timestamptz NOT NULL,
+  creado_en   timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (email, proposito)
+);

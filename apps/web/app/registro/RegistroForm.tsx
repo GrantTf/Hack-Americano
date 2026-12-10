@@ -5,11 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Zona } from "@territorio/shared";
 import { ETIQUETA_AMENAZA } from "@/lib/formatos";
+import { VerificarCorreo } from "@/components/VerificarCorreo";
 
 export function RegistroForm({ zonas }: { zonas: Zona[] }) {
   const router = useRouter();
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
+  const [correoListo, setCorreoListo] = useState(false);
+  const [tokenVerificacion, setTokenVerificacion] = useState<string | undefined>();
   const [password, setPassword] = useState("");
   const [mostrarClave, setMostrarClave] = useState(false);
   const [zonasSeleccionadas, setZonasSeleccionadas] = useState<string[]>(
@@ -40,6 +43,7 @@ export function RegistroForm({ zonas }: { zonas: Zona[] }) {
           password,
           zonas: zonasSeleccionadas,
           acepta_notificaciones: aceptaNotificaciones,
+          token_verificacion: tokenVerificacion,
         }),
       });
       const data = await res.json();
@@ -95,6 +99,16 @@ export function RegistroForm({ zonas }: { zonas: Zona[] }) {
             </div>
           )}
 
+          {!correoListo ? (
+            <VerificarCorreo
+              proposito="registro"
+              onVerificado={(correo, token) => {
+                setEmail(correo);
+                setTokenVerificacion(token);
+                setCorreoListo(true);
+              }}
+            />
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label htmlFor="nombre" className="block text-sm font-bold text-marca-azul">
@@ -121,7 +135,7 @@ export function RegistroForm({ zonas }: { zonas: Zona[] }) {
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  readOnly
                   placeholder="correo@ejemplo.com"
                   className="mt-1.5 min-h-[44px] w-full rounded-md border border-marca-grisClaro px-3.5 py-2.5 text-base text-marca-gris focus:border-marca-azul"
                 />
@@ -136,10 +150,10 @@ export function RegistroForm({ zonas }: { zonas: Zona[] }) {
                     id="password"
                     type={mostrarClave ? "text" : "password"}
                     required
-                    minLength={6}
+                    minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Mínimo 6 caracteres"
+                    placeholder="Mínimo 8 caracteres"
                     className="min-h-[44px] w-full rounded-md border border-marca-grisClaro py-2.5 pl-3.5 pr-20 text-base text-marca-gris focus:border-marca-azul"
                   />
                   <button
@@ -219,6 +233,7 @@ export function RegistroForm({ zonas }: { zonas: Zona[] }) {
               {cargando ? "Creando cuenta..." : "Crear cuenta ciudadana"}
             </button>
           </form>
+          )}
 
           <div className="mt-6 flex flex-col items-center gap-2 text-center text-sm">
             <p className="text-marca-gris">

@@ -4,7 +4,7 @@
 import type {
   Alerta, AccionPlan, CambioPerfil, CandidatoHogar, NuevaSolicitudHogar, SolicitudHogar, FeatureCollection, HexagonosFeatureCollection, InmuebleDetalle, InmuebleResumen, MiHogar, Nivel,
   Notificacion, Pagina, Perfil, PlanZona, PublicoBarrios, PublicoResumen, ImpactoPlan, Registro, RegistroDispositivo,
-  RespuestaLogin, SugerenciaPlan, TipoAmenaza, UsuarioAdmin, Zona, ErrorApi,
+  PropositoCodigo, RespuestaLogin, SugerenciaPlan, TipoAmenaza, UsuarioAdmin, Zona, ErrorApi,
 } from './tipos.js';
 import type { Rol } from './permisos.js';
 
@@ -69,6 +69,18 @@ export function crearCliente({ baseUrl, usarMock = false, obtenerToken }: Opcion
       pedir<RespuestaLogin>('POST', '/auth/registro', {
         body: datos,
         mock: async () => ({ token: 'mock-token', usuario: { id: 99, nombre: datos.nombre, rol: 'ciudadano' as Rol } }),
+      }),
+    pedirCodigo: (email: string, proposito: PropositoCodigo) =>
+      pedir<{ ok: true; vence_en_min: number }>('POST', '/auth/codigo', {
+        body: { email, proposito }, mock: async () => ({ ok: true as const, vence_en_min: 10 }),
+      }),
+    verificarCodigo: (email: string, proposito: PropositoCodigo, codigo: string) =>
+      pedir<{ token_verificacion: string }>('POST', '/auth/codigo/verificar', {
+        body: { email, proposito, codigo }, mock: async () => ({ token_verificacion: 'mock-verificacion' }),
+      }),
+    restablecer: (token_verificacion: string, password: string) =>
+      pedir<RespuestaLogin>('POST', '/auth/restablecer', {
+        body: { token_verificacion, password }, mock: async () => (await mocks()).login,
       }),
     yo: () => pedir<Perfil>('GET', '/yo', { mock: async () => (await mocks()).yo }),
     actualizarYo: (cambios: CambioPerfil) =>

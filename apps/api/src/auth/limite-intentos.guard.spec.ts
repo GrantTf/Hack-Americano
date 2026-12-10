@@ -4,6 +4,7 @@ import request from 'supertest';
 import { describe, expect, it, vi, afterAll, beforeAll } from 'vitest';
 import { AuthModule } from './auth.module.js';
 import { AuthService } from './auth.service.js';
+import { CodigosService } from './codigos.service.js';
 import { FiltroErrores } from '../comun/filtro-errores.js';
 
 describe('Límite de intentos en /auth/login y /auth/registro', () => {
@@ -12,6 +13,8 @@ describe('Límite de intentos en /auth/login y /auth/registro', () => {
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [AuthModule] })
+      .overrideProvider(CodigosService)
+      .useValue({})
       .overrideProvider(AuthService)
       .useValue({ login, registro: vi.fn().mockResolvedValue({ token: 't', usuario: {} }) })
       .compile();
@@ -48,6 +51,8 @@ describe('Límite de registro', () => {
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [AuthModule] })
+      .overrideProvider(CodigosService)
+      .useValue({})
       .overrideProvider(AuthService)
       .useValue({ login: vi.fn(), registro: vi.fn().mockResolvedValue({ token: 't', usuario: {} }) })
       .compile();

@@ -13,6 +13,7 @@ import {
 import { ErrorCliente, type Zona } from '@territorio/shared';
 import { api } from '@/api';
 import { FranjaInstitucional } from '@/components/FranjaInstitucional';
+import { VerificarCorreo } from '@/components/VerificarCorreo';
 import { useSesion } from '@/context/SesionContext';
 import { CONTENEDOR, FUENTES, tema } from '@/tema';
 
@@ -23,13 +24,23 @@ export default function CuentaScreen() {
     zonasSeleccionadas,
     iniciarSesion,
     registrarse,
+    restablecerContrasena,
     cerrarSesion,
     tienePermiso,
     establecerZonas,
     toggleZona,
   } = useSesion();
 
-  const [modo, setModo] = useState<'login' | 'registro'>('login');
+  const [modo, setModo] = useState<'login' | 'registro' | 'recuperar'>('login');
+  const [correoVerificado, setCorreoVerificado] = useState(false);
+  const [tokenVerificacion, setTokenVerificacion] = useState<string | undefined>();
+
+  const cambiarModo = (m: 'login' | 'registro' | 'recuperar') => {
+    setModo(m);
+    setError(null);
+    setCorreoVerificado(false);
+    setTokenVerificacion(undefined);
+  };
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -104,10 +115,18 @@ export default function CuentaScreen() {
       return;
     }
 
+    if (modo !== 'login' && password.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+
     setEnviando(true);
     try {
       if (modo === 'login') {
         await iniciarSesion(email, password);
+      } else if (modo === 'recuperar') {
+        if (!tokenVerificacion) throw new Error('El envío de correos no está activo. Pide ayuda a un administrador.');
+        await restablecerContrasena(email, tokenVerificacion, password);
       } else {
         await registrarse({
           email,
@@ -115,6 +134,7 @@ export default function CuentaScreen() {
           nombre,
           zonas: zonasSeleccionadas,
           acepta_notificaciones: aceptaNotificaciones,
+          token_verificacion: tokenVerificacion,
         });
       }
       setPassword('');
@@ -231,13 +251,15 @@ export default function CuentaScreen() {
                 accessibilityLabel="UNGRD"
               />
             </View>
-            <Text style={styles.encabezadoMarca}>Territorio Previene</Text>
+            <Text style={styles.encabezadoMarca}>GeoVigía</Text>
           </View>
           <Text style={styles.titulo}>
-            {modo === 'login' ? 'Iniciar sesión' : 'Registro ciudadano'}
+            {modo === 'login' ? 'Iniciar sesión' : modo === 'registro' ? 'Registro ciudadano' : 'Cambiar contraseña'}
           </Text>
           <Text style={styles.subtitulo}>
-            {modo === 'login'
+            {modo === 'recuperar'
+              ? 'Te enviamos un código a tu correo y con él creas una contraseña nueva.'
+              : modo === 'login'
               ? 'Ingresa como ciudadano para ver "Mi hogar" o como funcionario para ver los inmuebles en el mapa.'
               : 'Crea una cuenta ciudadana para recibir alertas personalizadas y vincular tu hogar.'}
           </Text>
@@ -247,10 +269,7 @@ export default function CuentaScreen() {
         <View style={styles.switchModo}>
           <Pressable
             style={[styles.modoBtn, modo === 'login' && styles.modoBtnActivo]}
-            onPress={() => {
-              setModo('login');
-              setError(null);
-            }}
+            onPress={() => cambiarModo('login')}
           >
             <Text style={[styles.modoTexto, modo === 'login' && styles.modoTextoActivo]}>
               Iniciar sesión
@@ -259,10 +278,7 @@ export default function CuentaScreen() {
 
           <Pressable
             style={[styles.modoBtn, modo === 'registro' && styles.modoBtnActivo]}
-            onPress={() => {
-              setModo('registro');
-              setError(null);
-            }}
+            onPress={() => cambiarModo('registro')}
           >
             <Text style={[styles.modoTexto, modo === 'registro' && styles.modoTextoActivo]}>
               Registrarme
@@ -270,6 +286,17 @@ export default function CuentaScreen() {
           </Pressable>
         </View>
 
+        {modo !== 'login' && !correoVerificado ? (
+          <VerificarCorreo
+            proposito={modo === 'registro' ? 'registro' : 'recuperar'}
+            onVerificado={(correo, token) => {
+              setEmail(correo);
+              setTokenVerificacion(token);
+              setCorreoVerificado(true);
+            }}
+          />
+        ) : (
+          <>
         {modo === 'registro' ? (
           <View style={styles.campo}>
             <Text style={styles.label}>Nombre completo</Text>
@@ -289,6 +316,7 @@ export default function CuentaScreen() {
             style={styles.input}
             value={email}
             onChangeText={setEmail}
+            editable={modo === 'login'}
             autoCapitalize="none"
             keyboardType="email-address"
             placeholder="correo@territorio.demo"
@@ -297,7 +325,7 @@ export default function CuentaScreen() {
         </View>
 
         <View style={styles.campo}>
-          <Text style={styles.label}>Contraseña</Text>
+          <Text style={styles.label}>{modo === 'login' ? 'Contraseña' : 'Contraseña nueva (mínimo 8)'}</Text>
           <TextInput
             style={styles.input}
             value={password}
@@ -375,10 +403,18 @@ export default function CuentaScreen() {
             <ActivityIndicator color={tema.marca.blanco} />
           ) : (
             <Text style={styles.botonPrimarioTexto}>
-              {modo === 'login' ? 'Entrar' : 'Crear cuenta de ciudadano'}
+              {modo === 'login' ? 'Entrar' : modo === 'registro' ? 'Crear cuenta de ciudadano' : 'Guardar y entrar'}
             </Text>
           )}
         </Pressable>
+          </>
+        )}
+
+        {modo === 'login' ? (
+          <Pressable onPress={() => cambiarModo('recuperar')} style={styles.olvide}>
+            <Text style={styles.olvideTexto}>Olvidé mi contraseña</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
       <FranjaInstitucional />
     </View>
@@ -386,6 +422,8 @@ export default function CuentaScreen() {
 }
 
 const styles = StyleSheet.create({
+  olvide: { alignItems: 'center', marginTop: 16 },
+  olvideTexto: { fontFamily: FUENTES.semibold, fontSize: 14, color: tema.marca.azul, textDecorationLine: 'underline' },
   root: { flex: 1, backgroundColor: tema.marca.blanco },
   contenido: CONTENEDOR,
   encabezado: {

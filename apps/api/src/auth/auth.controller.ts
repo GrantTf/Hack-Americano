@@ -1,8 +1,9 @@
 import { Body, Controller, Get, HttpCode, Patch, Post, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiConflictResponse, ApiTooManyRequestsResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiConflictResponse, ApiTooManyRequestsResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import * as R from '../comun/respuestas.js';
 import { AuthService } from './auth.service.js';
-import { CambioPerfilDto, LoginDto, RegistroDto } from './dto.js';
+import { CambioPerfilDto, LoginDto, PedirCodigoDto, RegistroDto, RestablecerDto, VerificarCodigoDto } from './dto.js';
+import { CodigosService } from './codigos.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { LimiteLogin, LimiteRegistro } from './limite-intentos.guard.js';
 import { Permisos } from './permisos.decorator.js';
@@ -13,7 +14,36 @@ import type { UsuarioJwt } from './usuario-jwt.js';
 @ApiTags('auth')
 @Controller()
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly codigos: CodigosService,
+  ) {}
+
+  @Post('auth/codigo')
+  @HttpCode(200)
+  @UseGuards(LimiteRegistro)
+  @ApiOperation({ summary: 'Envía un código de 6 números al correo (registro u olvidé mi contraseña). Vence en 10 min.' })
+  @ApiTooManyRequestsResponse({ type: R.ErrorRespuesta, description: 'Más de 5 pedidos en 1 hora' })
+  pedirCodigo(@Body() d: PedirCodigoDto) {
+    return this.codigos.enviar(d.email, d.proposito);
+  }
+
+  @Post('auth/codigo/verificar')
+  @HttpCode(200)
+  @UseGuards(LimiteLogin)
+  @ApiOperation({ summary: 'Revisa el código. Si es correcto devuelve token_verificacion (15 min).' })
+  verificarCodigo(@Body() d: VerificarCodigoDto) {
+    return this.codigos.verificar(d.email, d.proposito, d.codigo);
+  }
+
+  @Post('auth/restablecer')
+  @HttpCode(200)
+  @UseGuards(LimiteLogin)
+  @ApiOperation({ summary: 'Cambia la contraseña con el token_verificacion de "recuperar" y devuelve la sesión.' })
+  @ApiOkResponse({ type: R.RespuestaLogin })
+  restablecer(@Body() d: RestablecerDto) {
+    return this.auth.restablecer(d.token_verificacion, d.password);
+  }
 
   @Post('auth/login')
   @HttpCode(200)

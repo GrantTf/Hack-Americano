@@ -21,6 +21,8 @@ export interface DatosRegistro {
   nombre: string;
   zonas: string[];
   acepta_notificaciones: boolean;
+  /** Permiso del código de correo (obligatorio cuando la API tiene correo configurado). */
+  token_verificacion?: string;
 }
 
 interface SesionContextValue {
@@ -31,6 +33,8 @@ interface SesionContextValue {
   zonasSeleccionadas: string[];
   iniciarSesion: (email: string, password: string) => Promise<void>;
   registrarse: (datos: DatosRegistro) => Promise<void>;
+  /** "Olvidé mi contraseña": guarda la nueva contraseña con el permiso del código y deja la sesión iniciada. */
+  restablecerContrasena: (email: string, tokenVerificacion: string, password: string) => Promise<void>;
   cerrarSesion: () => Promise<void>;
   toggleZona: (idZona: string) => Promise<void>;
   establecerZonas: (zonas: string[]) => Promise<void>;
@@ -133,6 +137,24 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
     [persistirSesion, zonasSeleccionadas],
   );
 
+  const restablecerContrasena = useCallback(
+    async (email: string, tokenVerificacion: string, password: string) => {
+      const resp = await api.restablecer(tokenVerificacion, password);
+      await persistirSesion(resp.token, {
+        id: resp.usuario.id,
+        nombre: resp.usuario.nombre,
+        email: email.trim(),
+        rol: resp.usuario.rol,
+      });
+      const zonasCuenta = await leerZonasDeLaCuenta();
+      if (zonasCuenta && zonasCuenta.length > 0) {
+        setZonasSeleccionadas(zonasCuenta);
+        await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(zonasCuenta));
+      }
+    },
+    [persistirSesion],
+  );
+
   const registrarse = useCallback(
     async (datos: DatosRegistro) => {
       const resp = await api.registro({
@@ -141,6 +163,7 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
         nombre: datos.nombre.trim(),
         zonas: datos.zonas,
         acepta_notificaciones: datos.acepta_notificaciones,
+        token_verificacion: datos.token_verificacion,
       });
 
       const user: UsuarioSesionApp = {
@@ -213,6 +236,7 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
       zonasSeleccionadas,
       iniciarSesion,
       registrarse,
+      restablecerContrasena,
       cerrarSesion,
       toggleZona,
       establecerZonas,
@@ -226,6 +250,7 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
       zonasSeleccionadas,
       iniciarSesion,
       registrarse,
+      restablecerContrasena,
       cerrarSesion,
       toggleZona,
       establecerZonas,

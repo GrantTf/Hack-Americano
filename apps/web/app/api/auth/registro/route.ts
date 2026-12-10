@@ -19,6 +19,7 @@ export async function POST(request: Request) {
       nombre: body.nombre,
       zonas: Array.isArray(body.zonas) ? body.zonas : [],
       acepta_notificaciones: Boolean(body.acepta_notificaciones),
+      token_verificacion: body.token_verificacion,
     });
 
     const usuario: SesionGuardada = {

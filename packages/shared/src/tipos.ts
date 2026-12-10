@@ -50,7 +50,10 @@ export interface RespuestaLogin { token: string; usuario: UsuarioSesion }
 
 export interface Registro {
   email: string; password: string; nombre: string; zonas: string[]; acepta_notificaciones: boolean;
+  /** Permiso que devuelve verificarCodigo. Obligatorio cuando la API tiene correo configurado. */
+  token_verificacion?: string;
 }
+export type PropositoCodigo = 'registro' | 'recuperar';
 
 export interface Perfil {
   id: number; email: string; nombre: string | null; rol: Rol; id_hogar: string | null;

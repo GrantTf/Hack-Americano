@@ -6,6 +6,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { usuarios } from '../generated/prisma/client.js';
 import { conflicto, invalido, noAutorizado, noEncontrado } from '../comun/errores.js';
 import type { CambioPerfilDto, RegistroDto } from './dto.js';
+import { CodigosService } from './codigos.service.js';
 import type { UsuarioJwt } from './usuario-jwt.js';
 import { num } from '../comun/numeros.js';
 import { consultarZonas } from '../comun/zonas.js';
@@ -22,7 +23,16 @@ export function aPerfil(u: usuarios): Perfil {
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: PrismaService, private readonly jwt: JwtService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwt: JwtService,
+    private readonly codigos: CodigosService,
+  ) {}
+
+  /** Con correo configurado, crear cuenta exige haber verificado el correo con el código. */
+  private get exigeCodigo(): boolean {
+    return Boolean(process.env.SMTP_USER && process.env.SMTP_PASSWORD);
+  }
 
   private firmar(u: usuarios): RespuestaLogin {
     // El rol se lee de la base en cada login (roles-permisos.md).
@@ -40,7 +50,13 @@ export class AuthService {
 
   /** Solo crea ciudadanos: funcionario y admin no se crean por aquí. */
   async registro(d: RegistroDto): Promise<RespuestaLogin> {
-    const email = d.email.toLowerCase();
+    const email = d.email.trim().toLowerCase();
+    if (this.exigeCodigo) {
+      if (!d.token_verificacion) throw invalido('Primero verifica tu correo con el código que te enviamos');
+      if (this.codigos.leerPermiso(d.token_verificacion, 'registro') !== email) {
+        throw invalido('El correo no coincide con el que verificaste');
+      }
+    }
     if (await this.prisma.usuarios.findUnique({ where: { email } })) throw conflicto('Ese correo ya está registrado');
     const zonas = await this.validarZonas(d.zonas, true);
     const u = await this.prisma.usuarios.create({
@@ -50,6 +66,18 @@ export class AuthService {
       },
     });
     return this.firmar(u);
+  }
+
+  /** "Olvidé mi contraseña": cambia la contraseña con el permiso del código y deja la sesión iniciada. */
+  async restablecer(token: string, password: string): Promise<RespuestaLogin> {
+    const email = this.codigos.leerPermiso(token, 'recuperar');
+    const u = await this.prisma.usuarios.findUnique({ where: { email } });
+    if (!u || !u.activo) throw noAutorizado('La cuenta no está activa');
+    const actualizado = await this.prisma.usuarios.update({
+      where: { id_usuario: u.id_usuario },
+      data: { password_hash: await bcrypt.hash(password, RONDAS_BCRYPT) },
+    });
+    return this.firmar(actualizado);
   }
 
   async yo(id: number): Promise<Perfil> {

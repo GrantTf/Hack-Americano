@@ -178,6 +178,9 @@ export function LoginForm() {
               <Link href="/registro" className="font-bold text-marca-azul underline">
                 Crear cuenta de ciudadano
               </Link>
+              <Link href="/recuperar" className="font-semibold text-marca-azul hover:underline">
+                Olvidé mi contraseña
+              </Link>
               <Link href="/" className="font-semibold text-marca-gris hover:text-marca-azul hover:underline">
                 Seguir sin cuenta (vista pública)
               </Link>
