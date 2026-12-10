@@ -5,6 +5,7 @@ import type { Accion, AccionPlan, PlanZona } from "@territorio/shared";
 import {
   guardarPlanAction,
   notificarZonaAction,
+  sugerirPlanAction,
   simularLluviaAction,
 } from "@/app/actions";
 import { ETIQUETA_ACCION, formatearCop } from "@/lib/formatos";
@@ -44,6 +45,23 @@ export function PlanZonaCliente({
   const [borradorAcciones, setBorradorAcciones] = useState<AccionPlan[]>(planInicial.acciones);
   const [guardandoPlan, setGuardandoPlan] = useState(false);
   const [mensajePlan, setMensajePlan] = useState<string | null>(null);
+  const [sugiriendo, setSugiriendo] = useState(false);
+  const [sugerencia, setSugerencia] = useState<{ origen: string; justificacion: string; aviso: string } | null>(null);
+
+  async function handleSugerirPlan() {
+    setSugiriendo(true);
+    setMensajePlan(null);
+    try {
+      const s = await sugerirPlanAction(plan.zona.id_zona);
+      setBorradorAcciones(s.acciones);
+      setSugerencia({ origen: s.origen, justificacion: s.justificacion, aviso: s.aviso });
+      setEditando(true);
+    } catch (err) {
+      setMensajePlan(err instanceof Error ? err.message : "No se pudo generar el borrador.");
+    } finally {
+      setSugiriendo(false);
+    }
+  }
 
   async function handleSimularLluvia() {
     setSimulando(true);
@@ -119,6 +137,7 @@ export function PlanZonaCliente({
       setPlan(actualizado);
       setBorradorAcciones(actualizado.acciones);
       setEditando(false);
+      setSugerencia(null);
       setMensajePlan("Plan de prevención actualizado correctamente.");
     } catch (err) {
       setMensajePlan(err instanceof Error ? err.message : "Error al guardar el plan.");
@@ -191,8 +210,20 @@ export function PlanZonaCliente({
               {puedeEditarPlan && (
                 <button
                   type="button"
+                  disabled={sugiriendo}
+                  onClick={() => void handleSugerirPlan()}
+                  className="rounded-md bg-marca-amarillo px-4 py-2 text-sm font-bold text-marca-azul hover:opacity-95 disabled:opacity-60"
+                >
+                  {sugiriendo ? "Preparando borrador..." : "Borrador con QVAC"}
+                </button>
+              )}
+
+              {puedeEditarPlan && (
+                <button
+                  type="button"
                   onClick={() => {
                     setBorradorAcciones(plan.acciones);
+                    setSugerencia(null);
                     setEditando((v) => !v);
                   }}
                   className="rounded-md border border-marca-blanco/40 px-4 py-2 text-sm font-semibold text-marca-blanco hover:bg-marca-blanco/10"
@@ -336,6 +367,18 @@ export function PlanZonaCliente({
             </div>
           )}
         </div>
+
+        {editando && sugerencia && (
+          <div className="rounded-md border border-marca-amarillo bg-marca-amarillo/10 px-4 py-3 text-sm text-marca-azul">
+            <p className="font-bold">
+              {sugerencia.origen === "qvac"
+                ? "Borrador propuesto por QVAC (IA local)"
+                : "Borrador por reglas (QVAC no respondió)"}
+            </p>
+            {sugerencia.justificacion && <p className="mt-1">{sugerencia.justificacion}</p>}
+            <p className="mt-1 text-marca-gris">{sugerencia.aviso}</p>
+          </div>
+        )}
 
         <div className="space-y-3">
           {(editando ? borradorAcciones : plan.acciones).map((accion, index) => (

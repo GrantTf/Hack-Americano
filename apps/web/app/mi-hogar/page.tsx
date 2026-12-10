@@ -118,12 +118,12 @@ export default async function MiHogarPage() {
       ) : (
         <section className="rounded-lg border border-marca-azul/30 bg-marca-grisClaro/20 p-5">
           <h2 className="text-lg font-extrabold text-marca-azul">
-            Tu cuenta aún no está vinculada a un hogar específico
+            Todavía no vemos tu vivienda
           </h2>
           <p className="mt-1 text-sm text-marca-gris">
-            Para proteger tu privacidad (Ley 1581 de 2012), un administrador de la alcaldía debe
-            verificar tu identidad y vincular tu cuenta con tu código de hogar. Mientras tanto,
-            puedes consultar las alertas de tus zonas de interés.
+            Las zonas que eliges abajo son para recibir avisos; no son tu casa. Para ver la ficha
+            de tu vivienda, la alcaldía tiene que confirmar tu dirección y asociarla a tu cuenta.
+            Mientras eso pasa, recibes los avisos de las zonas que marques.
           </p>
         </section>
       )}

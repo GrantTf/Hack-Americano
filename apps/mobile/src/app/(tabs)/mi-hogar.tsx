@@ -80,8 +80,7 @@ export default function MiHogarScreen() {
         <View style={styles.centrado}>
           <Text style={styles.titulo}>Mi hogar</Text>
           <Text style={styles.cuerpo}>
-            Esta sección está disponible únicamente para cuentas de ciudadanos vinculados a su
-            hogar.
+            Esta sección es para ciudadanos. Inicia sesión con tu cuenta de ciudadano para verla.
           </Text>
         </View>
         <FranjaInstitucional />
@@ -114,10 +113,11 @@ export default function MiHogarScreen() {
           <ActivityIndicator size="large" color={tema.marca.azul} style={styles.loader} />
         ) : sinVinculo ? (
           <View style={styles.cajaAviso}>
-            <Text style={styles.cajaAvisoTitulo}>Tu cuenta aún no está vinculada a un hogar</Text>
+            <Text style={styles.cajaAvisoTitulo}>Todavía no vemos tu vivienda</Text>
             <Text style={styles.cuerpo}>
-              Un administrador de la alcaldía debe vincular tu usuario tras verificar tu dirección.
-              Mientras tanto, puedes consultar el mapa público y recibir alertas de tus zonas.
+              Las zonas que eliges en Cuenta son para recibir avisos; no son tu casa. Para ver la
+              ficha de tu vivienda, la alcaldía tiene que confirmar tu dirección y asociarla a tu
+              cuenta. Mientras eso pasa, recibes los avisos de las zonas que marques.
             </Text>
           </View>
         ) : error ? (

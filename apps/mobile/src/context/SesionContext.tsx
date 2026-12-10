@@ -32,11 +32,27 @@ interface SesionContextValue {
   registrarse: (datos: DatosRegistro) => Promise<void>;
   cerrarSesion: () => Promise<void>;
   toggleZona: (idZona: string) => Promise<void>;
-  establecerZonas: (zonas: string[]) => Promise<void>;
+  /** Guarda las zonas en el teléfono y, si hay sesión, en la cuenta (PATCH /yo). */
+  establecerZonas: (zonas: string[], opciones?: { sincronizar?: boolean }) => Promise<void>;
   tienePermiso: (permiso: Permiso) => boolean;
 }
 
 const SesionContext = createContext<SesionContextValue | null>(null);
+
+/**
+ * Las zonas de la cuenta mandan: si la cuenta tiene zonas, reemplazan las del teléfono.
+ * Devuelve null si no hay conexión o la cuenta no tiene zonas.
+ */
+async function leerZonasDeCuenta(): Promise<string[] | null> {
+  try {
+    const perfil = await api.yo();
+    if (perfil.zonas.length === 0) return null;
+    await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(perfil.zonas));
+    return perfil.zonas;
+  } catch {
+    return null;
+  }
+}
 
 export function SesionProvider({ children }: { children: React.ReactNode }) {
   const [cargando, setCargando] = useState(true);
@@ -62,6 +78,9 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
           establecerTokenMemoria(tokenGuardado);
           setToken(tokenGuardado);
           setUsuario(parsedUser);
+          void leerZonasDeCuenta().then((z) => {
+            if (z && activo) setZonasSeleccionadas(z);
+          });
         }
 
         if (zonasGuardadas) {
@@ -103,6 +122,8 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
         rol: resp.usuario.rol,
       };
       await persistirSesion(resp.token, user);
+      const zonasCuenta = await leerZonasDeCuenta();
+      if (zonasCuenta) setZonasSeleccionadas(zonasCuenta);
     },
     [persistirSesion],
   );
@@ -144,20 +165,32 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
     ]);
   }, []);
 
-  const establecerZonas = useCallback(async (zonas: string[]) => {
-    setZonasSeleccionadas(zonas);
-    await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(zonas));
-  }, []);
+  const establecerZonas = useCallback(
+    async (zonas: string[], opciones?: { sincronizar?: boolean }) => {
+      let finales = zonas;
+      if (usuario && opciones?.sincronizar !== false) {
+        // Primero la cuenta: si la API la rechaza, no cambiamos nada en el teléfono.
+        const perfil = await api.actualizarYo({ zonas });
+        finales = perfil.zonas;
+      }
+      setZonasSeleccionadas(finales);
+      await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(finales));
+    },
+    [usuario],
+  );
 
   const toggleZona = useCallback(
     async (idZona: string) => {
       const existe = zonasSeleccionadas.includes(idZona);
+      if (existe && zonasSeleccionadas.length === 1 && usuario?.rol === 'ciudadano') {
+        throw new Error('Deja al menos una zona marcada para seguir recibiendo avisos.');
+      }
       const siguientes = existe
         ? zonasSeleccionadas.filter((z) => z !== idZona)
         : [...zonasSeleccionadas, idZona];
       await establecerZonas(siguientes);
     },
-    [establecerZonas, zonasSeleccionadas],
+    [establecerZonas, zonasSeleccionadas, usuario],
   );
 
   const rol: Rol = usuario?.rol ?? 'anonimo';

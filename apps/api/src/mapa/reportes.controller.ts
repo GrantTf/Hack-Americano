@@ -12,7 +12,6 @@ import {
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   JwtAuthGuard,
-  JwtOpcionalGuard,
   LimiteReporte,
   Permisos,
   PermisosGuard,
@@ -38,17 +37,17 @@ export class ReportesController {
   constructor(private readonly reportesService: ReportesService) {}
 
   @Post()
-  @UseGuards(LimiteReporte, JwtOpcionalGuard)
+  @UseGuards(LimiteReporte, JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Registrar reporte ciudadano de accidente con foto y coordenadas GPS',
     description:
-      'Permite a un ciudadano reportar deslizamientos, inundaciones o incendios forestales adjuntando la ubicación GPS donde se toma la foto. Cruza automáticamente zona/H3 y ejecuta triaje inicial con QVAC.',
+      'Requiere iniciar sesión (frena el spam). Permite a un ciudadano reportar deslizamientos, inundaciones o incendios forestales adjuntando la ubicación GPS donde se toma la foto. Cruza automáticamente zona/H3 y ejecuta triaje inicial con QVAC.',
   })
   @ApiOkResponse({ description: 'Reporte almacenado con zona, H3 y triaje QVAC' })
   crearReporte(
     @Body() dto: CrearReporteDto,
-    @UsuarioActual() usuario?: UsuarioJwt,
+    @UsuarioActual() usuario: UsuarioJwt,
   ): Promise<ReporteCiudadano> {
     return this.reportesService.crearReporte(dto, usuario);
   }

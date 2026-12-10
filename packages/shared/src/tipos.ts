@@ -31,6 +31,10 @@ export interface PlanZona {
   zona: Zona; acciones: AccionPlan[]; costo_total_cop: number;
   comparacion: { mitigar_cop: number; reubicar_cop: number };
 }
+/** Borrador de plan sugerido por QVAC (o reglas de respaldo). No se guarda solo. */
+export interface SugerenciaPlan {
+  id_zona: string; origen: 'qvac' | 'reglas'; modelo: string; justificacion: string; acciones: AccionPlan[]; aviso: string;
+}
 export interface Alerta { id_notificacion: number; id_zona: string; titulo: string; mensaje: string; creado_en: string }
 export interface Pagina<T> { datos: T[]; total: number; pagina: number; por_pagina: number }
 

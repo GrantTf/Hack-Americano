@@ -38,6 +38,11 @@ export async function guardarPlanAction(idZona: string, acciones: AccionPlan[]) 
   return res;
 }
 
+export async function sugerirPlanAction(idZona: string) {
+  const { api } = await requerirPermiso("planes:editar");
+  return api.sugerirPlan(idZona);
+}
+
 export async function notificarZonaAction(datos: {
   id_zona: string;
   titulo: string;

@@ -42,10 +42,10 @@ export class AuthService {
   async registro(d: RegistroDto): Promise<RespuestaLogin> {
     const email = d.email.toLowerCase();
     if (await this.prisma.usuarios.findUnique({ where: { email } })) throw conflicto('Ese correo ya está registrado');
-    await this.validarZonas(d.zonas);
+    const zonas = await this.validarZonas(d.zonas, true);
     const u = await this.prisma.usuarios.create({
       data: {
-        email, nombre: d.nombre, rol: 'ciudadano', zonas: d.zonas, acepta_notificaciones: d.acepta_notificaciones,
+        email, nombre: d.nombre, rol: 'ciudadano', zonas, acepta_notificaciones: d.acepta_notificaciones,
         password_hash: await bcrypt.hash(d.password, RONDAS_BCRYPT),
       },
     });
@@ -59,10 +59,16 @@ export class AuthService {
   }
 
   async actualizarYo(id: number, c: CambioPerfilDto): Promise<Perfil> {
-    if (c.zonas) await this.validarZonas(c.zonas);
+    let zonas: string[] | undefined;
+    if (c.zonas) {
+      const actual = await this.prisma.usuarios.findUnique({ where: { id_usuario: id }, select: { rol: true } });
+      if (!actual) throw noEncontrado('Usuario no encontrado');
+      // Un ciudadano siempre queda con al menos una zona: sin zonas no le llega ninguna alerta.
+      zonas = await this.validarZonas(c.zonas, actual.rol === 'ciudadano');
+    }
     const u = await this.prisma.usuarios.update({
       where: { id_usuario: id },
-      data: { nombre: c.nombre, zonas: c.zonas, acepta_notificaciones: c.acepta_notificaciones },
+      data: { nombre: c.nombre, zonas, acepta_notificaciones: c.acepta_notificaciones },
     }).catch(() => { throw noEncontrado('Usuario no encontrado'); });
     return aPerfil(u);
   }
@@ -83,9 +89,13 @@ export class AuthService {
     };
   }
 
-  private async validarZonas(zonas: string[]) {
-    if (!zonas.length) return;
-    const n = await this.prisma.zonas_amenaza.count({ where: { id_zona: { in: zonas } } });
-    if (n !== new Set(zonas).size) throw invalido('Alguna zona no existe');
+  /** Quita repetidas y espacios, verifica que existan y devuelve la lista limpia. */
+  private async validarZonas(zonas: string[], minimoUna: boolean): Promise<string[]> {
+    const limpias = [...new Set(zonas.map((z) => z.trim()).filter(Boolean))];
+    if (minimoUna && limpias.length === 0) throw invalido('Elige al menos una zona para recibir avisos');
+    if (!limpias.length) return limpias;
+    const n = await this.prisma.zonas_amenaza.count({ where: { id_zona: { in: limpias } } });
+    if (n !== limpias.length) throw invalido('Alguna zona no existe');
+    return limpias;
   }
 }

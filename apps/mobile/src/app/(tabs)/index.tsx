@@ -178,7 +178,9 @@ export default function InicioScreen() {
           </Pressable>
 
           <Pressable style={styles.botonSecundario} onPress={() => router.push('/reportar')}>
-            <Text style={styles.botonSecundarioTexto}>Reportar accidente con GPS →</Text>
+            <Text style={styles.botonSecundarioTexto}>
+              {usuario ? 'Reportar accidente con GPS →' : 'Reportar accidente (requiere cuenta) →'}
+            </Text>
           </Pressable>
 
           {mensajePush ? (
@@ -192,8 +194,9 @@ export default function InicioScreen() {
 
         <Text style={styles.seccionTitulo}>Selecciona tus zonas de interés</Text>
         <Text style={styles.seccionAyuda}>
-          Puedes usar la app sin cuenta. Tus zonas quedan guardadas para filtrar alertas y recibir
-          notificaciones push.
+          {usuario
+            ? 'Las zonas que marques se guardan en tu cuenta y en este celular.'
+            : 'Puedes usar la app sin cuenta: las zonas quedan en este celular. Con cuenta, también se guardan en tu perfil.'}
         </Text>
 
         {cargando ? (
@@ -211,7 +214,12 @@ export default function InicioScreen() {
               <Pressable
                 key={zona.id_zona}
                 style={[styles.tarjetaZona, seleccionada && styles.tarjetaZonaActiva]}
-                onPress={() => toggleZona(zona.id_zona)}
+                onPress={() => {
+                  setError(null);
+                  toggleZona(zona.id_zona).catch((err: Error) =>
+                    setError(err.message || 'No se pudo guardar la zona en tu cuenta.'),
+                  );
+                }}
               >
                 <View style={styles.zonaHeader}>
                   <View style={styles.zonaTitulos}>

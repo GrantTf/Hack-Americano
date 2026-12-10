@@ -28,6 +28,33 @@ export interface ResumenAdminQvac {
   total_analizados: number;
 }
 
+export interface ContextoPlanQvac {
+  zona: {
+    id_zona: string;
+    nombre_zona: string;
+    tipo_amenaza: string;
+    inmuebles: number;
+    puntaje_promedio: number;
+    por_nivel: Record<string, number>;
+  };
+  poblacion_vulnerable_en_alto_o_critico: {
+    personas: number;
+    menores_5: number;
+    adultos_mayores: number;
+    con_discapacidad: number;
+  };
+  construcciones_nuevas_sin_visita: number;
+  reportes_ciudadanos_recientes: number;
+  plan_actual: { accion: string; descripcion: string }[];
+  intervenciones_disponibles: { intervencion: string; unidad: string }[];
+}
+
+export interface SugerenciaPlanQvac {
+  justificacion: string;
+  acciones: Record<string, unknown>[];
+  modelo: string;
+}
+
 interface QvacChatResponse {
   model?: string;
   choices?: {
@@ -53,6 +80,7 @@ export class QvacService {
   private async completar(
     messages: { role: 'system' | 'user'; content: string }[],
     timeoutMs = 25000,
+    maxTokens = 1024,
   ): Promise<{ content: string; modelo: string } | null> {
     if (!this.apiKey) {
       this.logger.warn('QVAC_API_KEY no configurada; usando análisis de respaldo determinístico.');
@@ -71,7 +99,7 @@ export class QvacService {
         },
         body: JSON.stringify({
           messages,
-          max_tokens: 1024,
+          max_tokens: maxTokens,
           temperature: 0.2,
         }),
         signal: controller.signal,
@@ -103,8 +131,9 @@ export class QvacService {
   async analizarReporte(ctx: ContextoReporteQvac): Promise<ResultadoTriageQvac> {
     const promptSistema =
       'Eres un analista de gestión del riesgo municipal de Barranquilla (Territorio Previene) ejecutándose sobre QVAC. ' +
-      'Evalúa un reporte ciudadano georreferenciado y responde ÚNICAMENTE con un objeto JSON válido sin bloques markdown, ' +
-      'con exactamente las claves: {"severidad":"bajo|medio|alto|critico","analisis":"texto breve en español (máx 3 frases) con riesgo estimado y acción recomendada para el administrador"}. ' +
+      'Evalúa un reporte ciudadano georreferenciado. Tu respuesta es una sugerencia para el administrador: ' +
+      'no decides si el reporte es verdadero ni cambias su estado; eso lo hace una persona después de revisarlo. Responde ÚNICAMENTE con un objeto JSON válido sin bloques markdown, ' +
+      'con exactamente las claves: {"severidad":"bajo|medio|alto|critico","analisis":"texto breve en español (máx 3 frases): qué se ve, qué tan grave parece y qué debería verificar el administrador"}. ' +
       'Nunca incluyas datos personales (Ley 1581).';
 
     const promptUsuario = JSON.stringify({
@@ -173,7 +202,7 @@ export class QvacService {
       'Eres el asistente de análisis operativo del administrador de Territorio Previene (Barranquilla), corriendo en QVAC. ' +
       'A partir de la lista de reportes ciudadanos georreferenciados, redacta un informe ejecutivo claro y conciso en español ' +
       'con 3 secciones cortas: 1) Focos prioritarios (zonas/celdas H3 con mayor urgencia), 2) Patrón de eventos (inundación, deslizamiento, incendio), ' +
-      '3) Acciones recomendadas para despacho de campo y alertas por zona. Sin datos personales (Ley 1581).';
+      '3) Acciones sugeridas para despacho de campo y alertas por zona. Son sugerencias: la decisión final es del administrador. Sin datos personales (Ley 1581).';
 
     const muestra = reportes.slice(0, 30).map((r) => ({
       id: r.id_reporte,
@@ -207,6 +236,50 @@ export class QvacService {
       modelo: 'respaldo-local',
       total_analizados: muestra.length,
     };
+  }
+
+
+  /**
+   * Borrador de plan de intervención para una zona. Es solo una propuesta: el funcionario la revisa,
+   * la edita y decide si la guarda. Nunca se guarda sola.
+   */
+  async sugerirPlanZona(ctx: ContextoPlanQvac): Promise<SugerenciaPlanQvac | null> {
+    const promptSistema =
+      'Eres un asesor de gestión del riesgo (Ley 1523 de 2012) de Territorio Previene en Barranquilla, corriendo en QVAC. ' +
+      'Propón un borrador de plan de intervención para UNA zona. El funcionario lo revisará y decidirá; tú solo sugieres. ' +
+      'Medidas posibles: "mitigar" (obras o mejoramiento), "reubicar" (sacar viviendas en riesgo crítico no mitigable), ' +
+      '"vigilar" (controlar ocupación y construcciones nuevas), "comunicar" (avisar y preparar a las familias). ' +
+      'Prioriza inmuebles en nivel crítico y alto, y hogares con niños menores de 5 años, adultos mayores o personas con discapacidad. ' +
+      'En "intervencion" usa EXACTAMENTE uno de los nombres de la lista intervenciones_disponibles, o null. ' +
+      'Responde ÚNICAMENTE con JSON válido, sin markdown, con esta forma: ' +
+      '{"justificacion":"2 a 4 frases en español sencillo","acciones":[{"accion":"mitigar|reubicar|vigilar|comunicar",' +
+      '"descripcion":"qué se hace, en una frase","orden_prioridad":1,"intervencion":"nombre o null","cantidad":número o null,' +
+      '"inmuebles_objetivo":número,"meta_reduccion_pct":número 0-100,"indicador":"cómo se mide"}]}. ' +
+      'Entre 2 y 5 acciones. Sin datos personales (Ley 1581).';
+
+    const resp = await this.completar(
+      [
+        { role: 'system', content: promptSistema },
+        { role: 'user', content: JSON.stringify(ctx) },
+      ],
+      45000,
+      2048,
+    );
+    if (!resp) return null;
+
+    try {
+      const match = resp.content.match(/\{[\s\S]*\}/);
+      if (!match) return null;
+      const obj = JSON.parse(match[0]) as { justificacion?: unknown; acciones?: unknown };
+      if (!Array.isArray(obj.acciones)) return null;
+      return {
+        justificacion: typeof obj.justificacion === 'string' ? obj.justificacion.slice(0, 800) : '',
+        acciones: obj.acciones as Record<string, unknown>[],
+        modelo: resp.modelo,
+      };
+    } catch {
+      return null;
+    }
   }
 
   private extraerJsonTriage(raw: string): { severidad: Nivel; analisis: string } | null {

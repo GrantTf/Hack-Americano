@@ -65,14 +65,20 @@ export default function CuentaScreen() {
   }, [usuario]);
 
   const toggleZonaPerfil = (id: string) =>
-    setZonasPerfil((prev) => (prev.includes(id) ? prev.filter((z) => z !== id) : [...prev, id]));
+    setZonasPerfil((prev) => {
+      if (prev.includes(id)) {
+        // Un ciudadano siempre conserva al menos una zona.
+        return prev.length === 1 && usuario?.rol === 'ciudadano' ? prev : prev.filter((z) => z !== id);
+      }
+      return [...prev, id];
+    });
 
   const onGuardarPerfil = async () => {
     setGuardando(true);
     setMensajePerfil(null);
     try {
       const p = await api.actualizarYo({ zonas: zonasPerfil, acepta_notificaciones: aceptaPerfil });
-      await establecerZonas(p.zonas);
+      await establecerZonas(p.zonas, { sincronizar: false });
       setMensajePerfil('Preferencias de zonas y notificaciones actualizadas.');
     } catch (err) {
       setMensajePerfil((err as Error).message || 'No fue posible guardar tus preferencias.');

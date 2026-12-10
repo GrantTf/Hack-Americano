@@ -162,7 +162,7 @@ export function AdminReportesCliente({
         </div>
         <div className="rounded-xl border border-marca-grisClaro bg-marca-blanco p-4">
           <div className="text-3xl font-extrabold text-riesgo-critico">{resumen.criticos_altos}</div>
-          <div className="text-sm text-marca-gris">Críticos / Altos (QVAC)</div>
+          <div className="text-sm text-marca-gris">Críticos / altos según QVAC</div>
         </div>
       </section>
 
@@ -172,7 +172,8 @@ export function AdminReportesCliente({
             <h2 className="text-lg font-extrabold">Análisis ejecutivo con IA local QVAC</h2>
             <p className="mt-1 text-sm text-marca-blanco/90">
               Cruza coordenadas GPS, zonas de amenaza y celdas H3 de todos los reportes ciudadanos
-              usando inferencia 100 % en QVAC (sin APIs externas en la nube).
+              usando inferencia 100 % en QVAC (sin APIs externas en la nube). QVAC sugiere la
+              gravedad y qué revisar; verificar o descartar cada reporte lo decides tú.
             </p>
           </div>
           <button
@@ -302,7 +303,7 @@ export function AdminReportesCliente({
 
                 {r.analisis_ia ? (
                   <div className="rounded-lg border border-marca-grisClaro bg-marca-grisClaro/20 p-3 text-xs leading-relaxed text-marca-gris">
-                    <strong className="text-marca-azul">Análisis QVAC:</strong> {r.analisis_ia}
+                    <strong className="text-marca-azul">Sugerencia de QVAC (tú decides):</strong> {r.analisis_ia}
                   </div>
                 ) : null}
 

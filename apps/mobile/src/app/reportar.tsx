@@ -149,6 +149,29 @@ export default function ReportarScreen() {
     }
   }
 
+  if (!usuario) {
+    return (
+      <View style={styles.root}>
+        <View style={styles.header}>
+          <Pressable onPress={() => router.back()} style={styles.volver}>
+            <Text style={styles.volverTexto}>← Volver</Text>
+          </Pressable>
+          <Text style={styles.headerTitulo}>Reportar accidente</Text>
+        </View>
+        <View style={styles.contenido}>
+          <Text style={styles.subtitulo}>
+            Para enviar un reporte necesitas iniciar sesión. Así sabemos que es una persona real y
+            el equipo de la alcaldía puede revisarlo.
+          </Text>
+          <Pressable style={styles.botonIrCuenta} onPress={() => router.replace('/cuenta')}>
+            <Text style={styles.botonIrCuentaTexto}>Iniciar sesión o crear cuenta</Text>
+          </Pressable>
+        </View>
+        <FranjaInstitucional />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <View style={styles.header}>
@@ -276,6 +299,14 @@ export default function ReportarScreen() {
 }
 
 const styles = StyleSheet.create({
+  botonIrCuenta: {
+    marginTop: 16,
+    backgroundColor: tema.marca.azul,
+    borderRadius: tema.radio.md,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  botonIrCuentaTexto: { fontFamily: FUENTES.bold, fontSize: 15, color: tema.marca.blanco },
   root: { flex: 1, backgroundColor: tema.marca.blanco },
   header: {
     backgroundColor: tema.marca.azul,

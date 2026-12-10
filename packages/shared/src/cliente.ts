@@ -4,7 +4,7 @@
 import type {
   Alerta, AccionPlan, CambioPerfil, FeatureCollection, HexagonosFeatureCollection, InmuebleDetalle, InmuebleResumen, MiHogar, Nivel,
   Notificacion, Pagina, Perfil, PlanZona, PublicoBarrios, PublicoResumen, ImpactoPlan, Registro, RegistroDispositivo,
-  RespuestaLogin, TipoAmenaza, UsuarioAdmin, Zona, ErrorApi,
+  RespuestaLogin, SugerenciaPlan, TipoAmenaza, UsuarioAdmin, Zona, ErrorApi,
 } from './tipos.js';
 import type { Rol } from './permisos.js';
 
@@ -91,6 +91,13 @@ export function crearCliente({ baseUrl, usarMock = false, obtenerToken }: Opcion
     guardarPlan: (idZona: string, acciones: AccionPlan[]) =>
       pedir<PlanZona>('PUT', `/planes/${encodeURIComponent(idZona)}`, {
         body: acciones, mock: async () => ({ ...(await mocks()).planZI04, acciones }),
+      }),
+    sugerirPlan: (idZona: string) =>
+      pedir<SugerenciaPlan>('POST', `/planes/${encodeURIComponent(idZona)}/sugerencia`, {
+        mock: async () => ({
+          id_zona: idZona, origen: 'reglas' as const, modelo: 'mock', justificacion: 'Borrador de ejemplo.',
+          acciones: (await mocks()).planZI04.acciones, aviso: 'Borrador sugerido. Revísalo antes de guardar.',
+        }),
       }),
     publicoResumen: () => pedir<PublicoResumen>('GET', '/publico/resumen', { mock: async () => (await mocks()).publicoResumen }),
     publicoBarrios: () => pedir<PublicoBarrios>('GET', '/publico/barrios', { mock: async () => (await mocks()).publicoBarrios }),
