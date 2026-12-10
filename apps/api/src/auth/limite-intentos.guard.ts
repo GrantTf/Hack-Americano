@@ -91,3 +91,5 @@ export function LimiteIntentos(opciones: OpcionesLimite): Type<CanActivate> {
 export const LimiteLogin = LimiteIntentos({ maximo: 10, ventanaMs: 15 * 60_000 });
 /** Registro: 5 intentos cada hora por IP + correo. */
 export const LimiteRegistro = LimiteIntentos({ maximo: 5, ventanaMs: 60 * 60_000 });
+/** Reportes ciudadanos (se pueden enviar sin cuenta): 10 cada hora por IP + correo. */
+export const LimiteReporte = LimiteIntentos({ maximo: 10, ventanaMs: 60 * 60_000 });

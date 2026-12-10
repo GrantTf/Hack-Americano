@@ -1,6 +1,7 @@
 {
   "cli": {
-    "version": ">= 12.0.0"
+    "version": ">= 12.0.0",
+    "appVersionSource": "local"
   },
   "build": {
     "development": {
@@ -8,14 +9,28 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
-      }
+      },
+      "channel": "development"
     },
     "preview": {
       "distribution": "internal",
       "android": {
         "buildType": "apk"
-      }
+      },
+      "channel": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://territorio-previene-api.vercel.app/api",
+        "EXPO_PUBLIC_USAR_MOCK": "0"
+      },
+      "environment": "preview"
     },
-    "production": {}
+    "production": {
+      "channel": "production",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://territorio-previene-api.vercel.app/api",
+        "EXPO_PUBLIC_USAR_MOCK": "0"
+      },
+      "environment": "production"
+    }
   }
 }

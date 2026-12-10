@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -8,6 +9,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import * as ImageManipulator from 'expo-image-manipulator';
+import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import type { Nivel, TipoAmenaza } from '@territorio/shared';
@@ -15,7 +18,7 @@ import { enviarReporteCiudadano } from '@/api';
 import { BadgeNivel } from '@/components/BadgeNivel';
 import { FranjaInstitucional } from '@/components/FranjaInstitucional';
 import { useSesion } from '@/context/SesionContext';
-import { FUENTES, tema } from '@/tema';
+import { CONTENEDOR, FUENTES, tema } from '@/tema';
 
 const OPCIONES: { valor: TipoAmenaza; etiqueta: string }[] = [
   { valor: 'inundacion', etiqueta: 'Inundación' },
@@ -31,6 +34,9 @@ export default function ReportarScreen() {
   const [lon, setLon] = useState<number | null>(null);
   const [precision, setPrecision] = useState<number | null>(null);
   const [buscandoGps, setBuscandoGps] = useState(false);
+  const [foto, setFoto] = useState<string | null>(null);
+  const [fotoTomadaEn, setFotoTomadaEn] = useState<string | null>(null);
+  const [procesandoFoto, setProcesandoFoto] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resultado, setResultado] = useState<{
@@ -63,6 +69,52 @@ export default function ReportarScreen() {
     }
   }
 
+  /** Toma o elige una foto y la reduce a 640 px JPEG 0.65, igual que la web (cabe en el límite de la API). */
+  async function obtenerFoto(origen: 'camara' | 'galeria') {
+    setError(null);
+    setProcesandoFoto(true);
+    try {
+      const permiso =
+        origen === 'camara'
+          ? await ImagePicker.requestCameraPermissionsAsync()
+          : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permiso.granted) {
+        setError(
+          origen === 'camara'
+            ? 'Activa el permiso de cámara para adjuntar la foto.'
+            : 'Activa el permiso de fotos para adjuntar una imagen.',
+        );
+        return;
+      }
+      const opciones: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
+      const r =
+        origen === 'camara'
+          ? await ImagePicker.launchCameraAsync(opciones)
+          : await ImagePicker.launchImageLibraryAsync(opciones);
+      if (r.canceled || !r.assets[0]) return;
+      const asset = r.assets[0];
+      const reducida = await ImageManipulator.manipulateAsync(
+        asset.uri,
+        asset.width > 640 ? [{ resize: { width: 640 } }] : [],
+        { compress: 0.65, format: ImageManipulator.SaveFormat.JPEG, base64: true },
+      );
+      if (!reducida.base64) throw new Error('No se pudo procesar la foto.');
+      const dataUrl = `data:image/jpeg;base64,${reducida.base64}`;
+      if (dataUrl.length > 120_000) {
+        setError('La foto es muy pesada. Intenta con otra o acércate menos.');
+        return;
+      }
+      setFoto(dataUrl);
+      setFotoTomadaEn(new Date().toISOString());
+      // Si aún no hay GPS, se captura al tomar la foto: el reporte es "donde se tomó la foto".
+      if (origen === 'camara' && lat === null) void capturarGps();
+    } catch (err) {
+      setError((err as Error).message || 'No se pudo adjuntar la foto.');
+    } finally {
+      setProcesandoFoto(false);
+    }
+  }
+
   async function enviar() {
     setError(null);
     if (lat === null || lon === null) {
@@ -82,11 +134,14 @@ export default function ReportarScreen() {
         lat,
         lon,
         precision_gps_m: precision ?? undefined,
-        foto_capturada_en: new Date().toISOString(),
+        foto_data_url: foto ?? undefined,
+        foto_capturada_en: fotoTomadaEn ?? new Date().toISOString(),
         reportado_por: usuario?.nombre,
       });
       setResultado(data);
       setDescripcion('');
+      setFoto(null);
+      setFotoTomadaEn(null);
     } catch (err) {
       setError((err as Error).message || 'No se pudo enviar el reporte.');
     } finally {
@@ -105,8 +160,8 @@ export default function ReportarScreen() {
 
       <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
         <Text style={styles.subtitulo}>
-          Reporta deslizamientos, inundaciones o incendios forestales con tus coordenadas GPS para
-          análisis con QVAC.
+          Reporta deslizamientos, inundaciones o incendios forestales con una foto y tus coordenadas GPS
+          para análisis con QVAC.
         </Text>
 
         {resultado ? (
@@ -142,7 +197,34 @@ export default function ReportarScreen() {
           })}
         </View>
 
-        <Text style={styles.label}>2. Ubicación GPS base</Text>
+        <Text style={styles.label}>2. Foto del lugar (opcional)</Text>
+        <View style={styles.filaFoto}>
+          <Pressable
+            style={[styles.botonFoto, procesandoFoto && styles.deshabilitado]}
+            onPress={() => obtenerFoto('camara')}
+            disabled={procesandoFoto}
+          >
+            <Text style={styles.botonFotoTexto}>Tomar foto</Text>
+          </Pressable>
+          <Pressable
+            style={[styles.botonFoto, procesandoFoto && styles.deshabilitado]}
+            onPress={() => obtenerFoto('galeria')}
+            disabled={procesandoFoto}
+          >
+            <Text style={styles.botonFotoTexto}>Elegir de la galería</Text>
+          </Pressable>
+        </View>
+        {procesandoFoto ? <ActivityIndicator color={tema.marca.azul} style={styles.fotoCargando} /> : null}
+        {foto ? (
+          <View style={styles.fotoVista}>
+            <Image source={{ uri: foto }} style={styles.fotoImagen} accessibilityLabel="Foto adjunta al reporte" />
+            <Pressable onPress={() => setFoto(null)} style={styles.fotoQuitar}>
+              <Text style={styles.fotoQuitarTexto}>Quitar foto</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        <Text style={styles.label}>3. Ubicación GPS base</Text>
         <Pressable
           style={[styles.botonAmarillo, buscandoGps && styles.deshabilitado]}
           onPress={capturarGps}
@@ -159,7 +241,7 @@ export default function ReportarScreen() {
           </Text>
         ) : null}
 
-        <Text style={styles.label}>3. Descripción del incidente</Text>
+        <Text style={styles.label}>4. Descripción del incidente</Text>
         <TextInput
           style={styles.textarea}
           multiline
@@ -184,7 +266,7 @@ export default function ReportarScreen() {
           {enviando ? (
             <ActivityIndicator color={tema.marca.blanco} />
           ) : (
-            <Text style={styles.botonPrimarioTexto}>Enviar reporte con GPS</Text>
+            <Text style={styles.botonPrimarioTexto}>{foto ? 'Enviar reporte con foto y GPS' : 'Enviar reporte con GPS'}</Text>
           )}
         </Pressable>
       </ScrollView>
@@ -207,7 +289,30 @@ const styles = StyleSheet.create({
   volver: { paddingVertical: 4, paddingHorizontal: 6 },
   volverTexto: { fontFamily: FUENTES.bold, fontSize: 15, color: tema.marca.amarillo },
   headerTitulo: { fontFamily: FUENTES.extrabold, fontSize: 18, color: tema.marca.blanco },
-  contenido: { padding: 16, paddingBottom: 28 },
+  contenido: CONTENEDOR,
+  filaFoto: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 10 },
+  botonFoto: {
+    flexGrow: 1,
+    flexBasis: 140,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: tema.marca.azul,
+    borderRadius: tema.radio.md,
+    paddingVertical: 10,
+  },
+  botonFotoTexto: { fontFamily: FUENTES.bold, fontSize: 15, color: tema.marca.azul },
+  fotoCargando: { marginVertical: 8 },
+  fotoVista: { marginBottom: 14 },
+  fotoImagen: {
+    width: '100%',
+    aspectRatio: 4 / 3,
+    borderRadius: tema.radio.md,
+    backgroundColor: tema.marca.grisClaro,
+  },
+  fotoQuitar: { alignSelf: 'flex-end', minHeight: 44, justifyContent: 'center' },
+  fotoQuitarTexto: { fontFamily: FUENTES.semibold, fontSize: 14, color: tema.riesgo.critico },
   subtitulo: {
     fontFamily: FUENTES.regular,
     fontSize: 15,

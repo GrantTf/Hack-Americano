@@ -50,11 +50,23 @@
           "locationWhenInUsePermission": "Territorio Previene usa tu ubicación para mostrarte las alertas de tu zona."
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Territorio Previene usa tus fotos para adjuntarlas a un reporte de emergencia.",
+          "cameraPermission": "Territorio Previene usa la cámara para tomar la foto de un reporte de emergencia.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-updates"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }

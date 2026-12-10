@@ -13,6 +13,7 @@ import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swa
 import {
   JwtAuthGuard,
   JwtOpcionalGuard,
+  LimiteReporte,
   Permisos,
   PermisosGuard,
   UsuarioActual,
@@ -37,7 +38,7 @@ export class ReportesController {
   constructor(private readonly reportesService: ReportesService) {}
 
   @Post()
-  @UseGuards(JwtOpcionalGuard)
+  @UseGuards(LimiteReporte, JwtOpcionalGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Registrar reporte ciudadano de accidente con foto y coordenadas GPS',
