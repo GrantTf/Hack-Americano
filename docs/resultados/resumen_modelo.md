@@ -1,4 +1,4 @@
-# Resumen del Modelo de Riesgo (v2.1) · Territorio Previene
+# Resumen del Modelo de Riesgo (v2.1) · GeoVigía
 
 **Inmuebles evaluados:** 910 · **Construcciones nuevas alertadas (2026 en amenaza alta/media):** 37
 

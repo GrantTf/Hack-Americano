@@ -1,4 +1,4 @@
-# Reporte de limpieza de datos · Territorio Previene
+# Reporte de limpieza de datos · GeoVigía
 
 **Origen:** `data/raw/inmuebles.csv` (sin modificar)  
 **Destino:** `data/out/inmuebles_limpios.csv`

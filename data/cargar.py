@@ -356,7 +356,7 @@ def cargar_todo(reset_cascade: bool = False) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Carga idempotente a Neon para Territorio Previene.")
+    parser = argparse.ArgumentParser(description="Carga idempotente a Neon para GeoVigía.")
     parser.add_argument(
         "--reset-cascade",
         action="store_true",

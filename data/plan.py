@@ -1,4 +1,4 @@
-"""Generador del Plan de Prevención por Zona (14 zonas) para Territorio Previene.
+"""Generador del Plan de Prevención por Zona (14 zonas) para GeoVigía.
 
 Lee:
 - `data/out/inmuebles_limpios.csv`
@@ -328,7 +328,7 @@ def generar_plan_markdown(planes: list[dict[str, Any]], df_z: pd.DataFrame, tota
         detalle_por_zona.append("\n".join(bloque))
     detalle_md = "\n\n".join(detalle_por_zona)
 
-    return f"""# Plan de Prevención y Mitigación por Zona · Territorio Previene
+    return f"""# Plan de Prevención y Mitigación por Zona · GeoVigía
 
 **Cobertura:** 14 zonas de amenaza · **910 inmuebles** · **4.560 personas** · **Modelo:** `{totales['version_modelo']}` (scoring explicable 0–100 + validación Regresión Logística)
 
@@ -339,7 +339,7 @@ def generar_plan_markdown(planes: list[dict[str, Any]], df_z: pd.DataFrame, tota
 ## 1. Tres cifras fuertes para el pitch (para Gianca)
 
 1. **Ahorro del {ahorro_pct:.1f} % frente a reubicar a ciegas:** El plan combinado para las 14 zonas (reubicar solo los **{totales['total_criticos_alta']} inmuebles críticos no mitigables en amenaza alta** + obras focalizadas de mitigación + vigilancia) cuesta **{fmt_cop(totales['costo_plan_total_cop'])} COP**, frente a **{fmt_cop(totales['costo_reubicar_todos_cop'])} COP** que costaría reubicar los {totales['total_criticos'] + totales['total_altos']} inmuebles en riesgo alto y crítico.
-2. **Expansión informal sin control en 2026:** **100 % de las 41 construcciones nuevas de 2026 son informales**, **37 (90.2 %)** están en zonas de amenaza alta o media y **30 (73.2 %) nunca han recibido visita técnica** —detectables hoy con una sola alerta en Territorio Previene.
+2. **Expansión informal sin control en 2026:** **100 % de las 41 construcciones nuevas de 2026 son informales**, **37 (90.2 %)** están en zonas de amenaza alta o media y **30 (73.2 %) nunca han recibido visita técnica** —detectables hoy con una sola alerta en GeoVigía.
 3. **Protección con rostro humano y Ley 1581:** De **4.560 personas** en zona de amenaza, **1.381 (30.3 %)** son población sensible (menores de 5 años, adultos mayores y personas con discapacidad), y el **81.3 % de los hogares** ya autorizó recibir alertas tempranas antes de los picos de lluvia (Abr–Jun y Sep–Nov, que concentran el **78.6 %** de las emergencias históricas).
 
 ---

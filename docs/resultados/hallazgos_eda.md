@@ -1,4 +1,4 @@
-# Hallazgos del Análisis Exploratorio de Datos (EDA) · Territorio Previene
+# Hallazgos del Análisis Exploratorio de Datos (EDA) · GeoVigía
 
 **Fuente:** `data/raw/` (datos sintéticos del reto, sin modificar) · **Notebook reproducible:** `data/eda.ipynb`  
 **Alcance:** 910 inmuebles únicos (915 filas crudas), 1.220 hogares, 4.560 personas, 14 zonas de amenaza, 140 eventos históricos (2015–2026), 4 estaciones pluviométricas y 2.880 lecturas horarias (septiembre 2026).

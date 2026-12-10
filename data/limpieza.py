@@ -1,4 +1,4 @@
-"""Limpieza de datos crudos para Territorio Previene.
+"""Limpieza de datos crudos para GeoVigía.
 
 Lee `data/raw/inmuebles.csv` (solo lectura) y genera:
 - `data/out/inmuebles_limpios.csv` (910 filas únicas)
@@ -57,7 +57,7 @@ def limpiar_inmuebles(df_raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
 def generar_reporte(metricas: dict) -> str:
     """Construye el contenido markdown de `reporte_limpieza.md`."""
-    return f"""# Reporte de limpieza de datos · Territorio Previene
+    return f"""# Reporte de limpieza de datos · GeoVigía
 
 **Origen:** `data/raw/inmuebles.csv` (sin modificar)  
 **Destino:** `data/out/inmuebles_limpios.csv`

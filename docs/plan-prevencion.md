@@ -1,4 +1,4 @@
-# Plan de Prevención y Mitigación por Zona · Territorio Previene
+# Plan de Prevención y Mitigación por Zona · GeoVigía
 
 **Cobertura:** 14 zonas de amenaza · **910 inmuebles** · **4.560 personas** · **Modelo:** `v2.1` (scoring explicable 0–100 + validación Regresión Logística)
 
@@ -9,7 +9,7 @@
 ## 1. Tres cifras fuertes para el pitch (para Gianca)
 
 1. **Ahorro del 54.0 % frente a reubicar a ciegas:** El plan combinado para las 14 zonas (reubicar solo los **33 inmuebles críticos no mitigables en amenaza alta** + obras focalizadas de mitigación + vigilancia) cuesta **\$21.94 mil M COP**, frente a **\$47.66 mil M COP** que costaría reubicar los 353 inmuebles en riesgo alto y crítico.
-2. **Expansión informal sin control en 2026:** **100 % de las 41 construcciones nuevas de 2026 son informales**, **37 (90.2 %)** están en zonas de amenaza alta o media y **30 (73.2 %) nunca han recibido visita técnica** —detectables hoy con una sola alerta en Territorio Previene.
+2. **Expansión informal sin control en 2026:** **100 % de las 41 construcciones nuevas de 2026 son informales**, **37 (90.2 %)** están en zonas de amenaza alta o media y **30 (73.2 %) nunca han recibido visita técnica** —detectables hoy con una sola alerta en GeoVigía.
 3. **Protección con rostro humano y Ley 1581:** De **4.560 personas** en zona de amenaza, **1.381 (30.3 %)** son población sensible (menores de 5 años, adultos mayores y personas con discapacidad), y el **81.3 % de los hogares** ya autorizó recibir alertas tempranas antes de los picos de lluvia (Abr–Jun y Sep–Nov, que concentran el **78.6 %** de las emergencias históricas).
 
 ---

@@ -1,4 +1,4 @@
-# Documento de Integración e Interoperabilidad · Territorio Previene
+# Documento de Integración e Interoperabilidad · GeoVigía
 
 **Versión:** 1.1 · **Responsable:** Sergio (`sergio/mapa`) · **Alcance:** Arquitectura de integración con sistemas municipales y nacionales, estándares abiertos (GeoJSON, H3, OpenAPI 3), actualización de datos, canales de notificación y protección de datos personales (Ley 1581 de 2012).
 
@@ -6,11 +6,11 @@
 
 ## 1. Visión de interoperabilidad
 
-**Territorio Previene** está diseñado como una plataforma desacoplada basada en estándares abiertos (**API REST con OpenAPI 3 / Swagger en `/api/docs`**, **GeoJSON RFC 7946 en EPSG:4326**, **índice hexagonal H3** y **PostgreSQL + PostGIS**). Esto permite a cualquier alcaldía integrar la herramienta con sus sistemas vigentes sin reemplazarlos ni crear dependencia de un proveedor único.
+**GeoVigía** está diseñado como una plataforma desacoplada basada en estándares abiertos (**API REST con OpenAPI 3 / Swagger en `/api/docs`**, **GeoJSON RFC 7946 en EPSG:4326**, **índice hexagonal H3** y **PostgreSQL + PostGIS**). Esto permite a cualquier alcaldía integrar la herramienta con sus sistemas vigentes sin reemplazarlos ni crear dependencia de un proveedor único.
 
 ```
-Fuentes institucionales                Territorio Previene                       Canales y consumidores
-───────────────────────                ───────────────────                       ──────────────────────
+Fuentes institucionales                GeoVigía                                  Canales y consumidores
+───────────────────────                ────────                                  ──────────────────────
 Catastro (codigo_predial) ──┐                                                  ┌─► Panel Web (Next.js + MapLibre)
 SISBÉN IV (grupo_sisben)  ──┼─► ETL (data/) ─► Neon (PostGIS + h3_postgis) ────┼─► App Móvil (Expo + RN Maps)
 POT / Amenazas (GeoJSON)  ──┤                          │                       ├─► Push por zona (FCM)

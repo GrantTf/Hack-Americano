@@ -363,7 +363,7 @@ def generar_resumen_md(df_res: pd.DataFrame, metricas_ml: dict[str, Any]) -> str
         f"| `{k}` | {v:+.3f} |" for k, v in metricas_ml["coeficientes_estandarizados"].items()
     )
 
-    return f"""# Resumen del Modelo de Riesgo ({VERSION_MODELO}) · Territorio Previene
+    return f"""# Resumen del Modelo de Riesgo ({VERSION_MODELO}) · GeoVigía
 
 **Inmuebles evaluados:** {len(df_res)} · **Construcciones nuevas alertadas (2026 en amenaza alta/media):** {int(df_res['alerta_construccion_nueva'].sum())}
 
