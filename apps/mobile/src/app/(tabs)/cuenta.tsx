@@ -14,6 +14,7 @@ import { ErrorCliente, type Zona } from '@territorio/shared';
 import { api } from '@/api';
 import { FranjaInstitucional } from '@/components/FranjaInstitucional';
 import { VerificarCorreo } from '@/components/VerificarCorreo';
+import { ZonasDeInteres } from '@/components/ZonasDeInteres';
 import { useSesion } from '@/context/SesionContext';
 import { CONTENEDOR, FUENTES, tema } from '@/tema';
 
@@ -27,7 +28,6 @@ export default function CuentaScreen() {
     restablecerContrasena,
     cerrarSesion,
     tienePermiso,
-    establecerZonas,
     toggleZona,
   } = useSesion();
 
@@ -51,7 +51,7 @@ export default function CuentaScreen() {
 
   // Preferencias de la cuenta (igual que "Mis zonas de interés y notificaciones" en la web).
   const [zonasDisponibles, setZonasDisponibles] = useState<Zona[]>([]);
-  const [zonasPerfil, setZonasPerfil] = useState<string[]>([]);
+  const [cargandoZonas, setCargandoZonas] = useState(true);
   const [aceptaPerfil, setAceptaPerfil] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [mensajePerfil, setMensajePerfil] = useState<string | null>(null);
@@ -61,13 +61,13 @@ export default function CuentaScreen() {
     api
       .zonas()
       .then((z) => activo && setZonasDisponibles(z))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => activo && setCargandoZonas(false));
     if (usuario) {
       api
         .yo()
         .then((p) => {
           if (!activo) return;
-          setZonasPerfil(p.zonas);
           setAceptaPerfil(p.acepta_notificaciones);
         })
         .catch(() => {});
@@ -77,20 +77,13 @@ export default function CuentaScreen() {
     };
   }, [usuario]);
 
-  const toggleZonaPerfil = (id: string) =>
-    setZonasPerfil((prev) => (prev.includes(id) ? prev.filter((z) => z !== id) : [...prev, id]));
-
+  // Las zonas se guardan al tocarlas (ZonasDeInteres); aquí solo queda la autorización (Ley 1581).
   const onGuardarPerfil = async () => {
-    if (zonasPerfil.length === 0) {
-      setMensajePerfil('Elige al menos una zona.');
-      return;
-    }
     setGuardando(true);
     setMensajePerfil(null);
     try {
-      const p = await api.actualizarYo({ zonas: zonasPerfil, acepta_notificaciones: aceptaPerfil });
-      await establecerZonas(p.zonas).catch(() => undefined);
-      setMensajePerfil('Preferencias de zonas y notificaciones actualizadas.');
+      await api.actualizarYo({ acepta_notificaciones: aceptaPerfil });
+      setMensajePerfil('Autorización de notificaciones actualizada.');
     } catch (err) {
       setMensajePerfil((err as Error).message || 'No fue posible guardar tus preferencias.');
     } finally {
@@ -181,26 +174,7 @@ export default function CuentaScreen() {
 
           {rol === 'ciudadano' ? (
             <View style={styles.tarjetaPreferencias}>
-              <Text style={styles.seccionTitulo}>Mis zonas de interés y notificaciones</Text>
-              <View style={styles.listaZonas}>
-                {zonasDisponibles.map((z) => {
-                  const activa = zonasPerfil.includes(z.id_zona);
-                  return (
-                    <Pressable
-                      key={z.id_zona}
-                      onPress={() => toggleZonaPerfil(z.id_zona)}
-                      style={[styles.chipZona, activa && styles.chipZonaActiva]}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: activa }}
-                    >
-                      <Text style={[styles.chipZonaTexto, activa && styles.chipZonaTextoActivo]}>
-                        {activa ? '✓ ' : ''}
-                        {z.id_zona} · {z.nombre_zona}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+              <Text style={styles.seccionTitulo}>Notificaciones sobre mi hogar</Text>
               <View style={styles.filaConsentimiento}>
                 <View style={styles.consentimientoTextoWrap}>
                   <Text style={styles.label}>Acepto recibir notificaciones (Ley 1581)</Text>
@@ -223,11 +197,13 @@ export default function CuentaScreen() {
                 disabled={guardando}
               >
                 <Text style={styles.botonPrimarioTexto}>
-                  {guardando ? 'Guardando...' : 'Guardar preferencias'}
+                  {guardando ? 'Guardando...' : 'Guardar autorización'}
                 </Text>
               </Pressable>
             </View>
           ) : null}
+
+          <ZonasDeInteres zonas={zonasDisponibles} cargando={cargandoZonas} />
 
           <Pressable style={styles.botonCerrar} onPress={cerrarSesion}>
             <Text style={styles.botonCerrarTexto}>Cerrar sesión</Text>
@@ -417,6 +393,10 @@ export default function CuentaScreen() {
           <Pressable onPress={() => cambiarModo('recuperar')} style={styles.olvide}>
             <Text style={styles.olvideTexto}>Olvidé mi contraseña</Text>
           </Pressable>
+        ) : null}
+
+        {modo !== 'registro' ? (
+          <ZonasDeInteres zonas={zonasDisponibles} cargando={cargandoZonas} />
         ) : null}
       </ScrollView>
       <FranjaInstitucional />
