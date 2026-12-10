@@ -542,6 +542,7 @@ export class MapaService {
         codigo: 'NO_AUTORIZADO',
       });
     }
+
     const rows = await this.prisma.$queryRaw<HexagonoRow[]>(Prisma.sql`
       WITH disco AS (
         SELECT
