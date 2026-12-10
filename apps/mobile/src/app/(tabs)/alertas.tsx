@@ -13,7 +13,7 @@ import { api } from '@/api';
 import { FranjaInstitucional } from '@/components/FranjaInstitucional';
 import { useSesion } from '@/context/SesionContext';
 import { registrarPushParaZonas } from '@/services/notificaciones';
-import { FUENTES, tema } from '@/tema';
+import { CONTENEDOR, FUENTES, tema } from '@/tema';
 
 function formatearFecha(iso: string): string {
   try {
@@ -173,7 +173,7 @@ export default function AlertasScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: tema.marca.blanco },
-  contenido: { padding: 16, paddingBottom: 28 },
+  contenido: CONTENEDOR,
   titulo: { fontFamily: FUENTES.black, fontSize: 22, color: tema.marca.azul, marginBottom: 4 },
   subtitulo: {
     fontFamily: FUENTES.regular,

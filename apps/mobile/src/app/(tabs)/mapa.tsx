@@ -37,7 +37,7 @@ export default function MapaScreen() {
       try {
         const [capasZonas, capasHexagonos, capasEstaciones] = await Promise.all([
           puedeVerInmuebles ? api.mapaZonas() : api.mapaPublico(),
-          obtenerMapaHexagonos(8),
+          obtenerMapaHexagonos(puedeVerInmuebles ? 9 : 8),
           api.mapaEstaciones(),
         ]);
 

@@ -20,7 +20,9 @@ export function TarjetaCifra({ cifra, etiqueta, subetiqueta }: TarjetaCifraProps
 
 const styles = StyleSheet.create({
   card: {
-    flex: 1,
+    // En celular quedan 2 por fila y en tablet 4, como la grilla de la web.
+    flexGrow: 1,
+    flexBasis: 150,
     backgroundColor: tema.marca.blanco,
     borderRadius: tema.radio.md,
     borderWidth: 1,
