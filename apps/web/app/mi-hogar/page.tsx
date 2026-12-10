@@ -4,6 +4,7 @@ import { obtenerSesionServidor, obtenerTokenServidor } from "@/lib/sesion";
 import { BadgeNivel } from "@/components/BadgeNivel";
 import { ETIQUETA_AMENAZA, formatearFechaHora } from "@/lib/formatos";
 import { MiHogarPerfilForm } from "./MiHogarPerfilForm";
+import { VincularHogar } from "./VincularHogar";
 
 export default async function MiHogarPage() {
   const [token, sesion] = await Promise.all([obtenerTokenServidor(), obtenerSesionServidor()]);
@@ -11,7 +12,7 @@ export default async function MiHogarPage() {
 
   const sinHogarEnMock = USAR_MOCK && sesion?.id_hogar === null;
 
-  const [perfil, hogar, zonas, alertas] = await Promise.all([
+  const [perfil, hogar, zonas, alertas, solicitud] = await Promise.all([
     api.yo().catch(() => null),
     sinHogarEnMock
       ? Promise.resolve(null as MiHogar | null)
@@ -21,6 +22,7 @@ export default async function MiHogarPage() {
         }),
     api.zonas(),
     api.publicoAlertas(),
+    api.miSolicitudHogar().catch(() => null),
   ]);
 
   const zonasUsuario = perfil?.zonas ?? [];
@@ -116,16 +118,7 @@ export default async function MiHogarPage() {
           </div>
         </section>
       ) : (
-        <section className="rounded-lg border border-marca-azul/30 bg-marca-grisClaro/20 p-5">
-          <h2 className="text-lg font-extrabold text-marca-azul">
-            Tu cuenta aún no está vinculada a un hogar específico
-          </h2>
-          <p className="mt-1 text-sm text-marca-gris">
-            Para proteger tu privacidad (Ley 1581 de 2012), un administrador de la alcaldía debe
-            verificar tu identidad y vincular tu cuenta con tu código de hogar. Mientras tanto,
-            puedes consultar las alertas de tus zonas de interés.
-          </p>
-        </section>
+        <VincularHogar solicitud={solicitud} />
       )}
 
       <section className="space-y-3">

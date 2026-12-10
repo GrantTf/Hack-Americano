@@ -11,6 +11,7 @@ import { ErrorCliente, type MiHogar } from '@territorio/shared';
 import { api } from '@/api';
 import { BadgeNivel } from '@/components/BadgeNivel';
 import { FranjaInstitucional } from '@/components/FranjaInstitucional';
+import { VincularHogar } from '@/components/VincularHogar';
 import { useSesion } from '@/context/SesionContext';
 import { CONTENEDOR, FUENTES, tema } from '@/tema';
 
@@ -106,20 +107,13 @@ export default function MiHogarScreen() {
       >
         <Text style={styles.titulo}>Mi hogar</Text>
         <Text style={styles.subtitulo}>
-          Información privada de tu vivienda. Nadie más fuera del equipo técnico municipal puede
-          consultarla (Ley 1581 de 2012).
+          Solo tú y el equipo de la alcaldía pueden ver esta información (Ley 1581 de 2012).
         </Text>
 
         {cargando ? (
           <ActivityIndicator size="large" color={tema.marca.azul} style={styles.loader} />
         ) : sinVinculo ? (
-          <View style={styles.cajaAviso}>
-            <Text style={styles.cajaAvisoTitulo}>Tu cuenta aún no está vinculada a un hogar</Text>
-            <Text style={styles.cuerpo}>
-              Un administrador de la alcaldía debe vincular tu usuario tras verificar tu dirección.
-              Mientras tanto, puedes consultar el mapa público y recibir alertas de tus zonas.
-            </Text>
-          </View>
+          <VincularHogar />
         ) : error ? (
           <View style={styles.cajaError}>
             <Text style={styles.cajaErrorTexto}>{error}</Text>

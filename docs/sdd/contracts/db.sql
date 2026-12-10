@@ -199,3 +199,33 @@ CREATE TABLE visitas_campo (
   foto_url      text,
   geom          geometry(Point, 4326)
 );
+
+-- [nueva 2026-12-10] reportes ciudadanos con foto y GPS (app). Los revisa el admin en la web.
+CREATE TABLE IF NOT EXISTS reportes_ciudadanos (
+  id_reporte serial PRIMARY KEY,
+  tipo_evento text NOT NULL CHECK (tipo_evento IN ('deslizamiento','inundacion','incendio_forestal')),
+  descripcion text NOT NULL, lat double precision NOT NULL, lon double precision NOT NULL,
+  precision_gps_m double precision, geom geometry(Point, 4326) NOT NULL,
+  id_zona text REFERENCES zonas_amenaza(id_zona), celda_h3 text,
+  foto_data_url text, foto_capturada_en timestamptz,
+  id_usuario int REFERENCES usuarios(id_usuario), reportado_por text,
+  estado text NOT NULL DEFAULT 'pendiente' CHECK (estado IN ('pendiente','en_revision','verificado','descartado')),
+  severidad_ia text CHECK (severidad_ia IN ('bajo','medio','alto','critico')), analisis_ia text,
+  creado_en timestamptz NOT NULL DEFAULT now()
+);
+
+-- [nueva 2026-12-10] "Mi hogar": el ciudadano escribe su dirección y un admin la confirma.
+CREATE TABLE IF NOT EXISTS solicitudes_hogar (
+  id_solicitud serial PRIMARY KEY,
+  id_usuario   int NOT NULL REFERENCES usuarios(id_usuario),
+  direccion    text NOT NULL CHECK (length(trim(direccion)) >= 5),
+  barrio       text,
+  codigo_predial text,
+  estado       text NOT NULL DEFAULT 'pendiente' CHECK (estado IN ('pendiente','aprobada','rechazada')),
+  id_hogar     text REFERENCES hogares(id_hogar),
+  nota         text,
+  creado_en    timestamptz NOT NULL DEFAULT now(),
+  resuelto_en  timestamptz,
+  CHECK (estado <> 'aprobada' OR id_hogar IS NOT NULL)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS solicitudes_hogar_una_pendiente ON solicitudes_hogar (id_usuario) WHERE estado = 'pendiente';
