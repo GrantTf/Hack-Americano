@@ -129,19 +129,19 @@ export async function resolverSolicitudHogarAction(
   return res;
 }
 
-// ---- Reportes ciudadanos (revisión del admin; QVAC solo sugiere)
+// ---- Reportes ciudadanos (revisión de admin/funcionario; QVAC solo sugiere)
 export async function cambiarEstadoReporteAction(id: number, estado: EstadoReporte) {
-  const { api } = await requerirPermiso("usuarios:gestionar");
+  const { api } = await requerirPermiso("notificaciones:enviar");
   return api.cambiarEstadoReporte(id, estado);
 }
 
 export async function reanalizarReporteAction(id: number) {
-  const { api } = await requerirPermiso("usuarios:gestionar");
+  const { api } = await requerirPermiso("notificaciones:enviar");
   return api.reanalizarReporte(id);
 }
 
 export async function informeQvacReportesAction() {
-  const { api } = await requerirPermiso("usuarios:gestionar");
+  const { api } = await requerirPermiso("notificaciones:enviar");
   return api.informeQvacReportes();
 }
 

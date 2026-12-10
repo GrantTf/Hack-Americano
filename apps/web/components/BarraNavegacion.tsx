@@ -19,7 +19,7 @@ export function BarraNavegacion({ usuario }: BarraNavegacionProps) {
     { href: "/barrios", label: "Barrios", visible: puede(rol, "publico:leer") },
     { href: "/panel", label: "Panel de riesgo", visible: puede(rol, "inmuebles:leer") },
     { href: "/mi-hogar", label: "Mi hogar", visible: puede(rol, "mi_hogar:leer") },
-    { href: "/admin/reportes", label: "Reportes IA", visible: puede(rol, "usuarios:gestionar") },
+    { href: "/admin/reportes", label: "Reportes IA", visible: puede(rol, "notificaciones:enviar") },
     { href: "/admin/usuarios", label: "Usuarios", visible: puede(rol, "usuarios:gestionar") },
   ];
 
@@ -37,9 +37,14 @@ export function BarraNavegacion({ usuario }: BarraNavegacionProps) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-ungrd.png" alt="UNGRD" width={26} height={40} className="h-8 w-auto" />
           </span>
-          <span className="text-xl font-extrabold tracking-tight text-marca-blanco">
-            GeoVigía
-          </span>
+          <div className="leading-tight">
+            <span className="block text-xl font-extrabold tracking-tight text-marca-blanco">
+              GeoVigía
+            </span>
+            <span className="block text-[11px] font-semibold tracking-wide text-marca-amarillo">
+              Proyecto UNGRD · Ley 1523
+            </span>
+          </div>
         </Link>
 
         <nav className="flex flex-wrap items-center gap-1 sm:gap-2" aria-label="Navegación principal">

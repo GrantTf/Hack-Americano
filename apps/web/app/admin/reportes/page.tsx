@@ -16,7 +16,7 @@ export const metadata = {
 
 export default async function AdminReportesPage() {
   const sesion = await obtenerSesionServidor();
-  if (!sesion || !puede(sesion.rol, "usuarios:gestionar")) {
+  if (!sesion || !puede(sesion.rol, "notificaciones:enviar")) {
     redirect("/login?next=/admin/reportes");
   }
 
@@ -55,8 +55,9 @@ export default async function AdminReportesPage() {
           Análisis de reportes ciudadanos (QVAC)
         </h1>
         <p className="mt-1 text-sm text-marca-gris sm:text-base">
-          Revisión administrativa de deslizamientos, inundaciones e incendios reportados con foto y
-          coordenadas GPS, enriquecidos con zona PostGIS, celda H3 y triaje QVAC.
+          Revisión por administradores y funcionarios de deslizamientos, inundaciones e incendios
+          reportados con foto y coordenadas GPS, enriquecidos con zona PostGIS, celda H3 y triaje
+          QVAC. Tú decides si amerita emitir una alerta push.
         </p>
       </div>
 

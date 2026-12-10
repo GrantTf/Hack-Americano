@@ -27,10 +27,26 @@ export default async function PlanZonaPage({ params }: PlanZonaPageProps) {
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
       <Link
         href={`/panel?zona=${encodeURIComponent(plan.zona.id_zona)}`}
-        className="inline-block text-sm font-bold text-marca-azul hover:underline"
+        className="no-print inline-block text-sm font-bold text-marca-azul hover:underline"
       >
         ← Ver inmuebles de {plan.zona.id_zona} en el panel
       </Link>
+
+      <div className="hidden print:flex print:items-center print:justify-between print:border-b-2 print:border-marca-azul print:pb-3">
+        <div className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-ungrd.png" alt="UNGRD" width={28} height={42} className="h-10 w-auto" />
+          <div>
+            <p className="text-base font-black text-marca-azul">
+              GeoVigía · Plan de Prevención por Zona
+            </p>
+            <p className="text-xs text-marca-gris">
+              Proyecto UNGRD · Unidad Nacional para la Gestión del Riesgo de Desastres · Ley 1523 de 2012
+            </p>
+          </div>
+        </div>
+        <span className="text-xs font-bold text-marca-azul">{plan.zona.id_zona}</span>
+      </div>
 
       <header className="flex flex-col justify-between gap-4 rounded-lg border border-marca-grisClaro bg-marca-blanco p-6 shadow-sm sm:flex-row sm:items-center">
         <div>
@@ -58,7 +74,6 @@ export default async function PlanZonaPage({ params }: PlanZonaPageProps) {
 
       <PlanZonaCliente
         planInicial={plan}
-        puedeSimularLluvia={puede(rol, "alertas:simular")}
         puedeEditarPlan={puede(rol, "planes:editar")}
         puedeEnviarAlerta={puede(rol, "notificaciones:enviar")}
       />

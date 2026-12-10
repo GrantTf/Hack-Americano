@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { puede, type Nivel, type Rol } from "@territorio/shared";
+import type { Nivel } from "@territorio/shared";
 import { obtenerApi } from "@/lib/api";
-import { obtenerSesionServidor, obtenerTokenServidor } from "@/lib/sesion";
+import { obtenerTokenServidor } from "@/lib/sesion";
 import { BadgeNivel } from "@/components/BadgeNivel";
 import { ETIQUETA_AMENAZA } from "@/lib/formatos";
-import { NotificarHogarForm } from "./NotificarHogarForm";
 
 const BARRA_NIVEL: Record<Nivel, string> = {
   bajo: "bg-riesgo-bajo",
@@ -20,8 +19,7 @@ interface InmuebleDetallePageProps {
 
 export default async function InmuebleDetallePage({ params }: InmuebleDetallePageProps) {
   const { id } = await params;
-  const [token, sesion] = await Promise.all([obtenerTokenServidor(), obtenerSesionServidor()]);
-  const rol: Rol = sesion?.rol ?? "anonimo";
+  const token = await obtenerTokenServidor();
 
   let inmueble;
   try {
@@ -30,7 +28,6 @@ export default async function InmuebleDetallePage({ params }: InmuebleDetallePag
     notFound();
   }
 
-  const puedeEnviarNotif = puede(rol, "notificaciones:enviar");
   const { explicacion } = inmueble;
 
   return (
@@ -216,17 +213,17 @@ export default async function InmuebleDetallePage({ params }: InmuebleDetallePag
                   {h.num_personas} personas
                 </span>
               </div>
-              <p className="text-sm text-marca-gris">
-                Canal preferido:{" "}
-                <strong className="text-marca-azul">{h.canal_contacto_preferido}</strong>
-              </p>
-              {puedeEnviarNotif && (
-                <NotificarHogarForm
-                  idHogar={h.id_hogar}
-                  aceptaNotificaciones={h.acepta_notificaciones}
-                  canalPreferido={h.canal_contacto_preferido}
-                />
-              )}
+              <div className="pt-1">
+                {h.acepta_notificaciones ? (
+                  <span className="inline-block rounded-sm bg-riesgo-bajo/15 px-2.5 py-1 text-xs font-bold text-riesgo-bajo">
+                    Autoriza alertas preventivas (Ley 1581)
+                  </span>
+                ) : (
+                  <span className="inline-block rounded-sm border border-marca-grisClaro bg-marca-grisClaro/30 px-2.5 py-1 text-xs font-semibold text-marca-gris">
+                    Sin consentimiento de notificación (Ley 1581)
+                  </span>
+                )}
+              </div>
             </div>
           ))}
         </div>

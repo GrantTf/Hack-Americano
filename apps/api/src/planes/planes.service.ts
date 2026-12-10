@@ -121,6 +121,11 @@ export class PlanesService {
         inmuebles: zona.inmuebles, puntaje_promedio: zona.puntaje_promedio, por_nivel: zona.por_nivel,
       },
       poblacion_vulnerable_en_alto_o_critico: v,
+      comparacion_financiera: {
+        mitigar_cop: actual.comparacion.mitigar_cop,
+        reubicar_cop: actual.comparacion.reubicar_cop,
+        ahorro_mitigar_cop: Math.max(0, actual.comparacion.reubicar_cop - actual.comparacion.mitigar_cop),
+      },
       construcciones_nuevas_sin_visita: nuevas[0]?.n ?? 0,
       reportes_ciudadanos_recientes: reportes[0]?.n ?? 0,
       plan_actual: actual.acciones.map((a) => ({ accion: a.accion, descripcion: a.descripcion })),
