@@ -149,19 +149,42 @@ export default function ReportarScreen() {
     }
   }
 
+  if (!usuario) {
+    return (
+      <View style={styles.root}>
+        <View style={styles.header}>
+          <Pressable onPress={() => router.back()} style={styles.volver}>
+            <Text style={styles.volverTexto}>← Volver</Text>
+          </Pressable>
+          <Text style={styles.headerTitulo}>Reportar emergencia</Text>
+        </View>
+        <View style={styles.contenido}>
+          <Text style={styles.subtitulo}>
+            Para enviar un reporte necesitas iniciar sesión. Así la alcaldía puede contactarte si hace
+            falta.
+          </Text>
+          <Pressable style={styles.botonPrimario} onPress={() => router.replace('/cuenta')}>
+            <Text style={styles.botonPrimarioTexto}>Iniciar sesión o registrarme</Text>
+          </Pressable>
+        </View>
+        <FranjaInstitucional />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} style={styles.volver}>
           <Text style={styles.volverTexto}>← Volver</Text>
         </Pressable>
-        <Text style={styles.headerTitulo}>Reportar accidente</Text>
+        <Text style={styles.headerTitulo}>Reportar emergencia</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
         <Text style={styles.subtitulo}>
-          Reporta deslizamientos, inundaciones o incendios forestales con una foto y tus coordenadas GPS
-          para análisis con QVAC.
+          Cuéntanos qué está pasando: un deslizamiento, una inundación o un incendio. Con la foto y la
+          ubicación, el equipo de la alcaldía lo revisa.
         </Text>
 
         {resultado ? (

@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import * as SecureStore from 'expo-secure-store';
 import { type Permiso, puede, type Rol } from '@territorio/shared';
 import { api, establecerTokenMemoria } from '../api';
+import { actualizarZonasDelDispositivo } from '../services/notificaciones';
 
 const KEY_TOKEN = 'tp_jwt_token';
 const KEY_USUARIO = 'tp_usuario_sesion';
@@ -38,11 +39,21 @@ interface SesionContextValue {
 
 const SesionContext = createContext<SesionContextValue | null>(null);
 
+/** Zonas guardadas en la cuenta (GET /yo). null si no hay sesión válida o la API falla. */
+async function leerZonasDeLaCuenta(): Promise<string[] | null> {
+  try {
+    const perfil = await api.yo();
+    return Array.isArray(perfil.zonas) ? perfil.zonas : null;
+  } catch {
+    return null;
+  }
+}
+
 export function SesionProvider({ children }: { children: React.ReactNode }) {
   const [cargando, setCargando] = useState(true);
   const [token, setToken] = useState<string | null>(null);
   const [usuario, setUsuario] = useState<UsuarioSesionApp | null>(null);
-  const [zonasSeleccionadas, setZonasSeleccionadas] = useState<string[]>(['ZI-01']);
+  const [zonasSeleccionadas, setZonasSeleccionadas] = useState<string[]>([]);
 
   useEffect(() => {
     let activo = true;
@@ -62,6 +73,14 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
           establecerTokenMemoria(tokenGuardado);
           setToken(tokenGuardado);
           setUsuario(parsedUser);
+          // Las zonas de la cuenta mandan sobre las del celular.
+          const zonasCuenta = await leerZonasDeLaCuenta();
+          if (!activo) return;
+          if (zonasCuenta) {
+            setZonasSeleccionadas(zonasCuenta);
+            await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(zonasCuenta));
+            return;
+          }
         }
 
         if (zonasGuardadas) {
@@ -103,8 +122,15 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
         rol: resp.usuario.rol,
       };
       await persistirSesion(resp.token, user);
+      const zonasCuenta = await leerZonasDeLaCuenta();
+      if (zonasCuenta && zonasCuenta.length > 0) {
+        setZonasSeleccionadas(zonasCuenta);
+        await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(zonasCuenta));
+      } else if (zonasCuenta && zonasSeleccionadas.length > 0) {
+        await api.actualizarYo({ zonas: zonasSeleccionadas }).catch(() => undefined);
+      }
     },
-    [persistirSesion],
+    [persistirSesion, zonasSeleccionadas],
   );
 
   const registrarse = useCallback(
@@ -144,10 +170,25 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
     ]);
   }, []);
 
-  const establecerZonas = useCallback(async (zonas: string[]) => {
-    setZonasSeleccionadas(zonas);
-    await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(zonas));
-  }, []);
+  const establecerZonas = useCallback(
+    async (zonas: string[]) => {
+      const anteriores = zonasSeleccionadas;
+      setZonasSeleccionadas(zonas);
+      await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(zonas));
+      if (token) {
+        try {
+          await api.actualizarYo({ zonas });
+        } catch (err) {
+          // Si la cuenta no se pudo actualizar, se deshace el cambio para no mostrar algo que no quedó guardado.
+          setZonasSeleccionadas(anteriores);
+          await SecureStore.setItemAsync(KEY_ZONAS, JSON.stringify(anteriores));
+          throw err;
+        }
+      }
+      await actualizarZonasDelDispositivo(zonas).catch(() => undefined);
+    },
+    [token, zonasSeleccionadas],
+  );
 
   const toggleZona = useCallback(
     async (idZona: string) => {

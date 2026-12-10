@@ -177,9 +177,15 @@ export default function InicioScreen() {
             <Text style={styles.botonSecundarioTexto}>Ver riesgo por barrio →</Text>
           </Pressable>
 
-          <Pressable style={styles.botonSecundario} onPress={() => router.push('/reportar')}>
-            <Text style={styles.botonSecundarioTexto}>Reportar accidente con GPS →</Text>
-          </Pressable>
+          {usuario ? (
+            <Pressable style={styles.botonSecundario} onPress={() => router.push('/reportar')}>
+              <Text style={styles.botonSecundarioTexto}>Reportar una emergencia →</Text>
+            </Pressable>
+          ) : (
+            <Pressable style={styles.botonSecundario} onPress={() => router.push('/cuenta')}>
+              <Text style={styles.botonSecundarioTexto}>Inicia sesión para reportar una emergencia</Text>
+            </Pressable>
+          )}
 
           {mensajePush ? (
             <View style={styles.cajaMensaje}>
@@ -211,7 +217,15 @@ export default function InicioScreen() {
               <Pressable
                 key={zona.id_zona}
                 style={[styles.tarjetaZona, seleccionada && styles.tarjetaZonaActiva]}
-                onPress={() => toggleZona(zona.id_zona)}
+                onPress={() => {
+                  if (seleccionada && zonasSeleccionadas.length === 1) {
+                    setMensajePush('Debes tener al menos una zona elegida.');
+                    return;
+                  }
+                  toggleZona(zona.id_zona).catch((err: Error) =>
+                    setMensajePush(err.message || 'No se pudo guardar la zona en tu cuenta.'),
+                  );
+                }}
               >
                 <View style={styles.zonaHeader}>
                   <View style={styles.zonaTitulos}>
@@ -227,7 +241,11 @@ export default function InicioScreen() {
                 </Text>
 
                 <Text style={styles.zonaEstado}>
-                  {seleccionada ? '✓ Suscrita para alertas' : 'Toca para suscribirte'}
+                  {seleccionada
+                    ? usuario
+                      ? '✓ Guardada en tu cuenta'
+                      : '✓ Elegida en este celular'
+                    : 'Toca para elegirla'}
                 </Text>
               </Pressable>
             );

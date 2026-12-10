@@ -25,6 +25,7 @@ export default function CuentaScreen() {
     cerrarSesion,
     tienePermiso,
     establecerZonas,
+    toggleZona,
   } = useSesion();
 
   const [modo, setModo] = useState<'login' | 'registro'>('login');
@@ -68,11 +69,15 @@ export default function CuentaScreen() {
     setZonasPerfil((prev) => (prev.includes(id) ? prev.filter((z) => z !== id) : [...prev, id]));
 
   const onGuardarPerfil = async () => {
+    if (zonasPerfil.length === 0) {
+      setMensajePerfil('Elige al menos una zona.');
+      return;
+    }
     setGuardando(true);
     setMensajePerfil(null);
     try {
       const p = await api.actualizarYo({ zonas: zonasPerfil, acepta_notificaciones: aceptaPerfil });
-      await establecerZonas(p.zonas);
+      await establecerZonas(p.zonas).catch(() => undefined);
       setMensajePerfil('Preferencias de zonas y notificaciones actualizadas.');
     } catch (err) {
       setMensajePerfil((err as Error).message || 'No fue posible guardar tus preferencias.');
@@ -85,6 +90,11 @@ export default function CuentaScreen() {
     setError(null);
     if (!email.trim() || !password) {
       setError('Ingresa tu correo y contraseña.');
+      return;
+    }
+
+    if (modo === 'registro' && zonasSeleccionadas.length === 0) {
+      setError('Elige al menos una zona para recibir alertas.');
       return;
     }
 
@@ -295,6 +305,31 @@ export default function CuentaScreen() {
             </Text>
           </Pressable>
         </View>
+
+        {modo === 'registro' ? (
+          <View style={styles.campo}>
+            <Text style={styles.label}>Zonas de las que quieres recibir alertas</Text>
+            <View style={styles.listaZonas}>
+              {zonasDisponibles.map((z) => {
+                const activa = zonasSeleccionadas.includes(z.id_zona);
+                return (
+                  <Pressable
+                    key={z.id_zona}
+                    onPress={() => toggleZona(z.id_zona).catch(() => undefined)}
+                    style={[styles.chipZona, activa && styles.chipZonaActiva]}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: activa }}
+                  >
+                    <Text style={[styles.chipZonaTexto, activa && styles.chipZonaTextoActivo]}>
+                      {activa ? '✓ ' : ''}
+                      {z.id_zona} · {z.nombre_zona}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
 
         {modo === 'registro' ? (
           <View style={styles.filaConsentimiento}>
