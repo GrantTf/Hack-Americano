@@ -65,7 +65,18 @@ export async function POST(request: Request) {
       maxAge: 60 * 60 * 8,
     };
 
-    res.cookies.set(COOKIE_TOKEN, respuesta.token, cookieOpts);
+    const token =
+      USAR_MOCK && !respuesta.token.includes(".")
+        ? `${Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url")}.${Buffer.from(
+            JSON.stringify({
+              sub: usuario.id,
+              rol: usuario.rol,
+              exp: Math.floor(Date.now() / 1000) + 60 * 60 * 8,
+            })
+          ).toString("base64url")}.mock`
+        : respuesta.token;
+
+    res.cookies.set(COOKIE_TOKEN, token, cookieOpts);
     res.cookies.set(COOKIE_USER, JSON.stringify(usuario), cookieOpts);
 
     return res;
