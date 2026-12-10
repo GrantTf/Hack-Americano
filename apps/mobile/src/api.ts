@@ -27,6 +27,9 @@ export const api = crearCliente({
 
 export const estaUsandoMock = usarMock;
 
+/** Base de la API, para enlaces que se abren fuera de la app (p. ej. descargar CSV). */
+export const URL_API = baseUrl;
+
 /** Hexágonos H3 desde el cliente compartido (res 8 público, res 9 funcionario). */
 export function obtenerMapaHexagonos(res: 8 | 9 = 8): Promise<FeatureCollection> {
   return api.mapaHexagonos(res) as unknown as Promise<FeatureCollection>;

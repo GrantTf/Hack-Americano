@@ -1,6 +1,7 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ImpactoPlan as Impacto } from '@territorio/shared';
+import { URL_API } from '../api';
 import { ETIQUETA_AMENAZA, FUENTES, formatearCop, formatearNumero, tema } from '../tema';
 
 function Cifra({
@@ -27,10 +28,33 @@ function Cifra({
   );
 }
 
-/** Sección pública "Impacto del plan": antes / después, solo agregados (Ley 1581). Igual que la web. */
+/**
+ * Sección pública "Impacto del plan": antes / después, solo agregados (Ley 1581). Igual que la web.
+ * Un menú desplegable cambia las 4 cifras entre el total y cada zona; el detalle completo va en el CSV.
+ */
 export function ImpactoPlan({ impacto }: { impacto: Impacto }) {
-  const t = impacto.total;
+  const [zonaSel, setZonaSel] = useState('todas');
+  const [abierto, setAbierto] = useState(false);
+  const zona = impacto.por_zona.find((z) => z.id_zona === zonaSel);
+  const d = zona ?? impacto.total;
+  const costoPorPersona = zona
+    ? zona.personas_bajan_nivel > 0
+      ? zona.costo_cop / zona.personas_bajan_nivel
+      : null
+    : impacto.total.costo_por_persona_protegida_cop;
   const pct = (a: number, b: number) => (a > 0 ? Math.round(((a - b) / a) * 100) : 0);
+  const etiquetaSel = zona
+    ? `${zona.id_zona} · ${zona.nombre_zona}`
+    : `Todas las zonas (${formatearNumero(impacto.por_zona.length)})`;
+
+  const opciones = [
+    { id: 'todas', titulo: `Todas las zonas (${formatearNumero(impacto.por_zona.length)})`, sub: 'Total del plan' },
+    ...impacto.por_zona.map((z) => ({
+      id: z.id_zona,
+      titulo: `${z.id_zona} · ${z.nombre_zona}`,
+      sub: ETIQUETA_AMENAZA[z.tipo_amenaza] ?? z.tipo_amenaza,
+    })),
+  ];
 
   return (
     <View style={styles.seccion}>
@@ -38,70 +62,91 @@ export function ImpactoPlan({ impacto }: { impacto: Impacto }) {
         Impacto esperado del plan de prevención
       </Text>
       <View style={styles.acento} />
+
+      <Text style={styles.selectorEtiqueta}>Ver impacto en</Text>
+      <Pressable
+        style={styles.selector}
+        onPress={() => setAbierto((v) => !v)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: abierto }}
+        accessibilityLabel={`Zona seleccionada: ${etiquetaSel}. Toca para cambiar`}
+      >
+        <Text style={styles.selectorTexto} numberOfLines={1}>
+          {etiquetaSel}
+        </Text>
+        <Text style={styles.selectorFlecha}>{abierto ? '▲' : '▼'}</Text>
+      </Pressable>
+      {abierto ? (
+        <View style={styles.lista}>
+          {opciones.map((o) => {
+            const activa = o.id === zonaSel;
+            return (
+              <Pressable
+                key={o.id}
+                style={[styles.opcion, activa && styles.opcionActiva]}
+                onPress={() => {
+                  setZonaSel(o.id);
+                  setAbierto(false);
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: activa }}
+              >
+                <Text style={[styles.opcionTitulo, activa && styles.fuerte]}>{o.titulo}</Text>
+                <Text style={styles.opcionSub}>{o.sub}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+
       <Text style={styles.intro}>
-        Si se ejecutan las acciones del plan en las {formatearNumero(impacto.por_zona.length)} zonas,{' '}
-        <Text style={styles.fuerte}>{formatearNumero(t.personas_bajan_nivel)} personas</Text> en{' '}
-        {formatearNumero(t.inmuebles_bajan_nivel)} inmuebles quedarían en un nivel de riesgo menor o
-        reubicadas, con una inversión estimada de{' '}
-        <Text style={styles.fuerte}>{formatearCop(t.costo_cop)}</Text>.
+        {zona
+          ? `En ${zona.nombre_zona}, con ${formatearNumero(zona.inmuebles)} inmuebles y ${formatearNumero(zona.personas)} personas, el plan dejaría a `
+          : `Si se ejecutan las acciones del plan en las ${formatearNumero(impacto.por_zona.length)} zonas, `}
+        <Text style={styles.fuerte}>{formatearNumero(d.personas_bajan_nivel)} personas</Text> en{' '}
+        {formatearNumero(d.inmuebles_bajan_nivel)} inmuebles en un nivel de riesgo menor o reubicadas, con una
+        inversión estimada de <Text style={styles.fuerte}>{formatearCop(d.costo_cop)}</Text>.
       </Text>
 
       <View style={styles.grilla}>
         <Cifra
           etiqueta="Inmuebles en riesgo crítico"
-          antes={formatearNumero(t.criticos_antes)}
-          despues={formatearNumero(t.criticos_despues)}
-          nota={`${formatearNumero(t.reubicados)} reubicados · ${pct(t.criticos_antes, t.criticos_despues)} % menos`}
+          antes={formatearNumero(d.criticos_antes)}
+          despues={formatearNumero(d.criticos_despues)}
+          nota={`${formatearNumero(d.reubicados)} reubicados · ${pct(d.criticos_antes, d.criticos_despues)} % menos`}
         />
         <Cifra
           etiqueta="Inmuebles en riesgo alto"
-          antes={formatearNumero(t.altos_antes)}
-          despues={formatearNumero(t.altos_despues)}
-          nota={`${pct(t.altos_antes, t.altos_despues)} % menos con obras, visitas y alertas`}
+          antes={formatearNumero(d.altos_antes)}
+          despues={formatearNumero(d.altos_despues)}
+          nota={`${pct(d.altos_antes, d.altos_despues)} % menos con obras, visitas y alertas`}
         />
         <Cifra
           etiqueta="Personas en crítico o alto"
-          antes={formatearNumero(t.personas_critico_alto_antes)}
-          despues={formatearNumero(t.personas_critico_alto_despues)}
-          nota={`${formatearNumero(t.personas_reubicadas)} personas en hogares reubicados`}
+          antes={formatearNumero(d.personas_critico_alto_antes)}
+          despues={formatearNumero(d.personas_critico_alto_despues)}
+          nota={`${formatearNumero(d.personas_reubicadas)} personas en hogares reubicados`}
         />
         <Cifra
           etiqueta="Puntaje promedio"
-          antes={t.puntaje_antes.toFixed(1)}
-          despues={t.puntaje_despues.toFixed(1)}
+          antes={d.puntaje_antes.toFixed(1)}
+          despues={d.puntaje_despues.toFixed(1)}
           nota={
-            t.costo_por_persona_protegida_cop
-              ? `${formatearCop(t.costo_por_persona_protegida_cop)} por persona que baja de nivel`
+            costoPorPersona
+              ? `${formatearCop(costoPorPersona)} por persona que baja de nivel`
               : 'Promedio de los inmuebles que siguen en sitio'
           }
         />
       </View>
 
-      {/* En celular la tabla de la web se vuelve una tarjeta por zona. */}
-      {impacto.por_zona.map((z) => (
-        <View key={z.id_zona} style={styles.zona}>
-          <Text style={styles.zonaTitulo}>
-            {z.id_zona} <Text style={styles.zonaNombre}>· {z.nombre_zona}</Text>
-          </Text>
-          <Text style={styles.zonaAmenaza}>{ETIQUETA_AMENAZA[z.tipo_amenaza] ?? z.tipo_amenaza}</Text>
-          <View style={styles.zonaFilas}>
-            <Text style={styles.zonaDato}>
-              Puntaje {z.puntaje_antes.toFixed(1)} → <Text style={styles.fuerte}>{z.puntaje_despues.toFixed(1)}</Text>
-            </Text>
-            <Text style={styles.zonaDato}>
-              Críticos {z.criticos_antes} → <Text style={styles.fuerte}>{z.criticos_despues}</Text>
-            </Text>
-            <Text style={styles.zonaDato}>
-              Altos {z.altos_antes} → <Text style={styles.fuerte}>{z.altos_despues}</Text>
-            </Text>
-            <Text style={styles.zonaDato}>Reubicados {formatearNumero(z.reubicados)}</Text>
-          </View>
-          <Text style={styles.zonaDato}>
-            <Text style={styles.fuerte}>{formatearNumero(z.personas_bajan_nivel)}</Text> de{' '}
-            {formatearNumero(z.personas)} personas bajan de nivel · {formatearCop(z.costo_cop)}
-          </Text>
-        </View>
-      ))}
+      <Pressable
+        style={styles.botonCsv}
+        onPress={() => void Linking.openURL(`${URL_API}/publico/impacto.csv`)}
+        accessibilityRole="link"
+        accessibilityLabel="Descargar CSV con el impacto de todas las zonas"
+      >
+        <Text style={styles.botonCsvTexto}>Descargar CSV de todas las zonas</Text>
+      </Pressable>
 
       <Text style={styles.metodo}>{impacto.metodo}</Text>
     </View>
@@ -124,6 +169,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 21,
     color: tema.marca.gris,
+    marginTop: 12,
     marginBottom: 12,
   },
   fuerte: { fontFamily: FUENTES.bold, color: tema.marca.azul },
@@ -154,17 +200,48 @@ const styles = StyleSheet.create({
   cifraFlecha: { fontFamily: FUENTES.bold, fontSize: 17, color: tema.marca.azul },
   cifraDespues: { fontFamily: FUENTES.extrabold, fontSize: 28, color: tema.marca.azul },
   cifraNota: { fontFamily: FUENTES.regular, fontSize: 13, color: tema.marca.gris, marginTop: 4 },
-  zona: {
+  selectorEtiqueta: { fontFamily: FUENTES.bold, fontSize: 14, color: tema.marca.azul, marginBottom: 6 },
+  selector: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: tema.marca.azul,
+    borderRadius: tema.radio.md,
+    paddingHorizontal: 14,
+    backgroundColor: tema.marca.blanco,
+  },
+  selectorTexto: { flex: 1, fontFamily: FUENTES.bold, fontSize: 15, color: tema.marca.azul },
+  selectorFlecha: { fontFamily: FUENTES.bold, fontSize: 12, color: tema.marca.azul },
+  lista: {
+    marginTop: 4,
     borderWidth: 1,
     borderColor: tema.marca.grisClaro,
     borderRadius: tema.radio.md,
-    padding: 12,
-    marginBottom: 8,
+    backgroundColor: tema.marca.blanco,
+    overflow: 'hidden',
   },
-  zonaTitulo: { fontFamily: FUENTES.bold, fontSize: 15, color: tema.marca.azul },
-  zonaNombre: { fontFamily: FUENTES.regular, color: tema.marca.gris },
-  zonaAmenaza: { fontFamily: FUENTES.regular, fontSize: 12, color: tema.marca.gris, marginBottom: 6 },
-  zonaFilas: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 2, marginBottom: 4 },
-  zonaDato: { fontFamily: FUENTES.regular, fontSize: 14, color: tema.marca.azul },
+  opcion: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: tema.marca.grisClaro,
+  },
+  opcionActiva: { backgroundColor: '#FFF6CC', borderLeftWidth: 4, borderLeftColor: tema.marca.amarillo },
+  opcionTitulo: { fontFamily: FUENTES.regular, fontSize: 15, color: tema.marca.azul },
+  opcionSub: { fontFamily: FUENTES.regular, fontSize: 12, color: tema.marca.gris },
+  botonCsv: {
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: tema.marca.azul,
+    borderRadius: tema.radio.md,
+    paddingHorizontal: 14,
+  },
+  botonCsvTexto: { fontFamily: FUENTES.bold, fontSize: 15, color: tema.marca.azul },
   metodo: { fontFamily: FUENTES.regular, fontSize: 12, color: tema.marca.gris, marginTop: 6 },
 });
