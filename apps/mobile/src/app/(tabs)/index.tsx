@@ -14,6 +14,7 @@ import { api, estaUsandoMock } from '@/api';
 import { BadgeNivel } from '@/components/BadgeNivel';
 import { ImpactoPlan } from '@/components/ImpactoPlan';
 import { FranjaInstitucional } from '@/components/FranjaInstitucional';
+import { SeccionInicio } from '@/components/SeccionInicio';
 import { TarjetaCifra } from '@/components/TarjetaCifra';
 import { useSesion } from '@/context/SesionContext';
 import { registrarPushParaZonas } from '@/services/notificaciones';
@@ -130,6 +131,8 @@ export default function InicioScreen() {
             </View>
           ) : null}
         </View>
+
+        {!usuario ? <SeccionInicio /> : null}
 
         <View style={styles.filaCifras}>
           <TarjetaCifra

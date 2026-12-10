@@ -3,6 +3,7 @@ import { obtenerApi } from "@/lib/api";
 import { MapaPublico } from "@/components/MapaPublico";
 import { BadgeNivel } from "@/components/BadgeNivel";
 import { ImpactoPlan } from "@/components/ImpactoPlan";
+import { SeccionInicio } from "@/components/SeccionInicio";
 import { formatearFechaHora, formatearNumero } from "@/lib/formatos";
 
 export default async function HomePage() {
@@ -48,6 +49,12 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <SeccionInicio
+        inmuebles={resumen.inmuebles}
+        personas={resumen.personas_expuestas}
+        zonas={resumen.por_zona.length}
+      />
 
       <section aria-label="Cifras principales">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
