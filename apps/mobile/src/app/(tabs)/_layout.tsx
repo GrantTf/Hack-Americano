@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { type ColorValue, Text } from 'react-native';
+import { type ColorValue, Image, Text, View } from 'react-native';
 import { useSesion } from '@/context/SesionContext';
 import { FUENTES, tema } from '@/tema';
 
@@ -18,6 +18,24 @@ export default function TabsLayout() {
         headerStyle: { backgroundColor: tema.marca.azul },
         headerTintColor: tema.marca.blanco,
         headerTitle: 'Territorio Previene',
+        headerLeft: () => (
+          <View
+            style={{
+              marginLeft: 14,
+              marginRight: 4,
+              backgroundColor: tema.marca.blanco,
+              borderRadius: 6,
+              padding: 3,
+            }}
+          >
+            <Image
+              source={require('../../../assets/images/logo-ungrd.png')}
+              style={{ width: 20, height: 30 }}
+              resizeMode="contain"
+              accessibilityLabel="UNGRD"
+            />
+          </View>
+        ),
         headerTitleStyle: {
           fontFamily: FUENTES.bold,
           fontSize: 18,

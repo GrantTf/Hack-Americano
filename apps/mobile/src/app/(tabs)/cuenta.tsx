@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -221,7 +222,17 @@ export default function CuentaScreen() {
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
         <View style={styles.encabezado}>
-          <Text style={styles.encabezadoMarca}>Territorio Previene</Text>
+          <View style={styles.encabezadoFila}>
+            <View style={styles.logoCaja}>
+              <Image
+                source={require('../../../assets/images/logo-ungrd.png')}
+                style={styles.logo}
+                resizeMode="contain"
+                accessibilityLabel="UNGRD"
+              />
+            </View>
+            <Text style={styles.encabezadoMarca}>Territorio Previene</Text>
+          </View>
           <Text style={styles.titulo}>
             {modo === 'login' ? 'Iniciar sesión' : 'Registro ciudadano'}
           </Text>
@@ -385,6 +396,9 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     overflow: 'hidden',
   },
+  encabezadoFila: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
+  logoCaja: { backgroundColor: tema.marca.blanco, borderRadius: 6, padding: 4 },
+  logo: { width: 28, height: 42 },
   encabezadoMarca: {
     fontFamily: FUENTES.extrabold,
     fontSize: 12,
