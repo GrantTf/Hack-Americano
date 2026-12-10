@@ -28,9 +28,12 @@ export default async function AdminReportesPage() {
     criticos_altos: 0,
   };
   let errorCarga: string | null = null;
+  let zonas: { id_zona: string; nombre_zona: string }[] = [];
 
   try {
-    const data = await obtenerApi(token).reportes();
+    const cliente = obtenerApi(token);
+    const [data, listaZonas] = await Promise.all([cliente.reportes(), cliente.zonas().catch(() => [])]);
+    zonas = listaZonas.map((z) => ({ id_zona: z.id_zona, nombre_zona: z.nombre_zona }));
     reportes = data.reportes ?? [];
     resumen = data.resumen ?? resumen;
   } catch (err) {
@@ -55,7 +58,12 @@ export default async function AdminReportesPage() {
         </div>
       ) : null}
 
-      <AdminReportesCliente reportesIniciales={reportes} resumenInicial={resumen} />
+      <AdminReportesCliente
+        reportesIniciales={reportes}
+        resumenInicial={resumen}
+        zonas={zonas}
+        puedeAlertar={puede(sesion.rol, "notificaciones:enviar")}
+      />
     </main>
   );
 }

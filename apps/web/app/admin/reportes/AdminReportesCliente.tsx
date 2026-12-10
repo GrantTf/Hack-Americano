@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { EstadoReporte, ReporteCiudadano, ResumenReportes, TipoAmenaza } from "@territorio/shared";
 import { cambiarEstadoReporteAction, informeQvacReportesAction, reanalizarReporteAction } from "@/app/actions";
 import { BadgeNivel } from "@/components/BadgeNivel";
+import { AlertaDesdeReporte } from "./AlertaDesdeReporte";
 
 export type { EstadoReporte, ResumenReportes };
 export type ReporteCiudadanoItem = ReporteCiudadano;
@@ -38,9 +39,13 @@ function formatearFecha(iso: string) {
 export function AdminReportesCliente({
   reportesIniciales,
   resumenInicial,
+  zonas = [],
+  puedeAlertar = false,
 }: {
   reportesIniciales: ReporteCiudadanoItem[];
   resumenInicial: ResumenReportes;
+  zonas?: { id_zona: string; nombre_zona: string }[];
+  puedeAlertar?: boolean;
 }) {
   const [reportes, setReportes] = useState<ReporteCiudadanoItem[]>(reportesIniciales);
   const [filtroEstado, setFiltroEstado] = useState<string>("todos");
@@ -299,6 +304,7 @@ export function AdminReportesCliente({
                     {analizandoId === r.id_reporte ? "Analizando..." : "Re-analizar con QVAC"}
                   </button>
                 </div>
+                {puedeAlertar && <AlertaDesdeReporte reporte={r} zonas={zonas} />}
               </div>
             </article>
           ))}
