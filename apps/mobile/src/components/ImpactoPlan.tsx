@@ -195,7 +195,6 @@ const styles = StyleSheet.create({
     fontFamily: FUENTES.bold,
     fontSize: 17,
     color: tema.marca.gris,
-    textDecorationLine: 'line-through',
   },
   cifraFlecha: { fontFamily: FUENTES.bold, fontSize: 17, color: tema.marca.azul },
   cifraDespues: { fontFamily: FUENTES.extrabold, fontSize: 28, color: tema.marca.azul },

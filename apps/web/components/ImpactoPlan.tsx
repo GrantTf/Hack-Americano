@@ -21,7 +21,7 @@ function Cifra({
     <div className="rounded-md border border-marca-grisClaro bg-marca-blanco p-5 shadow-sm">
       <span className="text-sm font-bold uppercase tracking-wide text-marca-azul">{etiqueta}</span>
       <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-marca-azul">
-        <span className="text-xl font-bold text-marca-gris line-through decoration-2">{antes}</span>
+        <span className="text-xl font-bold text-marca-gris">{antes}</span>
         <span aria-hidden="true" className="text-xl font-bold">→</span>
         <span className="sr-only">pasa a</span>
         <span className="text-4xl font-extrabold">{despues}</span>
