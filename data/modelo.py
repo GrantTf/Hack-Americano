@@ -6,7 +6,7 @@ Lee:
 - `data/raw/eventos_historicos.csv`
 
 Produce:
-- `data/out/resultados_modelo.csv` (id_inmueble, id_zona, celda_h3_r9, puntaje, nivel, 3 factores principales, prob_evento_ml, alerta_construccion_nueva)
+- `data/out/resultados_modelo.csv` (id_inmueble, posicion_prioridad, id_zona, celda_h3_r9, puntaje, nivel, 3 factores principales, prob_evento_ml, alerta_construccion_nueva)
 - `data/out/puntajes_riesgo.json` (filas listas para cargar en la tabla `puntajes_riesgo` de Neon)
 - `data/out/resumen_modelo.md` (distribución, validación ML 5-fold CV y 3 casos para Mentoría 1)
 """
@@ -337,7 +337,15 @@ def calcular_modelo(
             "explicacion": texto,
         })
 
-    df_res = pd.DataFrame(filas_csv).sort_values("puntaje", ascending=False).reset_index(drop=True)
+    # Priorización: puntaje (mayor primero); a igual puntaje, más vulnerabilidad social
+    # (menores, adultos mayores, discapacidad, personas); luego id_inmueble para que sea estable.
+    # La API ordena la lista priorizada con el mismo criterio, así la posición coincide.
+    df_res = (
+        pd.DataFrame(filas_csv)
+        .sort_values(["puntaje", "social", "id_inmueble"], ascending=[False, False, True])
+        .reset_index(drop=True)
+    )
+    df_res.insert(1, "posicion_prioridad", range(1, len(df_res) + 1))
     return df_res, registros_bd, metricas_ml
 
 
@@ -370,6 +378,7 @@ def generar_resumen_md(df_res: pd.DataFrame, metricas_ml: dict[str, Any]) -> str
 
 - **Puntaje:** mín `{df_res['puntaje'].min():.2f}`, mediana `{df_res['puntaje'].median():.2f}`, media `{df_res['puntaje'].mean():.2f}`, máx `{df_res['puntaje'].max():.2f}`.
 - **Calibración `{VERSION_MODELO}` sobre `risk-model.md`:** mantiene exactamente los pesos máximos 40 (Amenaza) + 35 (Física) + 25 (Social) = 100, aplicando normalización min-max 0–10 en `eventos_zona`, los 6 pts completos de protección faltante según tipo de amenaza, normalización al percentil 90 en `num_personas` (9) y `poblacion_sensible` (3) para evitar compresión por outliers, e indexación espacial H3 resolución 9 (`celda_h3_r9`) en `resultados_modelo.csv`.
+- **Posición en la priorización (`posicion_prioridad`, 1 a 910):** orden por puntaje de mayor a menor; a igual puntaje va primero el de mayor vulnerabilidad social (población sensible, personas, SISBÉN, tenencia) y luego por `id_inmueble`, para que cada posición sea única y estable. Es el mismo orden de la lista priorizada en la API y el panel.
 
 ## 2. Validación probabilística (Regresión Logística, 5-fold CV)
 

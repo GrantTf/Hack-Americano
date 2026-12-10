@@ -48,7 +48,7 @@ export class InmueblesService {
         SELECT ${COLUMNAS_RESUMEN}
         FROM inmuebles i JOIN puntajes_riesgo p USING (id_inmueble)
         WHERE ${donde}
-        ORDER BY p.puntaje DESC, i.id_inmueble
+        ORDER BY p.puntaje DESC, (p.factores->>'social')::numeric DESC NULLS LAST, i.id_inmueble
         LIMIT ${f.por_pagina} OFFSET ${desde}`,
       this.prisma.$queryRaw<{ total: bigint }[]>`
         SELECT count(*) AS total FROM inmuebles i JOIN puntajes_riesgo p USING (id_inmueble) WHERE ${donde}`,

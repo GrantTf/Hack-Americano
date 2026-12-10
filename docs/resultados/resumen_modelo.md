@@ -13,6 +13,7 @@
 
 - **Puntaje:** mín `15.29`, mediana `56.50`, media `55.61`, máx `90.67`.
 - **Calibración `v2.1` sobre `risk-model.md`:** mantiene exactamente los pesos máximos 40 (Amenaza) + 35 (Física) + 25 (Social) = 100, aplicando normalización min-max 0–10 en `eventos_zona`, los 6 pts completos de protección faltante según tipo de amenaza, normalización al percentil 90 en `num_personas` (9) y `poblacion_sensible` (3) para evitar compresión por outliers, e indexación espacial H3 resolución 9 (`celda_h3_r9`) en `resultados_modelo.csv`.
+- **Posición en la priorización (`posicion_prioridad`, 1 a 910):** orden por puntaje de mayor a menor; a igual puntaje va primero el de mayor vulnerabilidad social (población sensible, personas, SISBÉN, tenencia) y luego por `id_inmueble`, para que cada posición sea única y estable. Es el mismo orden de la lista priorizada en la API y el panel.
 
 ## 2. Validación probabilística (Regresión Logística, 5-fold CV)
 
