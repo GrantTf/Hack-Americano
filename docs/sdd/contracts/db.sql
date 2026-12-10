@@ -244,3 +244,20 @@ CREATE TABLE IF NOT EXISTS codigos_verificacion (
   creado_en   timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (email, proposito)
 );
+
+-- [nueva 2026-12-10] Alertas automáticas por lluvia: el sistema las PROPONE y una persona (admin/funcionario)
+-- decide si se envían o se descartan. Nada llega a los celulares sin esa aprobación.
+CREATE TABLE IF NOT EXISTS alertas_propuestas (
+  id_propuesta    serial PRIMARY KEY,
+  id_zona         text NOT NULL REFERENCES zonas_amenaza(id_zona),
+  motivo          text NOT NULL DEFAULT 'lluvia_sobre_umbral',
+  titulo          text NOT NULL,
+  mensaje         text NOT NULL,
+  lluvia_mm       numeric,
+  umbral_mm_h     numeric,
+  estado          text NOT NULL DEFAULT 'pendiente' CHECK (estado IN ('pendiente','enviada','descartada')),
+  id_notificacion int REFERENCES notificaciones(id_notificacion),
+  resuelta_por    int REFERENCES usuarios(id_usuario),
+  creado_en       timestamptz NOT NULL DEFAULT now(),
+  resuelta_en     timestamptz
+);

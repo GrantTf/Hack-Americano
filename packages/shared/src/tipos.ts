@@ -199,3 +199,19 @@ export interface InformeQvac {
   modelo: string;
   total_analizados: number;
 }
+
+// ---- Alertas propuestas (lluvia sobre umbral). El sistema propone; admin/funcionario deciden si se envía.
+export interface AlertaPropuesta {
+  id_propuesta: number;
+  id_zona: string;
+  nombre_zona: string;
+  motivo: string;
+  titulo: string;
+  mensaje: string;
+  lluvia_mm: number | null;
+  umbral_mm_h: number | null;
+  estado: 'pendiente' | 'enviada' | 'descartada';
+  id_notificacion: number | null;
+  creado_en: string;
+  resuelta_en: string | null;
+}

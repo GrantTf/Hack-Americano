@@ -219,7 +219,8 @@ export class DispositivoRegistrado {
 }
 export class Ok { @ApiProperty({ example: true }) ok: boolean }
 export class ResultadoRevision {
-  @ApiProperty({ type: [String], description: 'Zonas que recibieron alerta' }) alertadas: string[];
+  @ApiProperty({ type: [String], description: 'Zonas que recibieron alerta (vacío: ahora toda alerta automática espera aprobación)' }) alertadas: string[];
+  @ApiProperty({ type: [String], description: 'Zonas con alerta propuesta que espera la decisión de una persona' }) propuestas: string[];
 }
 export class ResultadoSimulacion extends ResultadoRevision {
   @ApiProperty({ nullable: true }) umbral_lluvia_mm_h: number;

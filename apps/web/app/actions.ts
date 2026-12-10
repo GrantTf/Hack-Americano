@@ -144,3 +144,16 @@ export async function informeQvacReportesAction() {
   const { api } = await requerirPermiso("usuarios:gestionar");
   return api.informeQvacReportes();
 }
+
+// ---- Alertas propuestas por lluvia: la persona decide si salen
+export async function enviarAlertaPropuestaAction(id: number, cambios: { titulo?: string; mensaje?: string }) {
+  const { api } = await requerirPermiso("notificaciones:enviar");
+  const r = await api.enviarAlertaPropuesta(id, cambios);
+  revalidatePath("/");
+  return r;
+}
+
+export async function descartarAlertaPropuestaAction(id: number) {
+  const { api } = await requerirPermiso("notificaciones:enviar");
+  return api.descartarAlertaPropuesta(id);
+}

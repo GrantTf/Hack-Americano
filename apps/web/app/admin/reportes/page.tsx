@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { puede } from "@territorio/shared";
+import type { AlertaPropuesta } from "@territorio/shared";
 import { obtenerApi } from "@/lib/api";
+import { AlertasPorAprobar } from "./AlertasPorAprobar";
 import { obtenerSesionServidor, obtenerTokenServidor } from "@/lib/sesion";
 import {
   AdminReportesCliente,
@@ -29,10 +31,16 @@ export default async function AdminReportesPage() {
   };
   let errorCarga: string | null = null;
   let zonas: { id_zona: string; nombre_zona: string }[] = [];
+  let propuestas: AlertaPropuesta[] = [];
 
   try {
     const cliente = obtenerApi(token);
-    const [data, listaZonas] = await Promise.all([cliente.reportes(), cliente.zonas().catch(() => [])]);
+    const [data, listaZonas, pendientes] = await Promise.all([
+      cliente.reportes(),
+      cliente.zonas().catch(() => []),
+      cliente.alertasPropuestas().catch(() => [] as AlertaPropuesta[]),
+    ]);
+    propuestas = pendientes;
     zonas = listaZonas.map((z) => ({ id_zona: z.id_zona, nombre_zona: z.nombre_zona }));
     reportes = data.reportes ?? [];
     resumen = data.resumen ?? resumen;
@@ -58,6 +66,7 @@ export default async function AdminReportesPage() {
         </div>
       ) : null}
 
+      {puede(sesion.rol, "notificaciones:enviar") && <AlertasPorAprobar iniciales={propuestas} />}
       <AdminReportesCliente
         reportesIniciales={reportes}
         resumenInicial={resumen}

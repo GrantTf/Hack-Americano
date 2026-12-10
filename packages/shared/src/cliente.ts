@@ -4,7 +4,7 @@
 import type {
   Alerta, AccionPlan, CambioPerfil, CandidatoHogar, NuevaSolicitudHogar, SolicitudHogar, FeatureCollection, HexagonosFeatureCollection, InmuebleDetalle, InmuebleResumen, MiHogar, Nivel,
   Notificacion, Pagina, Perfil, PlanZona, PublicoBarrios, PublicoResumen, ImpactoPlan, Registro, RegistroDispositivo,
-  PropositoCodigo, RespuestaLogin, EstadoReporte, InformeQvac, ListaReportes, NuevoReporteCiudadano, ReporteCiudadano, SugerenciaPlan, TipoAmenaza, UsuarioAdmin, Zona, ErrorApi,
+  PropositoCodigo, RespuestaLogin, AlertaPropuesta, EstadoReporte, InformeQvac, ListaReportes, NuevoReporteCiudadano, ReporteCiudadano, SugerenciaPlan, TipoAmenaza, UsuarioAdmin, Zona, ErrorApi,
 } from './tipos.js';
 import type { Rol } from './permisos.js';
 
@@ -152,7 +152,20 @@ export function crearCliente({ baseUrl, usarMock = false, obtenerToken }: Opcion
     notificaciones: (f?: FiltrosNotificaciones) =>
       pedir<Notificacion[]>('GET', '/notificaciones', { query: f as Query, mock: async () => (await mocks()).notificaciones }),
     simularLluvia: (id_zona: string, lluvia_mm: number) =>
-      pedir<{ alertadas: string[] }>('POST', '/alertas/simular', { body: { id_zona, lluvia_mm }, mock: async () => ({ alertadas: [id_zona] }) }),
+      pedir<{ alertadas: string[]; propuestas?: string[] }>('POST', '/alertas/simular', {
+        body: { id_zona, lluvia_mm }, mock: async () => ({ alertadas: [], propuestas: [id_zona] }),
+      }),
+    // El sistema propone alertas por lluvia; solo salen cuando una persona las aprueba.
+    alertasPropuestas: (estado: AlertaPropuesta['estado'] | 'todas' = 'pendiente') =>
+      pedir<AlertaPropuesta[]>('GET', '/alertas/propuestas', { query: { estado }, mock: async () => [] }),
+    enviarAlertaPropuesta: (id: number, cambios: { titulo?: string; mensaje?: string } = {}) =>
+      pedir<AlertaPropuesta>('POST', `/alertas/propuestas/${id}/enviar`, {
+        body: cambios, mock: async () => { throw new Error('Sin propuestas en modo mock'); },
+      }),
+    descartarAlertaPropuesta: (id: number) =>
+      pedir<AlertaPropuesta>('POST', `/alertas/propuestas/${id}/descartar`, {
+        mock: async () => { throw new Error('Sin propuestas en modo mock'); },
+      }),
 
     // ---- Sergio · reportes ciudadanos (crear: app con sesión; revisar: funcionario/admin)
     crearReporte: (datos: NuevoReporteCiudadano) =>

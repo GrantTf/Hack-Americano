@@ -68,7 +68,11 @@ export function PlanZonaCliente({
     setResultadoLluvia(null);
     try {
       const res = await simularLluviaAction(plan.zona.id_zona, lluviaMm);
-      if (res.alertadas.length > 0) {
+      if ((res.propuestas ?? []).length > 0) {
+        setResultadoLluvia(
+          `Lluvia simulada (${lluviaMm} mm/h): se preparó una alerta para ${(res.propuestas ?? []).join(", ")}. No se envía hasta que la apruebes en Reportes IA → Alertas por aprobar.`
+        );
+      } else if (res.alertadas.length > 0) {
         setResultadoLluvia(
           `Lluvia simulada (${lluviaMm} mm/h): alerta emitida para ${res.alertadas.join(", ")}.`
         );
