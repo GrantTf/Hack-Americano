@@ -43,6 +43,11 @@ export interface ContextoPlanQvac {
     adultos_mayores: number;
     con_discapacidad: number;
   };
+  comparacion_financiera?: {
+    mitigar_cop: number;
+    reubicar_cop: number;
+    ahorro_mitigar_cop: number;
+  };
   construcciones_nuevas_sin_visita: number;
   reportes_ciudadanos_recientes: number;
   plan_actual: { accion: string; descripcion: string }[];
@@ -130,10 +135,10 @@ export class QvacService {
 
   async analizarReporte(ctx: ContextoReporteQvac): Promise<ResultadoTriageQvac> {
     const promptSistema =
-      'Eres un analista de gestión del riesgo municipal de Barranquilla (Territorio Previene) ejecutándose sobre QVAC. ' +
-      'Evalúa un reporte ciudadano georreferenciado. Tu respuesta es una sugerencia para el administrador: ' +
+      'Eres un analista de gestión del riesgo municipal de Barranquilla en GeoVigía (proyecto de la UNGRD · Ley 1523 de 2012) ejecutándose sobre QVAC. ' +
+      'Evalúa un reporte ciudadano georreferenciado. Tu respuesta es una sugerencia para el funcionario o administrador: ' +
       'no decides si el reporte es verdadero ni cambias su estado; eso lo hace una persona después de revisarlo. Responde ÚNICAMENTE con un objeto JSON válido sin bloques markdown, ' +
-      'con exactamente las claves: {"severidad":"bajo|medio|alto|critico","analisis":"texto breve en español (máx 3 frases): qué se ve, qué tan grave parece y qué debería verificar el administrador"}. ' +
+      'con exactamente las claves: {"severidad":"bajo|medio|alto|critico","analisis":"texto breve en español (máx 3 frases): qué se ve, qué tan grave parece y qué debería verificar el equipo técnico"}. ' +
       'Nunca incluyas datos personales (Ley 1581).';
 
     const promptUsuario = JSON.stringify({
@@ -199,10 +204,10 @@ export class QvacService {
     }
 
     const promptSistema =
-      'Eres el asistente de análisis operativo del administrador de Territorio Previene (Barranquilla), corriendo en QVAC. ' +
+      'Eres el asistente de análisis operativo de GeoVigía (proyecto UNGRD · Ley 1523 de 2012, Barranquilla), corriendo en QVAC. ' +
       'A partir de la lista de reportes ciudadanos georreferenciados, redacta un informe ejecutivo claro y conciso en español ' +
       'con 3 secciones cortas: 1) Focos prioritarios (zonas/celdas H3 con mayor urgencia), 2) Patrón de eventos (inundación, deslizamiento, incendio), ' +
-      '3) Acciones sugeridas para despacho de campo y alertas por zona. Son sugerencias: la decisión final es del administrador. Sin datos personales (Ley 1581).';
+      '3) Acciones sugeridas para despacho de campo y alertas por zona (Manejo de desastres / SAT). Son sugerencias: la decisión final es del funcionario o administrador. Sin datos personales (Ley 1581).';
 
     const muestra = reportes.slice(0, 30).map((r) => ({
       id: r.id_reporte,
@@ -245,16 +250,22 @@ export class QvacService {
    */
   async sugerirPlanZona(ctx: ContextoPlanQvac): Promise<SugerenciaPlanQvac | null> {
     const promptSistema =
-      'Eres un asesor de gestión del riesgo (Ley 1523 de 2012) de Territorio Previene en Barranquilla, corriendo en QVAC. ' +
-      'Propón un borrador de plan de intervención para UNA zona. El funcionario lo revisará y decidirá; tú solo sugieres. ' +
-      'Medidas posibles: "mitigar" (obras o mejoramiento), "reubicar" (sacar viviendas en riesgo crítico no mitigable), ' +
-      '"vigilar" (controlar ocupación y construcciones nuevas), "comunicar" (avisar y preparar a las familias). ' +
-      'Prioriza inmuebles en nivel crítico y alto, y hogares con niños menores de 5 años, adultos mayores o personas con discapacidad. ' +
-      'En "intervencion" usa EXACTAMENTE uno de los nombres de la lista intervenciones_disponibles, o null. ' +
+      'Eres un asesor técnico de gestión del riesgo de GeoVigía (proyecto de la UNGRD · Marco Estratégico UNGRD y Ley 1523 de 2012, Barranquilla), corriendo en QVAC. ' +
+      'Propón un borrador de plan de intervención AJUSTADO EXCLUSIVAMENTE a los datos de ESTA zona (cita su nombre, tipo de amenaza, puntaje promedio, inmuebles críticos/altos, población vulnerable y comparación financiera). ' +
+      'El funcionario o administrador revisará y decidirá; tú solo sugieres. ' +
+      'Estructura la justificación siguiendo los 4 ejes del Marco Estratégico UNGRD (sin mencionar años antiguos): ' +
+      '1) Conocimiento del riesgo (diagnóstico de la zona y monitoreo / "vigilar"), ' +
+      '2) Reducción · Intervención prospectiva y correctiva (control de construcciones nuevas 2026 + obras "mitigar" o "reubicar" lo crítico no mitigable), ' +
+      '3) Reducción · Protección financiera (justificar con mitigar_cop vs reubicar_cop), ' +
+      '4) Manejo de desastres y transparencia (preparación comunitaria / "comunicar", SAT y respeto estricto a Ley 1581 sin datos personales). ' +
+      'Medidas posibles: "mitigar" (Reducción · Intervención correctiva), "reubicar" (Reducción · Reasentamiento), ' +
+      '"vigilar" (Conocimiento · Monitoreo y control de ocupación), "comunicar" (Manejo · Preparación comunitaria). ' +
+      'Prioriza inmuebles en nivel crítico y alto, y hogares con menores de 5 años, adultos mayores o personas con discapacidad. ' +
+      'En "intervencion" usa EXACTAMENTE uno de los nombres de intervenciones_disponibles acorde al tipo de amenaza de esta zona, o null. ' +
       'Responde ÚNICAMENTE con JSON válido, sin markdown, con esta forma: ' +
-      '{"justificacion":"2 a 4 frases en español sencillo","acciones":[{"accion":"mitigar|reubicar|vigilar|comunicar",' +
-      '"descripcion":"qué se hace, en una frase","orden_prioridad":1,"intervencion":"nombre o null","cantidad":número o null,' +
-      '"inmuebles_objetivo":número,"meta_reduccion_pct":número 0-100,"indicador":"cómo se mide"}]}. ' +
+      '{"justificacion":"3 a 5 frases en español sencillo citando cifras concretas de esta zona y los ejes UNGRD","acciones":[{"accion":"mitigar|reubicar|vigilar|comunicar",' +
+      '"descripcion":"acción específica para esta zona en una frase clara","orden_prioridad":1,"intervencion":"nombre o null","cantidad":número o null,' +
+      '"inmuebles_objetivo":número,"meta_reduccion_pct":número 0-100,"indicador":"meta verificable"}]}. ' +
       'Entre 2 y 5 acciones. Sin datos personales (Ley 1581).';
 
     const resp = await this.completar(

@@ -8,6 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { router } from 'expo-router';
 import type { Alerta } from '@territorio/shared';
 import { api } from '@/api';
 import { FranjaInstitucional } from '@/components/FranjaInstitucional';
@@ -30,7 +31,7 @@ function formatearFecha(iso: string): string {
 }
 
 export default function AlertasScreen() {
-  const { zonasSeleccionadas } = useSesion();
+  const { usuario, zonasSeleccionadas } = useSesion();
   const [alertas, setAlertas] = useState<Alerta[]>([]);
   const [soloMisZonas, setSoloMisZonas] = useState(false);
   const [cargando, setCargando] = useState(true);
@@ -118,6 +119,19 @@ export default function AlertasScreen() {
           </Pressable>
           {estadoPush ? <Text style={styles.estadoPushTexto}>{estadoPush}</Text> : null}
         </View>
+
+        {usuario ? (
+          <View style={styles.panelReportar}>
+            <Text style={styles.panelReportarTitulo}>¿Ves una emergencia en tu zona?</Text>
+            <Text style={styles.panelReportarTexto}>
+              Envía un reporte con foto y ubicación GPS para que el equipo de GeoVigía (UNGRD) lo
+              revise y decida si emite alerta.
+            </Text>
+            <Pressable style={styles.botonReportar} onPress={() => router.push('/reportar')}>
+              <Text style={styles.botonReportarTexto}>Reportar una emergencia →</Text>
+            </Pressable>
+          </View>
+        ) : null}
 
         <View style={styles.filaFiltros}>
           <Pressable
@@ -209,6 +223,30 @@ const styles = StyleSheet.create({
     color: tema.marca.amarillo,
     marginTop: 10,
   },
+  panelReportar: {
+    backgroundColor: tema.marca.blanco,
+    borderRadius: tema.radio.md,
+    borderWidth: 1.5,
+    borderColor: tema.marca.azul,
+    padding: 14,
+    marginBottom: 16,
+  },
+  panelReportarTitulo: { fontFamily: FUENTES.bold, fontSize: 16, color: tema.marca.azul },
+  panelReportarTexto: {
+    fontFamily: FUENTES.regular,
+    fontSize: 14,
+    color: tema.marca.gris,
+    marginTop: 4,
+    marginBottom: 12,
+    lineHeight: 20,
+  },
+  botonReportar: {
+    backgroundColor: tema.marca.azul,
+    borderRadius: tema.radio.sm,
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+  botonReportarTexto: { fontFamily: FUENTES.bold, fontSize: 14, color: tema.marca.blanco },
   filaFiltros: { flexDirection: 'row', gap: 10, marginBottom: 14 },
   filtroBtn: {
     flex: 1,

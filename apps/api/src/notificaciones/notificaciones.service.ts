@@ -4,7 +4,6 @@ import type { notificaciones } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { invalido, noEncontrado } from '../comun/errores.js';
 import { FirebaseService, type TipoPush } from './firebase.service.js';
-import { WhatsappService } from './whatsapp.service.js';
 import type { FiltrosNotificacionesDto, NotificarHogarDto, NotificarZonaDto, RegistroDispositivoDto } from './dto.js';
 
 export const aNotificacion = (n: notificaciones): Notificacion => ({
@@ -13,7 +12,7 @@ export const aNotificacion = (n: notificaciones): Notificacion => ({
 });
 
 const CANAL: Record<string, CanalNotificacion> = {
-  WhatsApp: 'whatsapp', SMS: 'sms', Llamada: 'llamada', 'Visita presencial': 'visita',
+  SMS: 'sms', Llamada: 'llamada', 'Visita presencial': 'visita',
 };
 
 @Injectable()
@@ -21,7 +20,6 @@ export class NotificacionesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly fcm: FirebaseService,
-    private readonly whatsapp: WhatsappService,
   ) {}
 
   private async validarZonas(zonas: string[]) {
@@ -82,9 +80,8 @@ export class NotificacionesService {
         error: 'El hogar no aceptó recibir notificaciones', codigo: 'INVALIDO', id_notificacion: n.id_notificacion,
       });
     }
-    // WhatsApp real solo a TELEFONOS_PRUEBA; los demás canales se simulan.
-    const estado = canal === 'whatsapp' ? await this.whatsapp.enviarAPrueba(`${d.titulo}\n${d.mensaje}`) : 'simulada';
-    return aNotificacion(await this.prisma.notificaciones.create({ data: { ...base, estado } }));
+    // Registro interno de aviso al hogar (sin envío externo por WhatsApp).
+    return aNotificacion(await this.prisma.notificaciones.create({ data: { ...base, estado: 'enviada' } }));
   }
 
   async historial(f: FiltrosNotificacionesDto): Promise<Notificacion[]> {

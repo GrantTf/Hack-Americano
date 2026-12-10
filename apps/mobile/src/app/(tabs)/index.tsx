@@ -114,6 +114,9 @@ export default function InicioScreen() {
         }
       >
         <View style={styles.hero}>
+          <Text style={styles.heroEtiqueta}>
+            Proyecto UNGRD · Ley 1523 de 2012
+          </Text>
           <Text style={styles.heroTitulo}>
             {usuario ? `Hola, ${usuario.nombre}` : 'Prevención del riesgo en tu zona'}
           </Text>
@@ -177,15 +180,11 @@ export default function InicioScreen() {
             <Text style={styles.botonSecundarioTexto}>Ver riesgo por barrio →</Text>
           </Pressable>
 
-          {usuario ? (
+          {!usuario ? (
             <Pressable style={styles.botonSecundario} onPress={() => router.push('/reportar')}>
               <Text style={styles.botonSecundarioTexto}>Reportar una emergencia →</Text>
             </Pressable>
-          ) : (
-            <Pressable style={styles.botonSecundario} onPress={() => router.push('/cuenta')}>
-              <Text style={styles.botonSecundarioTexto}>Inicia sesión para reportar una emergencia</Text>
-            </Pressable>
-          )}
+          ) : null}
 
           {mensajePush ? (
             <View style={styles.cajaMensaje}>
@@ -265,6 +264,14 @@ const styles = StyleSheet.create({
     borderRadius: tema.radio.lg,
     padding: 18,
     marginBottom: 16,
+  },
+  heroEtiqueta: {
+    fontFamily: FUENTES.bold,
+    fontSize: 12,
+    color: tema.marca.amarillo,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    marginBottom: 4,
   },
   heroTitulo: {
     fontFamily: FUENTES.black,

@@ -2,7 +2,8 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { api } from '../api';
-import { tema } from '../tema';
+
+export const CANAL_PUSH_ALERTAS = 'alertas-riesgo';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -12,6 +13,21 @@ Notifications.setNotificationHandler({
     shouldSetBadge: true,
   }),
 });
+
+export async function asegurarCanalPush(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(CANAL_PUSH_ALERTAS, {
+    name: 'Alertas prioritarias de riesgo',
+    description: 'Alertas oficiales de GeoVigía (UNGRD) por lluvia y emergencias en tus zonas.',
+    importance: Notifications.AndroidImportance.MAX,
+    sound: 'default',
+    enableVibrate: true,
+    vibrationPattern: [0, 350, 200, 350, 200, 500],
+    enableLights: true,
+    lightColor: '#C62828',
+    lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+  });
+}
 
 export interface ResultadoRegistroPush {
   ok: boolean;
@@ -27,14 +43,7 @@ export async function registrarPushParaZonas(zonas: string[]): Promise<Resultado
     };
   }
 
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('alertas-riesgo', {
-      name: 'Alertas de riesgo por zona',
-      importance: 5, // AndroidImportance.MAX
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: tema.marca.azul,
-    });
-  }
+  await asegurarCanalPush();
 
   if (!Device.isDevice) {
     return {

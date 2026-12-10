@@ -12,6 +12,7 @@ import {
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   JwtAuthGuard,
+  JwtOpcionalGuard,
   LimiteReporte,
   Permisos,
   PermisosGuard,
@@ -37,17 +38,17 @@ export class ReportesController {
   constructor(private readonly reportesService: ReportesService) {}
 
   @Post()
-  @UseGuards(LimiteReporte, JwtAuthGuard)
+  @UseGuards(LimiteReporte, JwtOpcionalGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Registrar reporte ciudadano de accidente con foto y coordenadas GPS',
     description:
-      'Requiere iniciar sesión (frena el spam). Permite a un ciudadano reportar deslizamientos, inundaciones o incendios forestales adjuntando la ubicación GPS donde se toma la foto. Cruza automáticamente zona/H3 y ejecuta triaje inicial con QVAC.',
+      'Disponible con o sin sesión (protegido contra spam por límite de envíos). Permite a un ciudadano reportar deslizamientos, inundaciones o incendios forestales adjuntando la ubicación GPS donde se toma la foto. Cruza automáticamente zona/H3 y ejecuta triaje inicial con QVAC.',
   })
   @ApiOkResponse({ description: 'Reporte almacenado con zona, H3 y triaje QVAC' })
   crearReporte(
     @Body() dto: CrearReporteDto,
-    @UsuarioActual() usuario: UsuarioJwt,
+    @UsuarioActual() usuario?: UsuarioJwt,
   ): Promise<ReporteCiudadano> {
     return this.reportesService.crearReporte(dto, usuario);
   }
@@ -76,10 +77,10 @@ export class ReportesController {
 
   @Post('analizar-resumen')
   @UseGuards(JwtAuthGuard, PermisosGuard)
-  @Permisos('usuarios:gestionar')
+  @Permisos('notificaciones:enviar')
   @ApiBearerAuth()
   @ApiOperation({
-    summary: 'Ejecutar análisis ejecutivo con QVAC sobre todos los reportes ciudadanos (admin)',
+    summary: 'Ejecutar análisis ejecutivo con QVAC sobre todos los reportes ciudadanos (admin/funcionario)',
   })
   analizarResumen(): Promise<ResumenAdminQvac> {
     return this.reportesService.analizarResumenConQvac();
@@ -87,9 +88,9 @@ export class ReportesController {
 
   @Patch(':id/estado')
   @UseGuards(JwtAuthGuard, PermisosGuard)
-  @Permisos('usuarios:gestionar')
+  @Permisos('notificaciones:enviar')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Actualizar estado de un reporte ciudadano (admin)' })
+  @ApiOperation({ summary: 'Actualizar estado de un reporte ciudadano (admin/funcionario)' })
   actualizarEstado(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: ActualizarEstadoReporteDto,
@@ -99,9 +100,9 @@ export class ReportesController {
 
   @Post(':id/analizar')
   @UseGuards(JwtAuthGuard, PermisosGuard)
-  @Permisos('usuarios:gestionar')
+  @Permisos('notificaciones:enviar')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Re-analizar un reporte específico con QVAC (admin)' })
+  @ApiOperation({ summary: 'Re-analizar un reporte específico con QVAC (admin/funcionario)' })
   reanalizar(@Param('id', ParseIntPipe) id: number): Promise<ReporteCiudadano> {
     return this.reportesService.reanalizarConQvac(id);
   }

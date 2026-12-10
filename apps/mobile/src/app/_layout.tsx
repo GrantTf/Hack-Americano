@@ -8,10 +8,12 @@ import {
   NunitoSans_900Black,
   useFonts,
 } from '@expo-google-fonts/nunito-sans';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
+import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SesionProvider } from '@/context/SesionContext';
+import { asegurarCanalPush } from '@/services/notificaciones';
 import { tema } from '@/tema';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -25,6 +27,14 @@ export default function RootLayout() {
     NunitoSans_800ExtraBold,
     NunitoSans_900Black,
   });
+
+  useEffect(() => {
+    asegurarCanalPush().catch(() => {});
+    const sub = Notifications.addNotificationResponseReceivedListener(() => {
+      router.push('/alertas');
+    });
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     if (fuentesCargadas || errorFuentes) {

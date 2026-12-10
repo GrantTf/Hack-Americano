@@ -251,7 +251,10 @@ export default function CuentaScreen() {
                 accessibilityLabel="UNGRD"
               />
             </View>
-            <Text style={styles.encabezadoMarca}>GeoVigía</Text>
+            <View>
+              <Text style={styles.encabezadoMarca}>GeoVigía</Text>
+              <Text style={styles.encabezadoProyecto}>Proyecto UNGRD · Ley 1523 de 2012</Text>
+            </View>
           </View>
           <Text style={styles.titulo}>
             {modo === 'login' ? 'Iniciar sesión' : modo === 'registro' ? 'Registro ciudadano' : 'Cambiar contraseña'}
@@ -444,6 +447,11 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: tema.marca.amarillo,
     marginBottom: 6,
+  },
+  encabezadoProyecto: {
+    fontFamily: FUENTES.semibold,
+    fontSize: 11,
+    color: tema.marca.amarillo,
   },
   encabezadoFranja: {
     height: 6,
