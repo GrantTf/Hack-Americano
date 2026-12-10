@@ -81,7 +81,9 @@ export default function CuentaScreen() {
           <View style={styles.listaAccesos}>
             <Text style={styles.accesoItem}>• Mapa público de zonas y alertas</Text>
             {tienePermiso('mi_hogar:leer') ? (
-              <Text style={styles.accesoItem}>• Ficha privada "Mi hogar" (ciudadano vinculado)</Text>
+              <Text style={styles.accesoItem}>
+                • Ficha privada &laquo;Mi hogar&raquo; (ciudadano vinculado)
+              </Text>
             ) : null}
             {tienePermiso('inmuebles:leer') ? (
               <Text style={styles.accesoItem}>

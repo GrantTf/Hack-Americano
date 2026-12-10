@@ -660,7 +660,7 @@ export class MapaService {
   private calcularNivelPredominante(porNivel: Record<Nivel, number>): Nivel {
     const prioridad: Nivel[] = ['critico', 'alto', 'medio', 'bajo'];
     let mejor: Nivel = 'bajo';
-    let maxConteo = -1;
+    let maxConteo = 0;
 
     for (const nivel of prioridad) {
       if (porNivel[nivel] > maxConteo) {

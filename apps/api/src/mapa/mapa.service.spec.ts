@@ -221,4 +221,37 @@ describe('MapaService', () => {
     expect(res.features).toHaveLength(1);
     expect(res.features[0].properties.es_centro).toBe(true);
   });
+
+  it('obtenerHexagonoVecinos asigna nivel_predominante "bajo" cuando una celda tiene 0 inmuebles', async () => {
+    const poly = {
+      type: 'Polygon',
+      coordinates: [[[-74.81, 10.99], [-74.8, 10.99], [-74.8, 11.0], [-74.81, 10.99]]],
+    };
+    const { service } = crearServicioMock(
+      vi.fn().mockResolvedValue([
+        {
+          celda: '8866220599fffff',
+          resolucion: 8,
+          inmuebles: 0,
+          puntaje_promedio: 0,
+          personas_expuestas: 0,
+          eventos_historicos: 0,
+          bajo: 0,
+          medio: 0,
+          alto: 0,
+          critico: 0,
+          es_centro: false,
+          geometry: poly,
+        },
+      ]),
+    );
+
+    const res = await service.obtenerHexagonoVecinos('8866220591fffff', 1, {
+      sub: 2,
+      rol: 'funcionario',
+    });
+    expect(res.features).toHaveLength(1);
+    expect(res.features[0].properties.inmuebles).toBe(0);
+    expect(res.features[0].properties.nivel_predominante).toBe('bajo');
+  });
 });
