@@ -57,17 +57,7 @@ export class NotificacionesService {
     if (!(await this.prisma.zonas_amenaza.findUnique({ where: { id_zona: d.id_zona }, select: { id_zona: true } }))) {
       throw noEncontrado('Zona no encontrada');
     }
-    // Celulares que eligieron esta zona: se les envía directo (más confiable que solo el topic).
-    const dispositivos = await this.prisma.dispositivos_fcm.findMany({
-      where: { zonas: { has: d.id_zona } },
-      select: { token_fcm: true },
-    });
-    const { estado, invalidos } = await this.fcm.enviarAZona(
-      d.id_zona, d.titulo, d.mensaje, tipo, dispositivos.map((x) => x.token_fcm),
-    );
-    if (invalidos.length) {
-      await this.prisma.dispositivos_fcm.deleteMany({ where: { token_fcm: { in: invalidos } } });
-    }
+    const estado = await this.fcm.enviarAZona(d.id_zona, d.titulo, d.mensaje, tipo);
     const n = await this.prisma.notificaciones.create({
       data: { tipo: 'zona', canal: 'push', id_zona: d.id_zona, motivo, titulo: d.titulo, mensaje: d.mensaje, estado },
     });

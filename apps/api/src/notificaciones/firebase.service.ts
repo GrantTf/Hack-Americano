@@ -32,75 +32,48 @@ export class FirebaseService {
     return this.m() !== null;
   }
 
-  /**
-   * Push a una zona. Si hay celulares registrados en la zona, se envía directo a sus tokens
-   * (no depende de que la suscripción al topic haya funcionado); si no hay, se usa el topic.
-   * Devuelve los tokens que FCM marcó como inválidos para borrarlos.
-   */
-  async enviarAZona(
-    idZona: string,
-    titulo: string,
-    mensaje: string,
-    tipo: TipoPush,
-    tokens: string[] = [],
-  ): Promise<{ estado: ResultadoEnvio; invalidos: string[]; entregados: number }> {
+  async enviarAZona(idZona: string, titulo: string, mensaje: string, tipo: TipoPush): Promise<ResultadoEnvio> {
     const m = this.m();
-    if (!m) return { estado: 'simulada', invalidos: [], entregados: 0 };
-    const tituloLlamativo = titulo.startsWith('⚠️') ? titulo : `⚠️ ${titulo}`;
-    const base = {
-      notification: { title: tituloLlamativo, body: mensaje },
-      data: { id_zona: idZona, tipo, titulo: tituloLlamativo, mensaje, pantalla: 'alertas' },
-      android: {
-        priority: 'high' as const,
-        notification: {
-          channelId: CANAL_PUSH_ALERTAS,
-          priority: 'max' as const,
-          sound: 'default',
-          defaultVibrateTimings: false,
-          vibrateTimingsMillis: [0, 350, 200, 350, 200, 500],
-          color: '#C62828',
-          visibility: 'public' as const,
-        },
-      },
-      apns: {
-        headers: { 'apns-priority': '10' },
-        payload: { aps: { sound: 'default', 'interruption-level': 'time-sensitive' } },
-      },
-    };
+    if (!m) return 'simulada';
     try {
-      if (!tokens.length) {
-        await m.send({ ...base, topic: topicZona(idZona) });
-        return { estado: 'enviada', invalidos: [], entregados: 0 };
-      }
-      const invalidos: string[] = [];
-      let entregados = 0;
-      for (let i = 0; i < tokens.length; i += 500) {
-        const lote = tokens.slice(i, i + 500);
-        const r = await m.sendEachForMulticast({ ...base, tokens: lote });
-        entregados += r.successCount;
-        r.responses.forEach((resp, j) => {
-          if (resp.success) return;
-          const codigo = resp.error?.code ?? '';
-          this.log.warn(`push a token de ${idZona} falló: ${codigo} ${resp.error?.message ?? ''}`);
-          if (codigo === 'messaging/registration-token-not-registered' || codigo === 'messaging/invalid-registration-token') {
-            invalidos.push(lote[j]);
-          }
-        });
-      }
-      return { estado: entregados > 0 ? 'enviada' : 'fallida', invalidos, entregados };
+      const tituloLlamativo = titulo.startsWith('⚠️') ? titulo : `⚠️ ${titulo}`;
+      await m.send({
+        topic: topicZona(idZona),
+        notification: { title: tituloLlamativo, body: mensaje },
+        data: { id_zona: idZona, tipo, titulo: tituloLlamativo, mensaje, pantalla: 'alertas' },
+        android: {
+          priority: 'high',
+          notification: {
+            channelId: CANAL_PUSH_ALERTAS,
+            priority: 'max',
+            sound: 'default',
+            defaultVibrateTimings: false,
+            vibrateTimingsMillis: [0, 350, 200, 350, 200, 500],
+            color: '#C62828',
+            visibility: 'public',
+          },
+        },
+        apns: {
+          headers: { 'apns-priority': '10' },
+          payload: {
+            aps: {
+              sound: 'default',
+              'interruption-level': 'time-sensitive',
+            },
+          },
+        },
+      });
+      return 'enviada';
     } catch (e) {
       this.log.error(`push a ${topicZona(idZona)} falló: ${(e as Error).message}`);
-      return { estado: 'fallida', invalidos: [], entregados: 0 };
+      return 'fallida';
     }
   }
 
   async suscribir(token: string, zonas: string[]) {
     const m = this.m();
     if (!m) return;
-    const r = await Promise.all(zonas.map((z) => m.subscribeToTopic(token, topicZona(z))));
-    r.forEach((x, i) => {
-      if (x.failureCount) this.log.warn(`suscripción a ${topicZona(zonas[i])} falló: ${x.errors[0]?.error.code}`);
-    });
+    await Promise.all(zonas.map((z) => m.subscribeToTopic(token, topicZona(z))));
   }
 
   async desuscribir(token: string, zonas: string[]) {
