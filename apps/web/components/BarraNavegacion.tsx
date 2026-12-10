@@ -17,8 +17,10 @@ export function BarraNavegacion({ usuario }: BarraNavegacionProps) {
   const enlaces: { href: string; label: string; visible: boolean }[] = [
     { href: "/", label: "Inicio público", visible: puede(rol, "publico:leer") },
     { href: "/barrios", label: "Barrios", visible: puede(rol, "publico:leer") },
+    { href: "/reportar", label: "Reportar evento", visible: puede(rol, "publico:leer") },
     { href: "/panel", label: "Panel de riesgo", visible: puede(rol, "inmuebles:leer") },
     { href: "/mi-hogar", label: "Mi hogar", visible: puede(rol, "mi_hogar:leer") },
+    { href: "/admin/reportes", label: "Reportes IA", visible: puede(rol, "usuarios:gestionar") },
     { href: "/admin/usuarios", label: "Usuarios", visible: puede(rol, "usuarios:gestionar") },
   ];
 

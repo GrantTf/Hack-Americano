@@ -177,6 +177,10 @@ export default function InicioScreen() {
             <Text style={styles.botonSecundarioTexto}>Ver riesgo por barrio →</Text>
           </Pressable>
 
+          <Pressable style={styles.botonSecundario} onPress={() => router.push('/reportar')}>
+            <Text style={styles.botonSecundarioTexto}>Reportar accidente con GPS →</Text>
+          </Pressable>
+
           {mensajePush ? (
             <View style={styles.cajaMensaje}>
               <Text style={styles.cajaMensajeTexto}>{mensajePush}</Text>
