@@ -1,9 +1,14 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import MapView, { type LatLng, Marker, Polygon, Polyline, type Region } from 'react-native-maps';
-import type { Feature, FeatureCollection, Nivel } from '@territorio/shared';
-import { colorConOpacidad, colorDeNivelAmenaza, ETIQUETA_NIVEL, tema } from '@/tema';
+import { WebView as WebViewBase, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
+import type { FeatureCollection } from '@territorio/shared';
+import { tema } from '@/tema';
 
+/**
+ * Mapa con MapLibre GL JS dentro de un WebView: no necesita llave de Google Maps y usa el mismo
+ * mapa base (Carto Positron) que la web. Dibuja las mismas capas que antes: zonas de amenaza
+ * (polígonos y cauces), hexágonos H3, estaciones de lluvia e inmuebles (solo funcionario/admin).
+ */
 export interface MapaTerritorioProps {
   zonasGeo: FeatureCollection | null;
   hexagonosGeo: FeatureCollection | null;
@@ -14,42 +19,113 @@ export interface MapaTerritorioProps {
   puedeVerInmuebles: boolean;
 }
 
-const REGION_INICIAL: Region = {
-  latitude: 10.99,
-  longitude: -74.81,
-  latitudeDelta: 0.14,
-  longitudeDelta: 0.14,
+// Los tipos de react-native-webview todavía no encajan con @types/react 19.3; el componente funciona igual.
+type WebViewRef = { postMessage: (data: string) => void };
+const WebView = WebViewBase as unknown as React.ComponentType<WebViewProps & { ref?: React.Ref<WebViewRef> }>;
+
+const VACIA: FeatureCollection = { type: 'FeatureCollection', features: [] } as FeatureCollection;
+
+const COLORES = {
+  critico: tema.riesgo.critico,
+  alto: tema.riesgo.alto,
+  medio: tema.riesgo.medio,
+  bajo: tema.riesgo.bajo,
+  azul: tema.marca.azul,
 };
 
-function extraerPoligonos(geometry: Feature['geometry']): LatLng[][] {
-  if (!geometry) return [];
-  if (geometry.type === 'Polygon') {
-    const coords = geometry.coordinates as [number, number][][];
-    const anillo = coords?.[0] ?? [];
-    return [anillo.map(([lon, lat]) => ({ latitude: lat, longitude: lon }))];
-  }
-  if (geometry.type === 'MultiPolygon') {
-    const polys = geometry.coordinates as [number, number][][][];
-    return (polys ?? []).map((poly) =>
-      (poly[0] ?? []).map(([lon, lat]) => ({ latitude: lat, longitude: lon })),
-    );
-  }
-  return [];
-}
+function construirHtml(): string {
+  const c = JSON.stringify(COLORES);
+  return `<!DOCTYPE html>
+<html><head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+  html,body,#mapa{margin:0;padding:0;height:100%;width:100%;}
+  .maplibregl-popup-content{font-family:sans-serif;font-size:13px;max-width:220px;}
+</style>
+</head><body><div id="mapa"></div>
+<script>
+  var C = ${c};
+  var colorNivel = ['match', ['downcase', ['to-string', ['coalesce', ['get','nivel_predominante'], ['get','nivel_amenaza'], ['get','nivel'], 'bajo']]],
+    ['critico','crítico'], C.critico, ['alta','alto'], C.alto, ['media','medio'], C.medio, C.bajo];
+  var vacia = { type: 'FeatureCollection', features: [] };
+  var listo = false, pendiente = null;
 
-function extraerLineas(geometry: Feature['geometry']): LatLng[][] {
-  if (!geometry) return [];
-  if (geometry.type === 'LineString') {
-    const coords = geometry.coordinates as [number, number][];
-    return [(coords ?? []).map(([lon, lat]) => ({ latitude: lat, longitude: lon }))];
+  var mapa = new maplibregl.Map({
+    container: 'mapa',
+    style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+    center: [-74.81, 10.99], zoom: 11.3, attributionControl: { compact: true }
+  });
+  mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+
+  mapa.on('load', function () {
+    ['zonas','hexagonos','estaciones','inmuebles'].forEach(function (id) {
+      mapa.addSource(id, { type: 'geojson', data: vacia });
+    });
+    mapa.addLayer({ id: 'zonas-relleno', type: 'fill', source: 'zonas',
+      filter: ['all', ['!=', ['get','elemento'], 'cauce'], ['in', ['geometry-type'], ['literal', ['Polygon','MultiPolygon']]]],
+      paint: { 'fill-color': colorNivel, 'fill-opacity': 0.35 } });
+    mapa.addLayer({ id: 'zonas-borde', type: 'line', source: 'zonas',
+      filter: ['all', ['!=', ['get','elemento'], 'cauce'], ['in', ['geometry-type'], ['literal', ['Polygon','MultiPolygon']]]],
+      paint: { 'line-color': colorNivel, 'line-width': 2 } });
+    mapa.addLayer({ id: 'cauces', type: 'line', source: 'zonas',
+      filter: ['in', ['geometry-type'], ['literal', ['LineString','MultiLineString']]],
+      paint: { 'line-color': C.azul, 'line-width': 3 } });
+    mapa.addLayer({ id: 'hex-relleno', type: 'fill', source: 'hexagonos',
+      paint: { 'fill-color': colorNivel, 'fill-opacity': 0.35 } });
+    mapa.addLayer({ id: 'hex-borde', type: 'line', source: 'hexagonos',
+      paint: { 'line-color': colorNivel, 'line-width': 1.5 } });
+    mapa.addLayer({ id: 'inmuebles', type: 'circle', source: 'inmuebles',
+      paint: { 'circle-radius': 4, 'circle-color': colorNivel, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } });
+    mapa.addLayer({ id: 'estaciones', type: 'circle', source: 'estaciones',
+      paint: { 'circle-radius': 7, 'circle-color': C.azul, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+
+    function popup(capa, texto) {
+      mapa.on('click', capa, function (e) {
+        var p = (e.features && e.features[0] && e.features[0].properties) || {};
+        new maplibregl.Popup({ closeButton: true }).setLngLat(e.lngLat).setHTML(texto(p)).addTo(mapa);
+      });
+    }
+    popup('zonas-relleno', function (p) {
+      return '<b>' + (p.id_zona || '') + ' ' + (p.nombre_zona || '') + '</b><br/>' +
+        'Amenaza: ' + (p.tipo_amenaza || '') + ' · nivel ' + (p.nivel_amenaza || p.nivel_predominante || '');
+    });
+    popup('hex-relleno', function (p) {
+      return '<b>Celda H3</b><br/>Nivel predominante: ' + (p.nivel_predominante || '') +
+        (p.inmuebles != null ? '<br/>Inmuebles: ' + p.inmuebles : '');
+    });
+    popup('estaciones', function (p) {
+      return '<b>Estación ' + (p.nombre || p.id_estacion || '') + '</b><br/>Lluvia última hora: ' +
+        (p.lluvia_ultima_hora_mm || 0) + ' mm';
+    });
+    popup('inmuebles', function (p) {
+      return '<b>' + (p.id_inmueble || '') + '</b><br/>Nivel ' + (p.nivel || '') + ' · ' + (p.puntaje || 0) + '/100';
+    });
+
+    listo = true;
+    if (pendiente) { aplicar(pendiente); pendiente = null; }
+  });
+
+  function aplicar(d) {
+    if (!listo) { pendiente = d; return; }
+    mapa.getSource('zonas').setData(d.zonas || vacia);
+    mapa.getSource('hexagonos').setData(d.hexagonos || vacia);
+    mapa.getSource('estaciones').setData(d.estaciones || vacia);
+    mapa.getSource('inmuebles').setData(d.inmuebles || vacia);
+    var hex = d.mostrarHexagonos ? 'visible' : 'none';
+    var zon = d.mostrarHexagonos ? 'none' : 'visible';
+    ['hex-relleno','hex-borde'].forEach(function (l) { mapa.setLayoutProperty(l, 'visibility', hex); });
+    ['zonas-relleno','zonas-borde'].forEach(function (l) { mapa.setLayoutProperty(l, 'visibility', zon); });
+    mapa.setLayoutProperty('estaciones', 'visibility', d.mostrarEstaciones ? 'visible' : 'none');
+    mapa.setLayoutProperty('inmuebles', 'visibility', d.puedeVerInmuebles ? 'visible' : 'none');
   }
-  if (geometry.type === 'MultiLineString') {
-    const lines = geometry.coordinates as [number, number][][];
-    return (lines ?? []).map((linea) =>
-      linea.map(([lon, lat]) => ({ latitude: lat, longitude: lon })),
-    );
-  }
-  return [];
+
+  function recibir(ev) { try { aplicar(JSON.parse(ev.data)); } catch (e) {} }
+  document.addEventListener('message', recibir);
+  window.addEventListener('message', recibir);
+  window.ReactNativeWebView && window.ReactNativeWebView.postMessage('listo');
+</script></body></html>`;
 }
 
 export function MapaTerritorio({
@@ -61,125 +137,46 @@ export function MapaTerritorio({
   mostrarEstaciones,
   puedeVerInmuebles,
 }: MapaTerritorioProps) {
-  const { poligonos, cauces } = useMemo(() => {
-    const polys: { key: string; coords: LatLng[]; color: string }[] = [];
-    const lines: { key: string; coords: LatLng[] }[] = [];
+  const webRef = useRef<WebViewRef>(null);
+  const [webLista, setWebLista] = useState(false);
+  const html = useMemo(() => construirHtml(), []);
 
-    for (const [idx, feat] of (zonasGeo?.features ?? []).entries()) {
-      const props = (feat.properties ?? {}) as Record<string, unknown>;
-      if (props.elemento === 'cauce' || feat.geometry?.type.includes('LineString')) {
-        extraerLineas(feat.geometry).forEach((coords, i) => {
-          if (coords.length >= 2) {
-            lines.push({ key: `cauce-${idx}-${i}`, coords });
-          }
-        });
-      } else {
-        const nivelBase = String(props.nivel_predominante ?? props.nivel_amenaza ?? 'bajo');
-        const color = colorDeNivelAmenaza(nivelBase);
-        extraerPoligonos(feat.geometry).forEach((coords, i) => {
-          if (coords.length >= 3) {
-            polys.push({ key: `zona-${idx}-${i}`, coords, color });
-          }
-        });
-      }
-    }
+  const datos = useMemo(
+    () =>
+      JSON.stringify({
+        zonas: zonasGeo ?? VACIA,
+        hexagonos: hexagonosGeo ?? VACIA,
+        estaciones: estacionesGeo ?? VACIA,
+        inmuebles: puedeVerInmuebles ? (inmueblesGeo ?? VACIA) : VACIA,
+        mostrarHexagonos,
+        mostrarEstaciones,
+        puedeVerInmuebles,
+      }),
+    [zonasGeo, hexagonosGeo, estacionesGeo, inmueblesGeo, mostrarHexagonos, mostrarEstaciones, puedeVerInmuebles],
+  );
 
-    return { poligonos: polys, cauces: lines };
-  }, [zonasGeo]);
-
-  const poligonosHex = useMemo(() => {
-    if (!mostrarHexagonos) return [];
-    const items: { key: string; coords: LatLng[]; color: string }[] = [];
-
-    for (const [idx, feat] of (hexagonosGeo?.features ?? []).entries()) {
-      const props = (feat.properties ?? {}) as Record<string, unknown>;
-      const color = colorDeNivelAmenaza(String(props.nivel_predominante ?? 'bajo'));
-      extraerPoligonos(feat.geometry).forEach((coords, i) => {
-        if (coords.length >= 3) {
-          items.push({ key: `hex-${String(props.celda ?? idx)}-${i}`, coords, color });
-        }
-      });
-    }
-
-    return items;
-  }, [hexagonosGeo, mostrarHexagonos]);
+  useEffect(() => {
+    if (webLista) webRef.current?.postMessage(datos);
+  }, [datos, webLista]);
 
   return (
     <View style={styles.contenedor}>
-      <MapView style={styles.mapa} initialRegion={REGION_INICIAL} mapType="standard">
-        {!mostrarHexagonos &&
-          poligonos.map((p) => (
-            <Polygon
-              key={p.key}
-              coordinates={p.coords}
-              fillColor={colorConOpacidad(p.color, 0.35)}
-              strokeColor={p.color}
-              strokeWidth={2}
-            />
-          ))}
-
-        {mostrarHexagonos &&
-          poligonosHex.map((h) => (
-            <Polygon
-              key={h.key}
-              coordinates={h.coords}
-              fillColor={colorConOpacidad(h.color, 0.35)}
-              strokeColor={h.color}
-              strokeWidth={2}
-            />
-          ))}
-
-        {cauces.map((c) => (
-          <Polyline
-            key={c.key}
-            coordinates={c.coords}
-            strokeColor={tema.marca.azul}
-            strokeWidth={3}
-          />
-        ))}
-
-        {mostrarEstaciones &&
-          (estacionesGeo?.features ?? []).map((est, idx) => {
-            const coords = est.geometry?.coordinates as [number, number] | undefined;
-            const lon = coords?.[0];
-            const lat = coords?.[1];
-            if (typeof lat !== 'number' || typeof lon !== 'number') return null;
-            const props = (est.properties ?? {}) as Record<string, unknown>;
-            return (
-              <Marker
-                key={`est-${String(props.id_estacion ?? idx)}`}
-                coordinate={{ latitude: lat, longitude: lon }}
-                pinColor={tema.marca.azul}
-                title={`Estación ${String(props.nombre ?? props.id_estacion ?? '')}`}
-                description={`Lluvia última hora: ${String(props.lluvia_ultima_hora_mm ?? 0)} mm`}
-              />
-            );
-          })}
-
-        {puedeVerInmuebles &&
-          (inmueblesGeo?.features ?? []).map((inm, idx) => {
-            const coords = inm.geometry?.coordinates as [number, number] | undefined;
-            const lon = coords?.[0];
-            const lat = coords?.[1];
-            if (typeof lat !== 'number' || typeof lon !== 'number') return null;
-            const props = (inm.properties ?? {}) as Record<string, unknown>;
-            const nivel = (props.nivel ?? 'bajo') as Nivel;
-            return (
-              <Marker
-                key={`inm-${String(props.id_inmueble ?? idx)}`}
-                coordinate={{ latitude: lat, longitude: lon }}
-                pinColor={tema.riesgo[nivel]}
-                title={`${String(props.id_inmueble ?? '')} · ${ETIQUETA_NIVEL[nivel]}`}
-                description={`Puntaje: ${String(props.puntaje ?? 0)}/100 · Zona ${String(props.id_zona ?? '')}`}
-              />
-            );
-          })}
-      </MapView>
+      <WebView
+        ref={webRef}
+        originWhitelist={['*']}
+        source={{ html }}
+        style={styles.mapa}
+        javaScriptEnabled
+        domStorageEnabled
+        onMessage={(e: WebViewMessageEvent) => {
+          if (e.nativeEvent.data === 'listo') setWebLista(true);
+        }}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   contenedor: { flex: 1 },
-  mapa: { flex: 1 },
+  mapa: { flex: 1, backgroundColor: tema.marca.blanco },
 });

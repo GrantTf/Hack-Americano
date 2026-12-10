@@ -2,7 +2,7 @@
   "expo": {
     "name": "Territorio Previene",
     "slug": "territorio-previene",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "territoriopreviene",
@@ -21,7 +21,8 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "co.territoriopreviene.app",
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "versionCode": 2
     },
     "web": {
       "output": "server",
