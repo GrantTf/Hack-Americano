@@ -15,6 +15,7 @@ import {
 } from "@territorio/shared";
 import { obtenerVecinosHexagonoPanelAction } from "@/app/actions";
 import { BadgeNivel } from "@/components/BadgeNivel";
+import { useModoTema } from "@/components/BotonTema";
 import { LeyendaRiesgo } from "@/components/LeyendaRiesgo";
 import {
   NotaOtrosHexagonos,
@@ -23,6 +24,7 @@ import {
 import {
   ETIQUETA_AMENAZA,
   MAP_INITIAL_VIEW,
+  MAP_STYLE_DARK_MATTER,
   MAP_STYLE_POSITRON,
   formatearNumero,
 } from "@/lib/formatos";
@@ -54,6 +56,7 @@ type CapaPanel = "inmuebles" | "hexagonos";
 
 export function MapaPanel({ mapaZonas, mapaInmuebles, mapaHexagonos }: MapaPanelProps) {
   const router = useRouter();
+  const { modo } = useModoTema();
   const [capaActiva, setCapaActiva] = useState<CapaPanel>("inmuebles");
   const [puntoHover, setPuntoHover] = useState<PuntoSeleccionado | null>(null);
   const [celdaSeleccionada, setCeldaSeleccionada] = useState<CeldaSeleccionada | null>(null);
@@ -247,7 +250,7 @@ export function MapaPanel({ mapaZonas, mapaInmuebles, mapaHexagonos }: MapaPanel
       <div className="relative h-[560px] w-full overflow-hidden rounded-lg border border-marca-grisClaro bg-marca-grisClaro/20">
         <Map
           initialViewState={MAP_INITIAL_VIEW}
-          mapStyle={MAP_STYLE_POSITRON}
+          mapStyle={modo === "dark" ? MAP_STYLE_DARK_MATTER : MAP_STYLE_POSITRON}
           interactiveLayerIds={interactiveLayerIds}
           onClick={handleClick}
           onMouseMove={handleMouseMove}
@@ -325,7 +328,7 @@ export function MapaPanel({ mapaZonas, mapaInmuebles, mapaHexagonos }: MapaPanel
                 type="fill"
                 paint={{
                   "fill-color": colorNivelHex as never,
-                  "fill-opacity": 0.48,
+                  "fill-opacity": 0.35,
                 }}
               />
               <Layer

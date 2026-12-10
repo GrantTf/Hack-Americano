@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import type { Rol } from "@territorio/shared";
+import { ErrorCliente, type Rol } from "@territorio/shared";
 import { obtenerApi, USAR_MOCK } from "@/lib/api";
 import { COOKIE_TOKEN, COOKIE_USER, rutaInicioPorRol, type SesionGuardada } from "@/lib/sesion";
 
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     };
     if (!email || !password) {
       return NextResponse.json(
-        { error: "Ingresa tu correo electrónico y contraseña." },
+        { error: "Revisa el correo y la contraseña antes de continuar." },
         { status: 400 }
       );
     }
@@ -70,9 +70,15 @@ export async function POST(request: Request) {
 
     return res;
   } catch (err) {
-    const mensaje = err instanceof Error ? err.message : "Credenciales inválidas.";
-    // 429 (demasiados intentos) se pasa tal cual para que el formulario muestre cuánto esperar.
-    const status = (err as { status?: number }).status === 429 ? 429 : 401;
-    return NextResponse.json({ error: mensaje }, { status });
+    if (err instanceof ErrorCliente && err.status === 429) {
+      return NextResponse.json(
+        { error: "Demasiados intentos. Espera un minuto y vuelve a intentar." },
+        { status: 429 }
+      );
+    }
+    return NextResponse.json(
+      { error: "Correo o contraseña incorrectos." },
+      { status: 401 }
+    );
   }
 }

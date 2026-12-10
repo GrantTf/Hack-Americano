@@ -32,13 +32,13 @@ export default async function HomePage() {
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
               href="/barrios"
-              className="rounded-md bg-marca-amarillo px-5 py-2.5 text-base font-bold text-marca-azul hover:opacity-95"
+              className="inline-flex min-h-[44px] items-center rounded-md bg-marca-amarillo px-5 py-2.5 text-base font-bold text-marca-azul hover:opacity-95"
             >
               Ver riesgo por barrio →
             </Link>
             <Link
               href="/registro"
-              className="rounded-md border border-marca-blanco/50 px-5 py-2.5 text-base font-semibold text-marca-blanco hover:bg-marca-blanco/10"
+              className="inline-flex min-h-[44px] items-center rounded-md border-2 border-marca-blanco/50 px-5 py-2.5 text-base font-semibold text-marca-blanco hover:bg-marca-blanco/10"
             >
               Recibir alertas de mi zona
             </Link>

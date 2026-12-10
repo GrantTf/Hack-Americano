@@ -14,6 +14,7 @@ import {
 } from "@territorio/shared";
 import { obtenerVecinosHexagonoPublicoAction } from "@/app/actions";
 import { BadgeNivel } from "@/components/BadgeNivel";
+import { useModoTema } from "@/components/BotonTema";
 import { LeyendaRiesgo } from "@/components/LeyendaRiesgo";
 import {
   NotaOtrosHexagonos,
@@ -22,6 +23,7 @@ import {
 import {
   ETIQUETA_AMENAZA,
   MAP_INITIAL_VIEW,
+  MAP_STYLE_DARK_MATTER,
   MAP_STYLE_POSITRON,
   formatearNumero,
 } from "@/lib/formatos";
@@ -58,6 +60,7 @@ export function MapaPublico({
   mapaHexagonos,
   altura = "h-[460px]",
 }: MapaPublicoProps) {
+  const { modo } = useModoTema();
   const [capaActiva, setCapaActiva] = useState<CapaPublica>("hexagonos");
   const [zonaSeleccionada, setZonaSeleccionada] = useState<PopupZonaPublica | null>(null);
   const [celdaSeleccionada, setCeldaSeleccionada] = useState<CeldaSeleccionada | null>(null);
@@ -204,7 +207,7 @@ export function MapaPublico({
       >
         <Map
           initialViewState={MAP_INITIAL_VIEW}
-          mapStyle={MAP_STYLE_POSITRON}
+          mapStyle={modo === "dark" ? MAP_STYLE_DARK_MATTER : MAP_STYLE_POSITRON}
           interactiveLayerIds={interactiveLayerIds}
           onClick={handleClick}
           cursor="pointer"
@@ -255,7 +258,7 @@ export function MapaPublico({
                 type="fill"
                 paint={{
                   "fill-color": colorPorNivel as never,
-                  "fill-opacity": 0.45,
+                  "fill-opacity": 0.35,
                 }}
               />
               <Layer
