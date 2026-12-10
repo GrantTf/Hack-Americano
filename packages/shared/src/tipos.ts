@@ -67,6 +67,24 @@ export interface PublicoBarrios {
   inmuebles: number; personas_expuestas: number; por_nivel: Record<Nivel, number>; por_barrio: ResumenPorBarrio[];
 }
 
+/** Cálculo de impacto del plan: antes y después por zona (agregado, Ley 1581). */
+export interface ImpactoZona {
+  id_zona: string; nombre_zona: string; tipo_amenaza: TipoAmenaza;
+  inmuebles: number; personas: number;
+  puntaje_antes: number; puntaje_despues: number;
+  criticos_antes: number; criticos_despues: number;
+  altos_antes: number; altos_despues: number;
+  reubicados: number; personas_reubicadas: number;
+  inmuebles_bajan_nivel: number; personas_bajan_nivel: number;
+  personas_critico_alto_antes: number; personas_critico_alto_despues: number;
+  costo_cop: number;
+}
+export interface ImpactoPlan {
+  metodo: string;
+  total: Omit<ImpactoZona, 'id_zona' | 'nombre_zona' | 'tipo_amenaza'> & { costo_por_persona_protegida_cop: number | null };
+  por_zona: ImpactoZona[];
+}
+
 export type Plataforma = 'android' | 'ios';
 export interface RegistroDispositivo { token_fcm: string; plataforma: Plataforma; zonas: string[] }
 
@@ -83,3 +101,28 @@ export interface Feature<P = Record<string, unknown>> {
   type: 'Feature'; geometry: { type: string; coordinates: unknown }; properties: P;
 }
 export interface FeatureCollection<P = Record<string, unknown>> { type: 'FeatureCollection'; features: Feature<P>[] }
+
+// Hexágonos H3 (GET /mapa/hexagonos, /mapa/hexagonos/:celda/vecinos). Ver docs/sdd/cambios/2026-12-09-1605-sergio-hexagonos-h3.md
+export interface HexagonoRiesgo {
+  celda: string;
+  resolucion: number;
+  inmuebles: number;
+  puntaje_promedio: number;
+  nivel_predominante: Nivel;
+  personas_expuestas: number;
+  eventos_historicos: number;
+  es_centro?: boolean;          // solo en /vecinos: true para la celda consultada
+}
+
+export interface ResumenOtrosHexagonos {
+  celdas: number;
+  inmuebles: number;
+  puntaje_promedio: number;
+  personas_expuestas: number;
+  eventos_historicos: number;
+  nivel_predominante: Nivel;
+}
+
+export interface HexagonosFeatureCollection extends FeatureCollection<HexagonoRiesgo> {
+  otros?: ResumenOtrosHexagonos | null;   // celdas con < 5 inmuebles, agrupadas (Ley 1581)
+}

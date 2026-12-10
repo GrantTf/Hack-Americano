@@ -269,6 +269,11 @@ def construir_planes() -> tuple[list[dict[str, Any]], pd.DataFrame, dict[str, An
 
     df_z = pd.DataFrame(resumen_zonas).sort_values("puntaje_prom", ascending=False).reset_index(drop=True)
     totales = {
+        "version_modelo": (
+            json.loads((OUT_DIR / "puntajes_riesgo.json").read_text(encoding="utf-8"))[0]["version_modelo"]
+            if (OUT_DIR / "puntajes_riesgo.json").exists()
+            else "v2.1"
+        ),
         "total_inmuebles": int(len(df)),
         "total_personas": int(df["num_personas"].sum()),
         "total_criticos": int((df["nivel"] == "critico").sum()),
@@ -325,7 +330,7 @@ def generar_plan_markdown(planes: list[dict[str, Any]], df_z: pd.DataFrame, tota
 
     return f"""# Plan de Prevención y Mitigación por Zona · Territorio Previene
 
-**Cobertura:** 14 zonas de amenaza · **910 inmuebles** · **4.560 personas** · **Modelo:** `v2.0` (scoring explicable 0–100 + validación Regresión Logística)
+**Cobertura:** 14 zonas de amenaza · **910 inmuebles** · **4.560 personas** · **Modelo:** `{totales['version_modelo']}` (scoring explicable 0–100 + validación Regresión Logística)
 
 > **Privacidad (Ley 1581 de 2012):** Este plan opera exclusivamente a nivel de **zona** y cifras agregadas. No expone datos personales de hogares ni direcciones individuales.
 

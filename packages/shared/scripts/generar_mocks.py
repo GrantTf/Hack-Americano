@@ -141,7 +141,10 @@ print(len(filas), 'inmuebles;', len(zonas), 'zonas;', pn(filas))
 # geojson.ts: los .geojson como módulos TS, para que el cliente los importe igual en Next.js y en Expo
 with open(os.path.join(out, 'geojson.ts'), 'w', encoding='utf-8') as g:
     g.write('// Generado por packages/shared/scripts/generar_mocks.py. No editar a mano.\n')
-    g.write("import type { FeatureCollection } from '../src/tipos.js';\n\n")
+    g.write("import type { FeatureCollection, HexagonosFeatureCollection } from '../src/tipos.js';\n\n")
     for nombre, var in [('mapa-zonas', 'mapaZonas'), ('mapa-inmuebles', 'mapaInmuebles'), ('mapa-estaciones', 'mapaEstaciones'), ('mapa-publico', 'mapaPublico')]:
         d = json.load(open(os.path.join(out, nombre + '.geojson'), encoding='utf-8'))
         g.write(f'export const {var} = {json.dumps(d, ensure_ascii=False)} as FeatureCollection;\n\n')
+    # mapa-hexagonos.geojson se escribe a mano (celdas H3 res 8, ver docs/sdd/cambios/2026-12-09-1605-sergio-hexagonos-h3.md)
+    d = json.load(open(os.path.join(out, 'mapa-hexagonos.geojson'), encoding='utf-8'))
+    g.write(f'export const mapaHexagonos = {json.dumps(d, ensure_ascii=False)} as HexagonosFeatureCollection;\n')

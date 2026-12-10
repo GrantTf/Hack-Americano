@@ -6,7 +6,7 @@ Lee:
 - `data/raw/eventos_historicos.csv`
 
 Produce:
-- `data/out/resultados_modelo.csv` (id_inmueble, puntaje, nivel, 3 factores principales, prob_evento_ml, alerta_construccion_nueva)
+- `data/out/resultados_modelo.csv` (id_inmueble, id_zona, celda_h3_r9, puntaje, nivel, 3 factores principales, prob_evento_ml, alerta_construccion_nueva)
 - `data/out/puntajes_riesgo.json` (filas listas para cargar en la tabla `puntajes_riesgo` de Neon)
 - `data/out/resumen_modelo.md` (distribución, validación ML 5-fold CV y 3 casos para Mentoría 1)
 """
@@ -17,6 +17,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import h3
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -29,7 +30,14 @@ BASE_DIR = Path(__file__).resolve().parent
 RAW_DIR = BASE_DIR / "raw"
 OUT_DIR = BASE_DIR / "out"
 
-VERSION_MODELO = "v2.0"
+VERSION_MODELO = "v2.1"
+
+
+def latlng_to_h3(lat: float, lon: float, res: int) -> str:
+    """Devuelve el índice H3 (compatible con h3 v4 y v3)."""
+    if hasattr(h3, "latlng_to_cell"):
+        return str(h3.latlng_to_cell(lat, lon, res))
+    return str(h3.geo_to_h3(lat, lon, res))
 
 PUNTOS_NIVEL_AMENAZA = {"alta": 18.0, "media": 10.0, "baja": 3.0}
 PUNTOS_ESTADO = {"Malo": 10.0, "Regular": 5.0, "Bueno": 0.0}
@@ -314,6 +322,7 @@ def calcular_modelo(
         filas_csv.append({
             "id_inmueble": r["id_inmueble"],
             "id_zona": r["id_zona"],
+            "celda_h3_r9": latlng_to_h3(float(r["latitud"]), float(r["longitud"]), 9),
             "tipo_amenaza": r["tipo_amenaza"],
             "puntaje": puntaje,
             "nivel": nivel,
@@ -360,7 +369,7 @@ def generar_resumen_md(df_res: pd.DataFrame, metricas_ml: dict[str, Any]) -> str
 | `bajo` | 0–39 | {dist['bajo']} | {pct['bajo']} % | OK |
 
 - **Puntaje:** mín `{df_res['puntaje'].min():.2f}`, mediana `{df_res['puntaje'].median():.2f}`, media `{df_res['puntaje'].mean():.2f}`, máx `{df_res['puntaje'].max():.2f}`.
-- **Calibración `v2.0` sobre `risk-model.md`:** mantiene exactamente los pesos máximos 40 (Amenaza) + 35 (Física) + 25 (Social) = 100, aplicando normalización min-max 0–10 en `eventos_zona`, los 6 pts completos de protección faltante según tipo de amenaza, y normalización al percentil 90 en `num_personas` (9) y `poblacion_sensible` (3) para evitar compresión por outliers.
+- **Calibración `{VERSION_MODELO}` sobre `risk-model.md`:** mantiene exactamente los pesos máximos 40 (Amenaza) + 35 (Física) + 25 (Social) = 100, aplicando normalización min-max 0–10 en `eventos_zona`, los 6 pts completos de protección faltante según tipo de amenaza, normalización al percentil 90 en `num_personas` (9) y `poblacion_sensible` (3) para evitar compresión por outliers, e indexación espacial H3 resolución 9 (`celda_h3_r9`) en `resultados_modelo.csv`.
 
 ## 2. Validación probabilística (Regresión Logística, 5-fold CV)
 

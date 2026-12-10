@@ -73,7 +73,7 @@ Todo esto existe para que nadie más tenga que tocar archivos compartidos.
   > Código listo; falta cargar `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` y `TELEFONOS_PRUEBA` en Vercel. Mientras tanto queda `simulada`.
 - [x] Firebase: `FIREBASE_SERVICE_ACCOUNT` cargada en Vercel y probada contra FCM. Falta ver un push llegar a un Android (depende de la app de Sergio).
 - [x] Swagger completo: los 20 endpoints con DTOs de entrada, tipos de respuesta y errores (`apps/api/src/comun/respuestas.ts`).
-- [ ] Merge 3.
+- [x] Merge 3. *(2026-12-09: `sergio/mapa` (squash), `sebas/modelo` y `gianca/api` en `dev`; typecheck, 18 tests y builds OK.)*
 
 ### Integración y despliegue (agregado 2026-12-09 tarde)
 - [x] Historial limpio: sin coautoría de Claude en ningún commit (reescrito en las 6 ramas).
@@ -83,14 +83,22 @@ Todo esto existe para que nadie más tenga que tocar archivos compartidos.
 - [x] Neon producción con los datos del reto (corrido `data/cargar.py`) y 3 ciudadanos semilla vinculados a su hogar.
 - [x] Rama de Neon `local-equipo` (copia de producción) y `.env` de pruebas locales para el equipo, sin secretos de producción.
 - [x] `data/requirements.txt` con `scikit-learn`.
-- [ ] Vercel: cambiar la rama de producción de `territorio-previene-api` de `gianca/api` a `main` (dashboard → Settings → Environments → Production).
-- [ ] Arreglar la línea `DATABASE_URL` del `.env` local (quedó pegado el texto de ejemplo).
-- [ ] Activar `h3_postgis` en Neon producción antes de desplegar `/mapa/hexagonos` de Sergio.
-- [ ] Recargar Neon producción cuando Sebas ajuste el modelo tras la mentoría.
+- [x] Vercel: cambiar la rama de producción de `territorio-previene-api` de `gianca/api` a `main` (dashboard → Settings → Environments → Production). *(Cambiada y verificada 2026-12-09 16:52 hora Colombia.)*
+- [x] Arreglar la línea `DATABASE_URL` del `.env` local (quedó pegado el texto de ejemplo).
+- [x] Activar `h3_postgis` en Neon producción antes de desplegar `/mapa/hexagonos` de Sergio. *(Activada 2026-12-09, h3 4.2.3; `/mapa/hexagonos?res=8` responde en producción.)*
+- [x] Recargar Neon producción cuando Sebas ajuste el modelo tras la mentoría. *(v2.1 solo cambia la etiqueta `version_modelo` y agrega `celda_h3_r9` al CSV; puntajes y planes idénticos a local-equipo, se actualizó `version_modelo` en producción.)*
 - [ ] Rotar la llave de Firebase después del hackatón.
 
 ### Día 2, mediodía
 - [ ] Merge final, deploy, ensayo de la ruta del pitch.
+
+### Mejoras (revisión 2026-12-09 noche)
+- [x] Límite de intentos propio, sin dependencias: login 10 cada 15 min y registro 5 por hora, por IP + correo, con 429 en el formato del contrato. *(En `dev`; pasa a `main` con el merge final.)*
+- [ ] CORS: si falta `CORS_ORIGIN`, `main.ts` acepta cualquier origen (`origin: true`). Cambiar el valor por defecto a solo `localhost` para que un deploy sin la variable no quede abierto.
+- [ ] CI mínima en GitHub Actions: `pnpm typecheck` y `pnpm --filter api test` en cada PR a `dev`, para que un merge roto no llegue a `main`.
+- [ ] `tema.ts`: decidir si `riesgo.alto` pasa a `#C2410C` y `riesgo.bajo` a `#237A4B` (texto blanco pasa de 3.7:1 y 4.3:1 a más de 5:1, WCAG AA). Ver sección 3 de la skill de identidad visual.
+- [ ] Guion del pitch de 5 min y slides con la sección 9 de la skill (portada, problema, demo, modelo, plan, privacidad, cierre).
+- [ ] Plan B de la demo: video corto grabado de la ruta completa y la web con `NEXT_PUBLIC_USAR_MOCK=1` en local por si falla internet.
 
 ## Fuera de alcance
 Recuperar contraseña, verificación real de identidad del ciudadano, multi-municipio.

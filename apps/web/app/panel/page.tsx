@@ -46,12 +46,14 @@ export default async function PanelPage({ searchParams }: PanelPageProps) {
     por_pagina: porPagina,
   };
 
-  const [zonas, paginaInmueblesRaw, mapaZonas, mapaInmueblesRaw] = await Promise.all([
-    api.zonas(),
-    api.inmuebles(filtros),
-    api.mapaZonas(),
-    api.mapaInmuebles({ ...filtros, pagina: undefined, por_pagina: undefined }),
-  ]);
+  const [zonas, paginaInmueblesRaw, mapaZonas, mapaInmueblesRaw, mapaHexagonos] =
+    await Promise.all([
+      api.zonas(),
+      api.inmuebles(filtros),
+      api.mapaZonas(),
+      api.mapaInmuebles({ ...filtros, pagina: undefined, por_pagina: undefined }),
+      api.mapaHexagonos(9),
+    ]);
 
   // En modo mock, sincronizamos filtros localmente sobre los mocks devueltos por @territorio/shared
   let inmuebles = paginaInmueblesRaw.datos;
@@ -105,6 +107,7 @@ export default async function PanelPage({ searchParams }: PanelPageProps) {
         porPagina={paginaInmueblesRaw.por_pagina}
         mapaZonas={mapaZonas}
         mapaInmuebles={mapaInmuebles}
+        mapaHexagonos={mapaHexagonos}
         filtrosIniciales={{
           zona,
           barrio,

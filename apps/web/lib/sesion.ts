@@ -33,18 +33,21 @@ export async function obtenerSesionServidor(): Promise<SesionGuardada | null> {
   const token = store.get(COOKIE_TOKEN)?.value;
   if (!token) return null;
 
+  // El rol sale siempre del JWT (lo firma la API). La cookie tp_user es JSON sin firma:
+  // solo aporta datos de pantalla (nombre, id_hogar) y nunca decide permisos.
+  const rolJwt = decodificarRolDesdeJwt(token);
+  if (!rolJwt) return null;
+
   const rawUser = store.get(COOKIE_USER)?.value;
   if (rawUser) {
     try {
       const parsed = JSON.parse(rawUser) as SesionGuardada;
-      if (parsed?.rol) return parsed;
+      if (parsed && typeof parsed === "object") return { ...parsed, rol: rolJwt };
     } catch {
-      // fallback a JWT
+      // cookie dañada: seguimos solo con el JWT
     }
   }
 
-  const rolJwt = decodificarRolDesdeJwt(token);
-  if (!rolJwt) return null;
   return { id: 0, nombre: "Usuario", rol: rolJwt };
 }
 

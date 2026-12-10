@@ -50,9 +50,14 @@ necesitas una columna, pídela en `docs/sdd/cambios/`.
 - [x] Pasar a Gianca 3 cifras fuertes para el pitch.
 
 ### Entregables y ajustes (agregado 2026-12-09)
-- [ ] Subir los resultados al repo: `data/out/` está en `.gitignore`. Copiar a `docs/resultados/` `resultados_modelo.csv`, `resumen_modelo.md`, `hallazgos_eda.md`, `reporte_limpieza.md` y `planes_zona.csv` (el reto pide el archivo de resultados).
-- [ ] Tras la mentoría: subir `version_modelo`, correr `limpieza.py` → `modelo.py` → `plan.py` → `cargar.py` contra `local-equipo` y avisar a Gianca para recargar producción.
-- [ ] Opcional (hexágonos): agregar `celda_h3_r9` a `resultados_modelo.csv` y en `hallazgos_eda.md` una tabla de eventos por celda H3 res 8 (qué celdas concentran eventos); sirve para el pitch y para validar el factor `eventos_zona`.
+- [x] Subir los resultados al repo: `data/out/` está en `.gitignore`. Copiar a `docs/resultados/` `resultados_modelo.csv`, `resumen_modelo.md`, `hallazgos_eda.md`, `reporte_limpieza.md` y `planes_zona.csv` (el reto pide el archivo de resultados).
+- [x] Tras la mentoría: subir `version_modelo`, correr `limpieza.py` → `modelo.py` → `plan.py` → `cargar.py` contra `local-equipo` y avisar a Gianca para recargar producción. *(Completado: `version_modelo` subido a `v2.1`, corridos `limpieza.py` → `modelo.py` → `plan.py` → `cargar.py` en Neon: 14 zonas, 910 inmuebles, 1220 hogares, 910 puntajes, 52 acciones de plan. Pendiente avisar a Gianca para recargar producción.)*
+- [x] Opcional (hexágonos): agregar `celda_h3_r9` a `resultados_modelo.csv` y en `hallazgos_eda.md` una tabla de eventos por celda H3 res 8 (qué celdas concentran eventos); sirve para el pitch y para validar el factor `eventos_zona`.
+
+### Mejoras (revisión 2026-12-09 noche)
+- [ ] Validación del modelo en `docs/resultados/resumen_modelo.md`: comparar el puntaje promedio por zona con los eventos históricos de cada zona (por ejemplo, correlación de Spearman) y decir en una frase si el modelo ordena bien las zonas. Suma al criterio de calidad técnica (25 %).
+- [ ] Sensibilidad de pesos: variar cada componente ±20 % y contar cuántos inmuebles cambian de nivel. Si son pocos, el modelo es estable; es un buen argumento para el jurado.
+- [ ] Dejar en `docs/resultados/` el resumen de lo que dijo la mentoría y qué se cambió (o por qué no se cambió nada).
 
 ## Fuera de alcance
 Machine learning, datos externos que no vengan en el zip.

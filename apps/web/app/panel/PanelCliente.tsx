@@ -6,6 +6,7 @@ import { useTransition } from "react";
 import {
   ETIQUETA_NIVEL,
   type FeatureCollection,
+  type HexagonosFeatureCollection,
   type InmuebleResumen,
   type Nivel,
   type TipoAmenaza,
@@ -23,6 +24,7 @@ interface PanelClienteProps {
   porPagina: number;
   mapaZonas: FeatureCollection;
   mapaInmuebles: FeatureCollection;
+  mapaHexagonos: HexagonosFeatureCollection;
   filtrosIniciales: {
     zona: string;
     barrio: string;
@@ -42,6 +44,7 @@ export function PanelCliente({
   porPagina,
   mapaZonas,
   mapaInmuebles,
+  mapaHexagonos,
   filtrosIniciales,
 }: PanelClienteProps) {
   const router = useRouter();
@@ -212,7 +215,11 @@ export function PanelCliente({
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <MapaPanel mapaZonas={mapaZonas} mapaInmuebles={mapaInmuebles} />
+          <MapaPanel
+            mapaZonas={mapaZonas}
+            mapaInmuebles={mapaInmuebles}
+            mapaHexagonos={mapaHexagonos}
+          />
         </div>
 
         <section
